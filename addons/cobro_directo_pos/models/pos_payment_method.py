@@ -4,6 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import file_open
 
+from odoo.addons.cobro_directo.cobro_motor import ErrorValidacion
+from odoo.addons.cobro_directo.cobro_motor.validaciones import normalizar_telefono
 from odoo.addons.cobro_directo.const import CODIGO
 
 TERMINAL = "cobro_directo"
@@ -85,10 +87,8 @@ class PosPaymentMethod(models.Model):
             raise UserError("La sesión del punto de venta no está abierta para este método de pago.")
         cliente = self.env["res.partner"].sudo().browse(int(datos.get("partner_id") or 0)).exists()
         nombre = datos.get("order_name") or "Mostrador"
-        cobro = self.env["cobro_directo.cobro"].sudo()._cd_crear(
-            self.sudo()._cd_proveedor(), monto=float(datos.get("amount") or 0), origen="pos",
-            partner=cliente or None, con_transaccion=False, company=self.company_id, nombre_doc=nombre,
-            concepto=f"{self.company_id.name} {nombre}",
+        cobro = self._cd_nuevo_cobro_pos(
+            monto=float(datos.get("amount") or 0), cliente=cliente, nombre=nombre, tipo="qr",
             valores_extra={
                 "pos_config_id": sesion.config_id.id,
                 "pos_session_id": sesion.id,
@@ -98,6 +98,38 @@ class PosPaymentMethod(models.Model):
             },
         )
         return cobro._cd_datos_pos(con_qr=True)
+
+    def _cd_nuevo_cobro_pos(self, *, monto, cliente, nombre, tipo, valores_extra, telefono=None):
+        proveedor = self.sudo()._cd_proveedor()
+        return self.env["cobro_directo.cobro"].sudo()._cd_crear(
+            proveedor, monto=monto, origen="pos", partner=cliente or None, con_transaccion=False,
+            company=self.company_id, nombre_doc=nombre, concepto=f"{self.company_id.name} {nombre}",
+            tipo=tipo, telefono=telefono, valores_extra=valores_extra,
+            # En la caja el QR dura poco: el cliente está enfrente y un QR acepta pagos hasta que vence
+            vigencia_segundos=max(proveedor.cd_minutos_vigencia_pos, 6) * 60,
+        )
+
+    def cd_enviar_celular_pos(self, cobro_id, telefono):
+        """Cambia el QR por un cobro directo al celular del cliente (cuando no puede escanear)."""
+        self._cd_revisar_acceso()
+        qr = self._cd_cobro(cobro_id)
+        if qr.estado != "pendiente":
+            raise UserError("Este cobro ya no está pendiente.")
+        try:
+            numero = normalizar_telefono(telefono)
+        except ErrorValidacion as error:
+            raise UserError(str(error)) from error
+        push = self._cd_nuevo_cobro_pos(
+            monto=qr.monto, cliente=qr.partner_id, nombre=qr.documento or "Mostrador", tipo="push",
+            telefono=numero,
+            valores_extra={campo: qr[campo].id if hasattr(qr[campo], "id") else qr[campo] for campo in (
+                "pos_config_id", "pos_session_id", "pos_payment_method_id", "pos_order_uuid", "pos_line_uuid")},
+        )
+        # El QR se da de baja sin avisar a la caja (ya sigue el cobro nuevo). Si aun así lo pagan,
+        # el pago se registra y queda una actividad para devolverlo.
+        qr.write({"estado": "cancelado", "pos_line_uuid": False})
+        qr._cd_mensaje_documento(f"Cobro {qr.name} cambiado por un cobro al celular ({push.name}).")
+        return push._cd_datos_pos()
 
     def cd_estado_cobro(self, cobro_id):
         """Respaldo del websocket: la caja pregunta cada pocos segundos."""

@@ -44,6 +44,13 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Certificado válido. El login de Odoo responde 200 y el webhook sin firma responde 401.
   - Probado desde internet: un aviso firmado entró por el túnel y pagó la factura INV/2026/00005.
 
+- **Mejoras a la caja (9-dic, idea de Fernando):**
+  - El QR aparece en la **pantalla del cliente** (segundo monitor).
+  - Botón **Enviar al celular** dentro del cobro, para cuando no hay segunda pantalla.
+  - Botón **Imprimir QR** (ticket).
+  - El QR de la caja dura 8 minutos: un QR acepta pagos hasta que vence.
+  - Probado en pantalla con la caja y la pantalla del cliente abiertas a la vez.
+
 ## En qué voy
 - Todo el alcance está hecho en modo de prueba. Falta lo que necesita tus llaves y tu celular (abajo).
 

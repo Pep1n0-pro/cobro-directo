@@ -6,13 +6,37 @@
                 <div class="o_cd_pos_monto" t-esc="monto"/>
 
                 <t t-if="state.cobro.estado === 'pendiente'">
-                    <img t-if="state.cobro.qr" class="o_cd_pos_qr" t-att-src="state.cobro.qr" alt="Código QR de CoDi"/>
+                    <t t-if="state.cobro.tipo === 'push'">
+                        <div class="o_cd_pos_push">
+                            <i class="fa fa-mobile"/>
+                            <div>Enviamos el cobro al celular …<t t-esc="state.cobro.telefono_final"/>.</div>
+                            <div class="text-muted small">El cliente lo acepta en la app de su banco.</div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <img t-if="state.cobro.qr" class="o_cd_pos_qr" t-att-src="state.cobro.qr" alt="Código QR de CoDi"/>
+                        <div class="text-muted small">El cliente escanea el código con la app de su banco (CoDi).
+                            Si tienes la pantalla del cliente abierta, el QR también aparece ahí.</div>
+                    </t>
                     <div class="o_cd_pos_espera">
                         <i class="fa fa-circle-o-notch fa-spin me-2"/>
                         Esperando el pago
                         <span t-if="state.restante" class="ms-1">· vence en <t t-esc="state.restante"/></span>
                     </div>
-                    <div class="text-muted small">El cliente escanea el código con la app de su banco (CoDi).</div>
+
+                    <div t-if="state.cobro.tipo !== 'push'" class="o_cd_pos_celular text-start mt-3">
+                        <label class="form-label mb-1 fw-bold" for="o_cd_pos_tel">¿No puede escanear? Envíalo a su celular:</label>
+                        <div class="d-flex gap-2">
+                            <input id="o_cd_pos_tel" class="form-control" type="tel" inputmode="numeric"
+                                   placeholder="Celular a 10 dígitos" t-model="state.telefono"
+                                   t-on-keydown="alTeclear"/>
+                            <button class="btn btn-secondary text-nowrap" t-att-disabled="state.enviando or !state.telefono"
+                                    t-on-click="enviarAlCelular">
+                                <i class="fa fa-mobile me-1"/> Enviar
+                            </button>
+                        </div>
+                        <div t-if="state.errorCelular" class="text-danger small mt-1" t-esc="state.errorCelular"/>
+                    </div>
                 </t>
                 <t t-elif="state.cobro.estado === 'pagado'">
                     <div class="o_cd_pos_ok">
@@ -36,13 +60,17 @@
                 </t>
 
                 <div t-if="state.cobro.simulado" class="alert alert-info py-1 mt-3 mb-0 small">
-                    <i class="fa fa-flask me-1"/> Modo de prueba: QR simulado, no se puede pagar con un banco.
+                    <i class="fa fa-flask me-1"/> Modo de prueba: cobro simulado, no se puede pagar con un banco.
                 </div>
             </div>
             <t t-set-slot="footer">
                 <button t-if="state.cobro.simulado and state.cobro.estado === 'pendiente'" class="btn btn-primary"
                         t-att-disabled="state.simulando" t-on-click="simular">
                     <i class="fa fa-flask me-1"/> Simular pago
+                </button>
+                <button t-if="state.cobro.estado === 'pendiente' and state.cobro.tipo !== 'push' and state.cobro.qr"
+                        class="btn btn-secondary" t-on-click="imprimir">
+                    <i class="fa fa-print me-1"/> Imprimir QR
                 </button>
                 <button class="btn btn-secondary" t-on-click="props.close">
                     <t t-if="state.cobro.estado === 'pendiente'">Cancelar cobro</t>

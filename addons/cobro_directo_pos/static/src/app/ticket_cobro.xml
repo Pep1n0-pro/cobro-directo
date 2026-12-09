@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="cobro_directo_pos.TicketCobroCoDi">
+        <div class="pos-receipt text-center">
+            <div style="font-size: 120%; font-weight: bold;" t-esc="props.empresa"/>
+            <div class="mt-2" style="font-size: 110%;">PAGA CON CoDi</div>
+            <div style="font-size: 160%; font-weight: bold;" t-esc="props.monto"/>
+            <img t-att-src="props.qr" alt="QR de CoDi" style="width: 220px; height: 220px; margin: 8px auto; display: block;"/>
+            <div>Escanea con la app de tu banco (CoDi).</div>
+            <div>El monto ya viene puesto.</div>
+            <div t-if="props.vence" class="mt-1">Vence a las <t t-esc="props.vence"/></div>
+            <div class="mt-1" style="font-size: 80%;" t-esc="props.folio"/>
+            <div t-if="props.simulado" class="mt-1" style="font-size: 80%;">MODO DE PRUEBA - NO PAGAR</div>
+        </div>
+    </t>
+</templates>

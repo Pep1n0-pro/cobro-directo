@@ -5,6 +5,7 @@ from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from odoo.addons.cobro_directo.cobro_motor import TIPO_PAGO_PUSH, payload_pago
 from odoo.addons.cobro_directo.tests.common import RUTA, CobroDirectoCase
 
 
@@ -92,6 +93,31 @@ class TestCobroPuntoDeVenta(CobroDirectoCase):
         self.env.invalidate_all()
         self.assertEqual(resultado, {"codigo": 200, "estado": "procesado"})
         self.assertEqual(cobro.estado, "pagado")
+
+    def test_en_la_caja_el_qr_dura_poco(self):
+        self.proveedor.cd_minutos_vigencia_pos = 8
+        _datos, cobro = self._cobro_caja()
+        minutos = (cobro.vence_el - cobro.create_date).total_seconds() / 60
+        self.assertAlmostEqual(minutos, 8, delta=0.5)
+
+    def test_cambiar_el_qr_por_cobro_al_celular(self):
+        _datos, qr = self._cobro_caja(280)
+        with self.assertRaises(UserError):
+            self.metodo.cd_enviar_celular_pos(qr.id, "123")
+        datos = self.metodo.cd_enviar_celular_pos(qr.id, "55 1234 5678")
+        push = self.env["cobro_directo.cobro"].browse(datos["id"])
+        self.assertEqual((datos["tipo"], datos["telefono_final"], datos["estado"]), ("push", "5678", "pendiente"))
+        self.assertEqual(push.monto, 280)
+        self.assertEqual(push.pos_config_id, self.config)
+        self.assertEqual(push.pos_line_uuid, "linea-280", "la venta se liga al cobro nuevo")
+        self.assertEqual(qr.estado, "cancelado")
+        self.assertFalse(qr.pos_line_uuid)
+        # El cliente acepta el cobro en su banco
+        aviso = payload_pago(TIPO_PAGO_PUSH, 28000, push.pey_transaction_id, metadata_externa={"cobro": push.name})
+        with patch.object(type(self.env["pos.config"]), "_notify") as aviso_caja:
+            self._enviar(aviso)
+        self.assertEqual(push.estado, "pagado")
+        self.assertEqual(aviso_caja.call_args.args[1]["id"], push.id)
 
     def test_solo_con_sesion_abierta_de_esa_caja(self):
         otra = self.env["pos.config"].create({"name": "Otra caja"})
