@@ -29,6 +29,7 @@ No es un producto oficial de pey ni de Banxico.
         "views/payment_provider_views.xml",
         "views/cobro_views.xml",
         "views/documentos_views.xml",
+        "views/pagina_pago_templates.xml",
         "data/payment_method_data.xml",
         "data/payment_provider_data.xml",
     ],

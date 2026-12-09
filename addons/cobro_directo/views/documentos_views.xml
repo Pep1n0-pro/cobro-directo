@@ -10,6 +10,12 @@
                 <button name="action_cd_cobrar_qr" type="object" string="Cobrar con CoDi"
                         icon="fa-qrcode" class="btn-secondary" invisible="not cd_puede_cobrar"
                         groups="account.group_account_invoice" data-hotkey="shift+c"/>
+                <button name="action_cd_enviar_celular" type="object" string="Enviar cobro al celular"
+                        icon="fa-mobile" class="btn-secondary" invisible="not cd_puede_cobrar"
+                        groups="account.group_account_invoice"/>
+                <button name="action_cd_enviar_whatsapp" type="object" string="Enviar por WhatsApp"
+                        icon="fa-whatsapp" class="btn-secondary" invisible="not cd_puede_cobrar"
+                        groups="account.group_account_invoice"/>
             </xpath>
             <div name="button_box" position="inside">
                 <button name="action_cd_ver_cobros" type="object" class="oe_stat_button" icon="fa-qrcode"
@@ -30,6 +36,10 @@
                 <button name="action_cd_cobrar_qr" type="object" string="Cobrar con CoDi"
                         icon="fa-qrcode" class="btn-secondary" invisible="not cd_puede_cobrar"
                         data-hotkey="shift+c"/>
+                <button name="action_cd_enviar_celular" type="object" string="Enviar cobro al celular"
+                        icon="fa-mobile" class="btn-secondary" invisible="not cd_puede_cobrar"/>
+                <button name="action_cd_enviar_whatsapp" type="object" string="Enviar por WhatsApp"
+                        icon="fa-whatsapp" class="btn-secondary" invisible="not cd_puede_cobrar"/>
             </xpath>
             <div name="button_box" position="inside">
                 <button name="action_cd_ver_cobros" type="object" class="oe_stat_button" icon="fa-qrcode"
@@ -58,6 +68,59 @@
                 </group>
                 <footer>
                     <button name="action_enviar" type="object" string="Mandar aviso de pago" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="enviar_celular_view_form" model="ir.ui.view">
+        <field name="name">cobro_directo.enviar_celular.form</field>
+        <field name="model">cobro_directo.enviar_celular</field>
+        <field name="arch" type="xml">
+            <form string="Enviar cobro al celular">
+                <div class="alert alert-info" role="status">
+                    Al cliente le llega una solicitud de cobro de CoDi en la app de su banco. Solo tiene que aceptarla.
+                    Vence en los minutos configurados en el proveedor (mínimo 6).
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="simulado">
+                    <strong>Cobro real:</strong> revisa bien el número antes de enviar.
+                </div>
+                <group>
+                    <field name="partner_id"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="simulado" invisible="1"/>
+                    <field name="move_id" invisible="not move_id"/>
+                    <field name="sale_order_id" invisible="not sale_order_id"/>
+                    <field name="monto"/>
+                    <field name="telefono" placeholder="55 1234 5678" widget="phone"/>
+                </group>
+                <footer>
+                    <button name="action_enviar" type="object" string="Enviar cobro" class="btn-primary" icon="fa-mobile"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="enviar_whatsapp_view_form" model="ir.ui.view">
+        <field name="name">cobro_directo.enviar_whatsapp.form</field>
+        <field name="model">cobro_directo.enviar_whatsapp</field>
+        <field name="arch" type="xml">
+            <form string="Enviar por WhatsApp">
+                <div class="alert alert-info" role="status">
+                    Se abre WhatsApp con este mensaje listo para mandar. La liga lleva al cliente a una página donde
+                    paga con el QR de CoDi o recibe el cobro en su celular.
+                </div>
+                <group>
+                    <field name="move_id" invisible="not move_id"/>
+                    <field name="sale_order_id" invisible="not sale_order_id"/>
+                    <field name="telefono" placeholder="55 1234 5678 (opcional)"/>
+                    <field name="url_pago" widget="CopyClipboardChar"/>
+                </group>
+                <field name="mensaje" nolabel="1" class="o_cd_mensaje"/>
+                <footer>
+                    <button name="action_abrir_whatsapp" type="object" string="Abrir WhatsApp" class="btn-primary" icon="fa-whatsapp"/>
                     <button string="Cancelar" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

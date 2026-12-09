@@ -29,7 +29,7 @@
                         Pide al cliente que la acepte en la app de su banco.
                     </div>
                     <div class="alert alert-info mt-2 mb-0 py-1" invisible="not simulado">
-                        <i class="fa fa-flask"/> Modo de prueba: este QR es simulado y no se puede pagar con un banco.
+                        <i class="fa fa-flask"/> Modo de prueba: este cobro es simulado y no se puede pagar con un banco.
                     </div>
                     <div class="alert alert-danger mt-2 mb-0 py-1" invisible="not ultimo_error">
                         <field name="ultimo_error" nolabel="1"/>

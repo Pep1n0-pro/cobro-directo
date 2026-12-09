@@ -13,10 +13,12 @@ un pago contable conciliado con el documento. Casos especiales que se manejan so
 import base64
 import json
 import logging
+import secrets
 from datetime import timedelta
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.urls import urljoin
 
 from ..cobro_motor import (
     TIPO_PAGO_PUSH,
@@ -90,6 +92,7 @@ class CobroDirectoCobro(models.Model):
     pago_ids = fields.One2many("cobro_directo.pago", "cobro_id", "Pagos recibidos", readonly=True)
     ultimo_error = fields.Char("Último error", readonly=True)
     ultima_revision = fields.Datetime("Última revisión con pey", readonly=True)
+    access_token = fields.Char(copy=False, readonly=True, groups="base.group_system")
     documento = fields.Char("Documento", compute="_compute_documento")
 
     # ----------------------------------------------------------- cómputos
@@ -114,9 +117,12 @@ class CobroDirectoCobro(models.Model):
         self.ensure_one()
         return self.move_id or self.sale_order_id
 
-    def _cd_reusable(self, monto):
-        """QR pendiente del mismo monto que todavía sirve (para no crear uno nuevo en cada clic)."""
-        margen = fields.Datetime.now() + timedelta(minutes=1)
+    def _cd_reusable(self, monto, vigente_hasta=None):
+        """QR pendiente del mismo monto que todavía sirve (para no crear uno nuevo en cada clic).
+
+        vigente_hasta: segundos que todavía debe durar (por ejemplo, días para el QR impreso).
+        """
+        margen = fields.Datetime.now() + timedelta(seconds=vigente_hasta or 60)
         return self.filtered(
             lambda c: c.estado == "pendiente" and c.tipo == "qr" and c.vence_el and c.vence_el > margen
             and c.currency_id.compare_amounts(c.monto, monto) == 0
@@ -498,6 +504,19 @@ class CobroDirectoCobro(models.Model):
         if not documento:
             raise UserError("Este cobro no está ligado a un documento.")
         return documento.action_cd_cobrar_qr()
+
+    # ----------------------------------------------------------- acceso público
+    def _cd_token(self):
+        """Token para ver el QR y el estado desde la liga pública (sin iniciar sesión)."""
+        self.ensure_one()
+        cobro = self.sudo()
+        if not cobro.access_token:
+            cobro.access_token = secrets.token_urlsafe(24)
+        return cobro.access_token
+
+    def _cd_url_qr(self):
+        self.ensure_one()
+        return urljoin(self.get_base_url(), f"/cobro-directo/qr/{self.id}.png?access_token={self._cd_token()}")
 
     def action_cd_cancelar(self):
         for cobro in self.filtered(lambda c: c.estado == "pendiente"):

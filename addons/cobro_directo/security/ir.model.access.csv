@@ -9,3 +9,7 @@ access_evento_facturacion,evento facturacion,model_cobro_directo_evento,account.
 access_evento_admin,evento admin,model_cobro_directo_evento,base.group_system,1,1,1,1
 access_simular_facturacion,simular facturacion,model_cobro_directo_simular_pago,account.group_account_invoice,1,1,1,0
 access_simular_ventas,simular ventas,model_cobro_directo_simular_pago,sales_team.group_sale_salesman,1,1,1,0
+access_celular_facturacion,celular facturacion,model_cobro_directo_enviar_celular,account.group_account_invoice,1,1,1,0
+access_celular_ventas,celular ventas,model_cobro_directo_enviar_celular,sales_team.group_sale_salesman,1,1,1,0
+access_whatsapp_facturacion,whatsapp facturacion,model_cobro_directo_enviar_whatsapp,account.group_account_invoice,1,1,1,0
+access_whatsapp_ventas,whatsapp ventas,model_cobro_directo_enviar_whatsapp,sales_team.group_sale_salesman,1,1,1,0
