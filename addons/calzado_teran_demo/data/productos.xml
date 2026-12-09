@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Servicios y productos de una reparadora de calzado. Precios de ejemplo, con IVA incluido. -->
+<odoo noupdate="1">
+    <record id="categoria_pos_reparaciones" model="pos.category">
+        <field name="name">Reparaciones</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="categoria_pos_productos" model="pos.category">
+        <field name="name">Productos</field>
+        <field name="sequence">2</field>
+    </record>
+
+    <!-- Reparaciones (servicios) -->
+    <record id="servicio_media_suela" model="product.template">
+        <field name="name">Media suela</field>
+        <field name="default_code">REP-001</field>
+        <field name="type">service</field>
+        <field name="list_price">280</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_tapas" model="product.template">
+        <field name="name">Tapas de tacón</field>
+        <field name="default_code">REP-002</field>
+        <field name="type">service</field>
+        <field name="list_price">120</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_cambio_tacon" model="product.template">
+        <field name="name">Cambio de tacón</field>
+        <field name="default_code">REP-003</field>
+        <field name="type">service</field>
+        <field name="list_price">350</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_costura" model="product.template">
+        <field name="name">Costura general</field>
+        <field name="default_code">REP-004</field>
+        <field name="type">service</field>
+        <field name="list_price">90</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_limpieza" model="product.template">
+        <field name="name">Limpieza profunda</field>
+        <field name="default_code">REP-005</field>
+        <field name="type">service</field>
+        <field name="list_price">150</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_tenido" model="product.template">
+        <field name="name">Teñido de calzado</field>
+        <field name="default_code">REP-006</field>
+        <field name="type">service</field>
+        <field name="list_price">380</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_cierre" model="product.template">
+        <field name="name">Cambio de cierre (bota)</field>
+        <field name="default_code">REP-007</field>
+        <field name="type">service</field>
+        <field name="list_price">300</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+    <record id="servicio_hormado" model="product.template">
+        <field name="name">Hormado (estirar calzado)</field>
+        <field name="default_code">REP-008</field>
+        <field name="type">service</field>
+        <field name="list_price">120</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_reparaciones'))]"/>
+    </record>
+
+    <!-- Productos de mostrador -->
+    <record id="producto_plantillas_gel" model="product.template">
+        <field name="name">Plantillas de gel</field>
+        <field name="default_code">PRO-001</field>
+        <field name="type">consu</field>
+        <field name="list_price">180</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_productos'))]"/>
+    </record>
+    <record id="producto_grasa" model="product.template">
+        <field name="name">Grasa para calzado</field>
+        <field name="default_code">PRO-002</field>
+        <field name="type">consu</field>
+        <field name="list_price">95</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_productos'))]"/>
+    </record>
+    <record id="producto_agujetas" model="product.template">
+        <field name="name">Agujetas</field>
+        <field name="default_code">PRO-003</field>
+        <field name="type">consu</field>
+        <field name="list_price">35</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_productos'))]"/>
+    </record>
+
+    <!-- Para pruebas reales con pey: todo lo que se pague a la cuenta de prueba NO se devuelve.
+         Sin impuestos para que el total sea exactamente $0.01. -->
+    <record id="producto_prueba_centavo" model="product.template">
+        <field name="name">Prueba de cobro ($0.01)</field>
+        <field name="default_code">PRUEBA-001</field>
+        <field name="type">service</field>
+        <field name="list_price">0.01</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_productos'))]"/>
+    </record>
+</odoo>

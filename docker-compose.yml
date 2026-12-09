@@ -1,0 +1,48 @@
+# Cobro Directo para Odoo: Odoo 19 Community + PostgreSQL 16
+# Uso rápido (Windows): powershell -File scripts\inicializar.ps1
+name: cobro-directo
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - db-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    # Sin puertos publicados: solo Odoo habla con la base de datos
+
+  odoo:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: cobro-directo/odoo:19
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8069:8069"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ODOO_MASTER_PASSWORD: ${ODOO_MASTER_PASSWORD:?Falta ODOO_MASTER_PASSWORD en .env}
+      ODOO_ADMIN_PASSWORD: ${ODOO_ADMIN_PASSWORD:-}
+      ODOO_BASE_URL: ${ODOO_BASE_URL:-http://localhost:8069}
+      COBRO_DIRECTO_CLAVE_MAESTRA: ${COBRO_DIRECTO_CLAVE_MAESTRA:-}
+      PEY_API_KEY: ${PEY_API_KEY:-}
+      PEY_WEBHOOK_SECRET: ${PEY_WEBHOOK_SECRET:-}
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - ./docker/scripts:/opt/cobro:ro
+      - odoo-datos:/var/lib/odoo
+    restart: unless-stopped
+
+volumes:
+  db-datos:
+  odoo-datos:

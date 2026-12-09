@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clientes de ejemplo. Nombres ficticios, correos en example.com y SIN teléfonos:
+     así nunca se manda por error un cobro push a un celular real. -->
+<odoo noupdate="1">
+    <record id="cliente_publico_general" model="res.partner">
+        <field name="name">Público en general</field>
+        <field name="vat">XAXX010101000</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="city">Ciudad de México</field>
+    </record>
+
+    <record id="cliente_maria_lopez" model="res.partner">
+        <field name="name">María López Hernández</field>
+        <field name="email">maria.lopez@example.com</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="city">Ciudad de México</field>
+    </record>
+
+    <record id="cliente_jose_ramirez" model="res.partner">
+        <field name="name">José Ramírez Ortiz</field>
+        <field name="email">jose.ramirez@example.com</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="city">Ciudad de México</field>
+    </record>
+
+    <record id="cliente_ana_castillo" model="res.partner">
+        <field name="name">Ana Sofía Castillo</field>
+        <field name="email">ana.castillo@example.com</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="city">Ciudad de México</field>
+    </record>
+
+    <record id="cliente_zapateria_buen_paso" model="res.partner">
+        <field name="name">Zapatería El Buen Paso</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">compras@buenpaso.example.com</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="city">Ciudad de México</field>
+    </record>
+
+    <record id="cliente_uniformes_valle" model="res.partner">
+        <field name="name">Uniformes Escolares del Valle</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">contacto@uniformesvalle.example.com</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="city">Ciudad de México</field>
+    </record>
+</odoo>

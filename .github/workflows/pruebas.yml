@@ -1,0 +1,27 @@
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  odoo:
+    name: Módulos de Odoo
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crear .env con claves de prueba (desechables)
+        run: node scripts/crear_env.mjs
+
+      - name: Construir la imagen de Odoo 19
+        run: docker compose build odoo
+
+      - name: Instalar y probar los módulos
+        run: docker compose run --rm odoo bash /opt/cobro/probar.sh
