@@ -3,13 +3,16 @@
 Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
 
 ## Qué funciona
-- (nada todavía)
+- **Paso 1 (8-dic):** Odoo 19 Community + PostgreSQL 16 en Docker, en http://localhost:8069 (solo desde esta PC).
+  - Base `cobro` en español de México, plan contable mexicano y pesos.
+  - Datos de Calzado Terán: 8 servicios, 4 productos (uno de $0.01 para pruebas reales), 6 clientes sin teléfono, 5 facturas (pendiente, vencida, $0.01, pagada y borrador), 1 pedido, 1 cotización y el punto de venta "Mostrador Terán".
+  - 5 pruebas automáticas que pasan. Comprobé que una prueba que falla sí hace fallar todo.
 
 ## En qué voy
-- Paso 1: Docker con Odoo 19 + Postgres y datos de demostración de Calzado Terán.
+- Paso 2: motor en Python puro y proveedor de pago "CoDi".
 
 ## Qué falta (en orden)
-1. [ ] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
+1. [x] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
 2. [ ] Motor en Python puro + proveedor de pago "CoDi" (llave y secreto cifrados).
 3. [ ] Factura y pedido: botón "Cobrar con CoDi", webhook firmado, pago y conciliación automáticos; vencidos, duplicados y montos distintos.
 4. [ ] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
