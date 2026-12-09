@@ -153,6 +153,60 @@ Al **publicar** una factura (y otra vez al **enviarla**), se prepara un QR de Co
 
 Todos los cobros están en **Contabilidad → Clientes → Cobros CoDi** (también en Ventas). Es un tablero por estado (Pendiente, Pagado, Vencido, Monto distinto…) con el total de cada columna. También hay lista, tabla dinámica y gráfica por día. Los avisos recibidos están en Configuración → Avisos de pey.
 
+## Publicar con HTTPS (túnel de Cloudflare)
+
+pey necesita una dirección https para mandar los webhooks. El proyecto trae un servicio `tunel` (cloudflared) que expone Odoo sin abrir puertos de la casa:
+
+1. Una sola vez, con `cloudflared tunnel login` hecho:
+   ```bash
+   cloudflared tunnel create --credentials-file cloudflared/credenciales.json cobro-directo
+   cloudflared tunnel route dns cobro-directo cobro.tudominio.com
+   ```
+2. Copia `docker/cloudflared.ejemplo.yml` a `cloudflared/config.yml` y pon el ID del túnel y tu subdominio. La carpeta `cloudflared/` no se sube a git.
+3. En `.env` pon `ODOO_BASE_URL=https://cobro.tudominio.com` y aplica:
+   ```bash
+   docker compose up -d odoo
+   docker compose exec -T odoo bash -c "odoo shell -d cobro --no-http < /opt/cobro/ajustes_iniciales.py"
+   docker compose --profile tunel up -d tunel
+   ```
+
+Para probar el camino completo desde internet en modo de prueba, manda un aviso firmado que entre por el túnel:
+
+```bash
+docker compose exec -T -e URL_WEBHOOK=https://cobro.tudominio.com/cobro-directo/webhook odoo \
+  bash -c "odoo shell -d cobro --no-http < /opt/cobro/simular_webhook.py"
+```
+
+## Pasar a producción con pey
+
+1. En el portal de pey (Desarrolladores → engrane de tu llave → Webhook), crea el webhook con la URL que muestra el proveedor CoDi: `https://cobro.tudominio.com/cobro-directo/webhook`. Copia el secreto (`whsec_…`): solo se muestra una vez.
+2. Pega en `.env` los valores de `PEY_API_KEY=` y `PEY_WEBHOOK_SECRET=`. Después:
+   ```bash
+   docker compose up -d odoo          # recrea el contenedor para que lea el .env
+   docker compose exec -T odoo bash -c "odoo shell -d cobro --no-http < /opt/cobro/configurar_proveedor.py"
+   docker compose exec -T odoo python3 /opt/cobro/humo_pey.py   # crea UN QR de $0.01 que vence en 6 min
+   ```
+3. En Odoo, pon el proveedor CoDi en **Habilitado**. El **tope por cobro real** queda en $0.01 hasta que lo cambies.
+4. Haz un pago real de $0.01 con la factura de demostración «Prueba de cobro ($0.01)». En los «Webhook Logs» del portal de pey revisa que el aviso llegó con 200.
+
+pey no tiene ambiente de pruebas: todo lo que se pague a la cuenta de prueba de pey **no se devuelve**. Por eso el tope de $0.01.
+
+## Reiniciar los datos de demostración
+
+```bash
+docker compose stop odoo
+docker compose run --rm odoo bash /opt/cobro/reiniciar_demo.sh   # BORRA la base «cobro» y la recrea
+docker compose up -d odoo
+```
+
+## Siguientes pasos (fuera del alcance del hackatón)
+
+- **Complemento de pago (CFDI de recepción de pagos) del SAT**: al conciliar un pago CoDi de una factura PPD, timbrar el complemento con `l10n_mx_edi` (Enterprise) o con un PAC. El pago ya trae fecha, monto y clave de rastreo.
+- **Multiempresa completa**: hoy hay un proveedor y un webhook por base de datos. Faltan un proveedor y una llave por empresa, y enrutar el webhook por `apiKeyId` (modelo B del skill de pey) o usar una cuenta CLABE por empresa (`bankAccountId`, modelo A).
+- **Verificación con el CEP de Banxico**: con la clave de rastreo que ya se guarda en cada pago, descargar el Comprobante Electrónico de Pago y adjuntarlo como evidencia.
+- **Pantalla para el cliente en el punto de venta**: mostrar el QR también en la pantalla del cliente (customer display).
+- **Reembolsos**: la API de pey todavía no ofrece devoluciones. Hoy los pagos duplicados o de más quedan como saldo a favor, con una actividad para devolverlos a mano.
+
 ## Pruebas automáticas
 
 ```bash

@@ -39,8 +39,13 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Tablero de cobros por estado (Pendiente, Pagado, Vencido…) con totales, más lista, tabla dinámica y gráfica.
   - 7 pruebas nuevas (57 de Odoo en total). Revisado en pantalla: factura INV/2026/00005 impresa con su QR y tablero con 3 columnas.
 
+- **Paso 7 (8-dic):** Odoo publicado en **https://cobro.calzadoteran.com.mx**.
+  - Túnel de Cloudflare nuevo (`cobro-directo`), aparte del túnel del ERP (`erp-teran`), que no se tocó. Corre como un contenedor más del proyecto y se reinicia solo.
+  - Certificado válido. El login de Odoo responde 200 y el webhook sin firma responde 401.
+  - Probado desde internet: un aviso firmado entró por el túnel y pagó la factura INV/2026/00005.
+
 ## En qué voy
-- Paso 7: túnel de Cloudflare con HTTPS.
+- Todo el alcance está hecho en modo de prueba. Falta lo que necesita tus llaves y tu celular (abajo).
 
 ## Qué falta (en orden)
 1. [x] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
@@ -49,7 +54,7 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
 4. [x] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
 5. [x] "Enviar cobro al celular" (push) y "Enviar por WhatsApp" (link wa.me).
 6. [x] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
-7. [ ] Túnel de Cloudflare con HTTPS en el subdominio.
+7. [x] Túnel de Cloudflare con HTTPS en el subdominio.
 
 ## Decisiones que conviene que sepas
 - **Monto distinto:** en el plan dije que "no se concilia". Al construirlo me pareció mejor registrar el dinero que sí llegó:
@@ -59,8 +64,17 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
 - **Lo único que no puedo probar sin ti:** un pago real de $0.01 desde una app bancaria con CoDi. Todo lo demás está probado con webhooks simulados y firmados igual que los de pey. En ese primer pago real hay que revisar en los "Webhook Logs" del portal de pey que el monto del aviso coincide con el de la transacción.
 
 ## Qué necesito de Fernando
-- [ ] Pegar la llave de pey en el `.env`, en el renglón `PEY_API_KEY=`. Con eso pruebo que la conexión real funciona creando un QR de $0.01 que vence en 6 minutos. Crear el QR no cobra nada.
-- Más adelante: crear el webhook en el portal de pey y pegar su secreto, y hacer un pago de prueba de $0.01 desde el celular.
+1. [ ] **Crear el webhook en el portal de pey** (portal.pey.mx → Desarrolladores → engrane de tu llave → Webhook):
+   - URL: `https://cobro.calzadoteran.com.mx/cobro-directo/webhook`
+   - Al crearlo, pey muestra el secreto (empieza con `whsec_`) **una sola vez**: cópialo.
+2. [ ] **Pegar en el `.env`** (`C:\Users\ferti\Mis_Archivos\01_Proyectos\cobro-directo-odoo\.env`):
+   - `PEY_API_KEY=` → tu llave de la API.
+   - `PEY_WEBHOOK_SECRET=` → el secreto `whsec_…` del paso 1.
+   - Avísame y yo cargo las dos al proveedor (cifradas), pruebo la conexión creando un QR de $0.01 que vence en 6 minutos y lo paso a producción con tope de $0.01.
+3. [ ] **Pago real de $0.01** desde una app bancaria con CoDi, cuando la tengas: la factura «Prueba de cobro ($0.01)» o la caja del punto de venta.
+4. [ ] (Opcional) Decidir si los jueces entran a Odoo con un usuario de demostración. Ahora solo existe `admin`.
+
+Para entrar a Odoo: https://cobro.calzadoteran.com.mx (o http://localhost:8069 en esta PC), usuario `admin`. La contraseña está en el `.env`, renglón `ODOO_ADMIN_PASSWORD`.
 
 ## Diferencias entre el skill de pey y la documentación oficial (manda la oficial)
 - Las listas de transacciones vienen en `items` (no `transactions`).

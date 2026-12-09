@@ -1,0 +1,11 @@
+# Copia este archivo a cloudflared/config.yml (esa carpeta no se sube a git) y cambia los datos.
+# Pasos (una sola vez, con cloudflared instalado y "cloudflared tunnel login" hecho):
+#   cloudflared tunnel create --credentials-file cloudflared/credenciales.json cobro-directo
+#   cloudflared tunnel route dns cobro-directo cobro.tudominio.com
+# Después:  docker compose --profile tunel up -d
+tunnel: <ID-DEL-TUNEL>
+credentials-file: /etc/cloudflared/credenciales.json
+ingress:
+  - hostname: cobro.tudominio.com
+    service: http://odoo:8069
+  - service: http_status:404
