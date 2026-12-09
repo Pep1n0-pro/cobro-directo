@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_payment_method_form" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.cobro_directo</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='use_payment_terminal']" position="after">
+                <field name="cd_provider_id" invisible="use_payment_terminal != 'cobro_directo'"
+                       options="{'no_create': True}" placeholder="El proveedor CoDi activo"/>
+                <div colspan="2" class="text-muted" invisible="use_payment_terminal != 'cobro_directo'">
+                    Al elegir este método en la caja aparece el QR de CoDi; la venta se valida sola cuando llega el pago.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

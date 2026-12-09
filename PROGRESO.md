@@ -17,16 +17,26 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Factura pagada y conciliada sola, con el flujo estándar de Odoo (transacción → pago → conciliación). El pedido se confirma solo al pagarse.
   - Casos especiales: monto menor o mayor, QR pagado dos veces, vencido y pago que llega tarde. Si no llega el webhook, la tarea de cada 2 minutos le pregunta a pey.
   - Botón "Simular pago" (modo de prueba) que manda un webhook firmado de verdad, con opciones para monto distinto, aviso repetido y firma inválida.
-  - 36 pruebas de Odoo (20 nuevas del webhook, por HTTP de punta a punta). Lo probé en el navegador: factura de $2,400 de la zapatería → QR → simular pago → verde → factura PAGADA.
+  - 37 pruebas de Odoo (21 nuevas del webhook, por HTTP de punta a punta).
+  - Probado en el navegador:
+    - Factura de $2,400 de la zapatería → QR → simular pago → verde → factura PAGADA.
+    - Pedido con la ventana abierta y el pago llegando desde otro proceso (como pey) → se puso verde solo, sonó la campanita y el pedido se confirmó.
+- **Paso 4 (8-dic):** punto de venta (módulo `cobro_directo_pos`).
+  - Terminal de pago "CoDi" en la caja: QR en pantalla con monto y contador.
+  - Aviso instantáneo por websocket y, de respaldo, revisión cada 4 s.
+  - Al pagarse: verde, campanita y la venta se valida sola.
+  - No crea pagos contables aparte (la venta ya registra el suyo al cerrar la caja), así que el dinero no se cuenta dos veces.
+  - Monto distinto o pago después de cancelar → actividad para revisar.
+  - 6 pruebas nuevas (43 de Odoo en total). Probado en la caja "Mostrador Terán": media suela $280 → CoDi → pago desde otro proceso → verde → recibo con "CoDi $280.00".
 
 ## En qué voy
-- Paso 4: punto de venta.
+- Paso 5: "Enviar cobro al celular" (push) y "Enviar por WhatsApp".
 
 ## Qué falta (en orden)
 1. [x] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
 2. [x] Motor en Python puro + proveedor de pago "CoDi" (llave y secreto cifrados).
 3. [x] Factura y pedido: botón "Cobrar con CoDi", webhook firmado, pago y conciliación automáticos; vencidos, duplicados y montos distintos.
-4. [ ] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
+4. [x] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
 5. [ ] "Enviar cobro al celular" (push) y "Enviar por WhatsApp" (link wa.me).
 6. [ ] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
 7. [ ] Túnel de Cloudflare con HTTPS en el subdominio.

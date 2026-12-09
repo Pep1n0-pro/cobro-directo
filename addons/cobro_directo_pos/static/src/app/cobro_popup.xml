@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="cobro_directo_pos.CobroDirectoPopup">
+        <Dialog title="'Cobro con CoDi · ' + state.cobro.name" size="'md'" contentClass="'o_cd_pos'">
+            <div t-attf-class="o_cd_pos_cuerpo text-center o_cd_pos_{{ state.cobro.estado }}">
+                <div class="o_cd_pos_monto" t-esc="monto"/>
+
+                <t t-if="state.cobro.estado === 'pendiente'">
+                    <img t-if="state.cobro.qr" class="o_cd_pos_qr" t-att-src="state.cobro.qr" alt="Código QR de CoDi"/>
+                    <div class="o_cd_pos_espera">
+                        <i class="fa fa-circle-o-notch fa-spin me-2"/>
+                        Esperando el pago
+                        <span t-if="state.restante" class="ms-1">· vence en <t t-esc="state.restante"/></span>
+                    </div>
+                    <div class="text-muted small">El cliente escanea el código con la app de su banco (CoDi).</div>
+                </t>
+                <t t-elif="state.cobro.estado === 'pagado'">
+                    <div class="o_cd_pos_ok">
+                        <i class="fa fa-check-circle"/>
+                        <div>¡Pago recibido!</div>
+                    </div>
+                </t>
+                <t t-elif="state.cobro.estado === 'monto_distinto'">
+                    <div class="alert alert-warning mt-3">
+                        <i class="fa fa-exclamation-triangle me-1"/>
+                        Llegó un pago de <strong t-esc="montoRecibido"/>, distinto al cobro.
+                        La venta no se validó: revisa con el cliente.
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="alert alert-secondary mt-3">
+                        <t t-if="state.cobro.estado === 'vencido'">El QR venció sin pago.</t>
+                        <t t-else="">El cobro quedó «<t t-esc="state.cobro.estado_texto"/>».</t>
+                        <div t-if="state.cobro.error" class="small" t-esc="state.cobro.error"/>
+                    </div>
+                </t>
+
+                <div t-if="state.cobro.simulado" class="alert alert-info py-1 mt-3 mb-0 small">
+                    <i class="fa fa-flask me-1"/> Modo de prueba: QR simulado, no se puede pagar con un banco.
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button t-if="state.cobro.simulado and state.cobro.estado === 'pendiente'" class="btn btn-primary"
+                        t-att-disabled="state.simulando" t-on-click="simular">
+                    <i class="fa fa-flask me-1"/> Simular pago
+                </button>
+                <button class="btn btn-secondary" t-on-click="props.close">
+                    <t t-if="state.cobro.estado === 'pendiente'">Cancelar cobro</t>
+                    <t t-else="">Cerrar</t>
+                </button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

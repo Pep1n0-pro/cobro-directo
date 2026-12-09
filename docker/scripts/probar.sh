@@ -7,7 +7,7 @@ set -uo pipefail
 
 BD="cobro_pruebas"
 MODULOS_BASE="${MODULOS_BASE:-l10n_mx sale_management point_of_sale}"
-MODULOS="${MODULOS:-calzado_teran_demo cobro_directo}"
+MODULOS="${MODULOS:-calzado_teran_demo cobro_directo cobro_directo_pos}"
 # Etiquetas de prueba: "/modulo1,/modulo2"
 ETIQUETAS="${ETIQUETAS:-$(echo "$MODULOS" | tr ' ' '\n' | sed '/^$/d; s#^#/#' | paste -sd, -)}"
 BITACORA="/tmp/pruebas.log"

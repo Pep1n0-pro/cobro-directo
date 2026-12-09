@@ -21,9 +21,12 @@ Hoy en Odoo no hay una integración de CoDi que confirme el pago sola. Lo más c
 addons/
 ├── cobro_directo/            Módulo de Odoo (adaptador)
 │   ├── cobro_motor/          ← MOTOR en Python puro: no importa Odoo, se puede reusar en otro sistema
-│   ├── models/               Proveedor de pago "CoDi", cobros, facturas...
+│   ├── models/               Proveedor de pago "CoDi", cobros, facturas, pedidos
+│   ├── controllers/          Webhook /cobro-directo/webhook
 │   └── cifrado.py            Llave y secreto cifrados (Fernet) con clave maestra del .env
+├── cobro_directo_pos/        Terminal de pago CoDi para el Punto de venta
 └── calzado_teran_demo/       Datos de demostración de una reparadora de calzado
+pruebas_motor/                Pruebas del motor (pytest, sin Odoo)
 ```
 
 El **motor** (`cobro_motor`) sabe hablar con pey: crea QR y cobros al celular, consulta transacciones, verifica la firma de los webhooks (Standard Webhooks) y evita procesar dos veces el mismo aviso. Detalle en [su README](addons/cobro_directo/cobro_motor/README.md). El **módulo de Odoo** solo traduce eso a facturas, pagos y punto de venta.
@@ -112,6 +115,16 @@ En **modo de prueba**, el botón **Simular pago** manda a Odoo el mismo aviso qu
 | Se cayó el túnel o no llegó el webhook | La misma tarea consulta a pey (`/transaction/codi/qr/{idc}`) y aplica los pagos que encuentre. Si después llega el webhook, no se repite. |
 | En producción | Antes de aplicar, cada pago se confirma con `GET /transaction/{id}`: el webhook es la señal y la API es la fuente de verdad. |
 | Cobro simulado en producción | Nunca se aplica: los cobros simulados y los reales no se mezclan. |
+
+## Punto de venta
+
+El módulo `cobro_directo_pos` (se instala solo si tienes Punto de venta y Cobro Directo) agrega la terminal de pago **CoDi**:
+
+1. En **Punto de venta → Configuración → Métodos de pago** crea uno con Integración «Terminal» y Terminal de pago «CoDi (Cobro Directo)». Usa el mismo proveedor y las mismas llaves cifradas que las facturas.
+2. En la caja, al elegir **CoDi**, aparece el QR con el monto y el contador.
+3. Cuando llega el pago, el servidor avisa al instante a la caja por websocket (y la caja pregunta cada 4 segundos de respaldo). La ventana se pone **verde**, suena una campanita y **la venta se valida sola** (opción «Validar automáticamente» de la caja).
+
+En el punto de venta **no se crea una transacción de pago aparte**: la venta registra su pago al cerrar la caja y crear otro contaría el dinero dos veces. Un pago con monto distinto no valida la venta y deja una actividad. Un pago que llega después de cancelar el cobro también deja una actividad para revisar si hay que devolverlo.
 
 Todos los cobros están en **Contabilidad → Clientes → Cobros CoDi** (también en Ventas). Los avisos recibidos están en Configuración → Avisos de pey.
 
