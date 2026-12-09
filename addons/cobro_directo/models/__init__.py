@@ -5,4 +5,5 @@ from . import pago
 from . import evento
 from . import documento
 from . import account_move
+from . import account_move_send
 from . import sale_order

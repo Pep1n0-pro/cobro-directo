@@ -58,7 +58,8 @@ class CobroDirectoCobro(models.Model):
     tipo = fields.Selection([("qr", "QR en pantalla"), ("push", "Cobro al celular")],
                             required=True, default="qr", readonly=True)
     origen = fields.Selection([("factura", "Factura"), ("pedido", "Pedido de venta"),
-                               ("pos", "Punto de venta"), ("portal", "Liga de pago")],
+                               ("pos", "Punto de venta"), ("portal", "Liga de pago"),
+                               ("impreso", "Factura impresa o correo")],
                               readonly=True)
     estado = fields.Selection(ESTADOS, default="pendiente", required=True, readonly=True,
                               tracking=True, index=True)
@@ -173,6 +174,7 @@ class CobroDirectoCobro(models.Model):
             "telefono": telefono or False,
             **(valores_extra or {}),
         })
+        cobro._cd_token()  # el correo y el PDF solo lo leen (se imprimen en modo de solo lectura)
         cobro.concepto = (concepto or f"{cobro.company_id.name} {nombre_doc}").strip()
         cobro.num_ref = num_ref_desde_id(documento.id if documento else cobro.id)
         metadata = {"cobro": cobro.name}

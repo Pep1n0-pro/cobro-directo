@@ -237,6 +237,8 @@ class TestWebhookProduccion(CobroDirectoCase):
             "cd_llave_api": "llave-falsa-para-pruebas",
             "cd_secreto_webhook": cls.secreto_real,
             "cd_monto_maximo": 0,
+            # Sin QR automático al publicar: en estas pruebas nada debe llamar a internet
+            "cd_qr_en_facturas": False,
         })
         cls.proveedor.state = "enabled"
 

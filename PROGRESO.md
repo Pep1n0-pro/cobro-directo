@@ -33,9 +33,14 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - "Enviar por WhatsApp": link wa.me con el mensaje y la liga de pago.
   - Página pública de pago para celular: QR, contador, pasos y "¿pagas desde este mismo celular?" (máximo 3 envíos por hora). Se pone verde sola al pagarse.
   - 7 pruebas nuevas (50 de Odoo en total). Probado: liga abierta en tamaño iPhone → pago desde otro proceso → verde; cobro al celular desde el pedido S00001.
+- **Paso 6 (8-dic):** QR en el PDF y el correo, y tablero de cobros.
+  - Al publicar y al enviar la factura se prepara un QR de CoDi por el saldo que dura 7 días.
+  - El PDF lleva el recuadro «Paga con CoDi» (QR, monto, vencimiento y liga). El correo lleva el QR y un botón «Pagar con CoDi».
+  - Tablero de cobros por estado (Pendiente, Pagado, Vencido…) con totales, más lista, tabla dinámica y gráfica.
+  - 7 pruebas nuevas (57 de Odoo en total). Revisado en pantalla: factura INV/2026/00005 impresa con su QR y tablero con 3 columnas.
 
 ## En qué voy
-- Paso 6: QR en el PDF y en el correo de la factura, y vista de todos los cobros.
+- Paso 7: túnel de Cloudflare con HTTPS.
 
 ## Qué falta (en orden)
 1. [x] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
@@ -43,7 +48,7 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
 3. [x] Factura y pedido: botón "Cobrar con CoDi", webhook firmado, pago y conciliación automáticos; vencidos, duplicados y montos distintos.
 4. [x] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
 5. [x] "Enviar cobro al celular" (push) y "Enviar por WhatsApp" (link wa.me).
-6. [ ] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
+6. [x] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
 7. [ ] Túnel de Cloudflare con HTTPS en el subdominio.
 
 ## Decisiones que conviene que sepas

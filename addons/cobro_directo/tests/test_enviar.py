@@ -86,7 +86,8 @@ class TestEnviarCobro(CobroDirectoCase):
         self.assertIn("/cobro-directo/qr/", pagina.text)
         self.env.invalidate_all()
         cobro = factura.cd_cobro_ids
-        self.assertEqual(cobro.origen, "portal")
+        self.assertEqual(len(cobro), 1, "la liga reusa el QR que se preparó al publicar la factura")
+        self.assertIn(f"/cobro-directo/qr/{cobro.id}.png", pagina.text)
 
         token = cobro._cd_token()
         imagen = self.url_open(f"/cobro-directo/qr/{cobro.id}.png?access_token={token}")

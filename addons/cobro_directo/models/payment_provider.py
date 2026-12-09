@@ -78,6 +78,10 @@ class PaymentProvider(models.Model):
         string="Vigencia del QR impreso (días)", default=7,
         help="Para el QR que va en el PDF y en el correo de la factura.",
     )
+    cd_qr_en_facturas = fields.Boolean(
+        string="QR en el PDF y el correo de la factura", default=True,
+        help="Al publicar o enviar una factura se prepara un QR de CoDi que dura los días indicados.",
+    )
     cd_monto_maximo = fields.Monetary(
         string="Tope por cobro real", currency_field="main_currency_id", default=0.01,
         help="Seguro para pruebas con dinero real: en producción no se crea ningún cobro mayor a este "
