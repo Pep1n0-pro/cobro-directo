@@ -54,6 +54,13 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Botón **Imprimir QR** (ticket).
   - El QR de la caja dura 8 minutos: un QR acepta pagos hasta que vence.
   - Probado en pantalla con la caja y la pantalla del cliente abiertas a la vez.
+- **Preparación del video en la sucursal (9-dic):**
+  - Caja nueva **"Panadería La Vecina"** con panes de ejemplo y un "Pan de prueba ($0.01)", con CoDi. En bases que ya existían se agrega sola al actualizar el módulo.
+  - **Pantalla del cliente en otro aparato:** probada por internet (`https://cobro.calzadoteran.com.mx`) desde un navegador aparte. Aparece el QR real de pey de $0.01 y se quita al cancelar.
+  - Módulo **`pos_puente_impresion`**: el recibo y el ticket del QR se imprimen por la app «Puente de impresión» de la tableta, sin diálogo. Probado en la compu con un Puente falso que convierte lo recibido de vuelta a imagen: ambos tickets salen a 576 puntos, con corte. Sin la app, se imprime con el navegador como antes.
+  - Odoo ya no deja que cualquiera se cree una cuenta desde internet (solo por invitación).
+  - 62 pruebas de Odoo pasan.
+  - **Pendiente:** la tableta tiene Chrome 101 y la caja de Odoo 19 necesita Chrome 122 o más nuevo (se queda en blanco). Fernando decide si se actualiza Chrome o se instala otro navegador solo para Odoo.
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.
