@@ -112,6 +112,20 @@ def test_monto_distinto_al_que_reporta_pey_no_se_aplica(secreto, simulador):
     assert manejador.pagos == []
 
 
+def test_se_acepta_el_monto_base_si_pey_suma_comision(secreto):
+    """Si algún día el total de pey incluye comisión, el aviso con el monto base también vale."""
+    from cobro_motor import Transaccion
+
+    class ClienteConComision:
+        def consultar_transaccion(self, transaction_id):
+            return Transaccion(id=transaction_id, estado="PAID", monto_centavos=105, base_centavos=100)
+
+    manejador = Registro()
+    procesador = _procesador(secreto, manejador, ClienteConComision())
+    cuerpo = json.dumps(payload_pago(TIPO_PAGO_QR, 100, "01TXBASE", idc="abc")).encode()
+    assert procesador.procesar(firmar_webhook(secreto, cuerpo), cuerpo).estado == "procesado"
+
+
 def test_pago_que_pey_aun_no_confirma(secreto, simulador):
     manejador = Registro()
     procesador = _procesador(secreto, manejador, simulador)

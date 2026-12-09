@@ -1,0 +1,32 @@
+from odoo import models
+
+from ..const import CODIGO
+
+
+class PaymentTransaction(models.Model):
+    """Integra los pagos CoDi con el flujo estándar de Odoo (igual que payment_stripe).
+
+    `_process()` valida el monto y llama a `_apply_updates()`; después `_post_process()` crea el
+    pago contable y lo concilia con la factura.
+    """
+    _inherit = "payment.transaction"
+
+    def _extract_reference(self, provider_code, payment_data):
+        if provider_code != CODIGO:
+            return super()._extract_reference(provider_code, payment_data)
+        return payment_data.get("reference")
+
+    def _extract_amount_data(self, payment_data):
+        if self.provider_code != CODIGO:
+            return super()._extract_amount_data(payment_data)
+        return {
+            "amount": float(payment_data.get("amount") or 0),
+            "currency_code": payment_data.get("currency") or "MXN",
+        }
+
+    def _apply_updates(self, payment_data):
+        if self.provider_code != CODIGO:
+            return super()._apply_updates(payment_data)
+        if payment_data.get("pey_transaction_id"):
+            self.provider_reference = payment_data["pey_transaction_id"]
+        self._set_done(state_message="Pago CoDi confirmado.")

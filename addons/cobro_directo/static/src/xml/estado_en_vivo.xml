@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cobro_directo.EstadoEnVivo">
+        <div t-attf-class="o_cd_estado o_cd_estado_{{ estado }} {{ state.recienPagado ? 'o_cd_recien_pagado' : '' }}">
+            <t t-if="estado === 'pendiente'">
+                <i class="fa fa-circle-o-notch fa-spin me-2"/>
+                <span>Esperando el pago…</span>
+                <span t-if="state.restante" class="o_cd_reloj ms-2">vence en <t t-esc="state.restante"/></span>
+            </t>
+            <t t-elif="estado === 'pagado'">
+                <i class="fa fa-check-circle me-2"/>
+                <span>¡Pago recibido!</span>
+            </t>
+            <t t-elif="estado === 'monto_distinto'">
+                <i class="fa fa-exclamation-triangle me-2"/>
+                <span>Llegó un pago con monto distinto: revisa la actividad</span>
+            </t>
+            <t t-elif="estado === 'vencido'">
+                <i class="fa fa-clock-o me-2"/>
+                <span>Este QR venció sin pago</span>
+            </t>
+            <t t-else="">
+                <span t-esc="textoEstado"/>
+            </t>
+        </div>
+    </t>
+</templates>

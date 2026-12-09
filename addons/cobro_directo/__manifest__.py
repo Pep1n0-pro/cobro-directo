@@ -23,10 +23,22 @@ No es un producto oficial de pey ni de Banxico.
     "depends": ["account_payment", "sale"],
     "external_dependencies": {"python": ["cryptography", "qrcode"]},
     "data": [
+        "security/ir.model.access.csv",
+        "security/reglas.xml",
+        "data/cobro_data.xml",
         "views/payment_provider_views.xml",
+        "views/cobro_views.xml",
+        "views/documentos_views.xml",
         "data/payment_method_data.xml",
         "data/payment_provider_data.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "cobro_directo/static/src/js/**/*",
+            "cobro_directo/static/src/xml/**/*",
+            "cobro_directo/static/src/scss/**/*",
+        ],
+    },
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",
     "installable": True,

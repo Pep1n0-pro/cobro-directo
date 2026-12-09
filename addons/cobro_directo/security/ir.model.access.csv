@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cobro_facturacion,cobro facturacion,model_cobro_directo_cobro,account.group_account_invoice,1,1,1,0
+access_cobro_ventas,cobro ventas,model_cobro_directo_cobro,sales_team.group_sale_salesman,1,1,1,0
+access_cobro_admin,cobro admin,model_cobro_directo_cobro,base.group_system,1,1,1,1
+access_pago_facturacion,pago facturacion,model_cobro_directo_pago,account.group_account_invoice,1,0,0,0
+access_pago_ventas,pago ventas,model_cobro_directo_pago,sales_team.group_sale_salesman,1,0,0,0
+access_pago_admin,pago admin,model_cobro_directo_pago,base.group_system,1,1,1,1
+access_evento_facturacion,evento facturacion,model_cobro_directo_evento,account.group_account_invoice,1,0,0,0
+access_evento_admin,evento admin,model_cobro_directo_evento,base.group_system,1,1,1,1
+access_simular_facturacion,simular facturacion,model_cobro_directo_simular_pago,account.group_account_invoice,1,1,1,0
+access_simular_ventas,simular ventas,model_cobro_directo_simular_pago,sales_team.group_sale_salesman,1,1,1,0

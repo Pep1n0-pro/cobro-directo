@@ -11,17 +11,32 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Motor `cobro_motor` sin Odoo: cliente de pey (QR, push, consultas), firma Standard Webhooks, control de duplicados, procesador de webhooks y simulador. 85 pruebas; las firmas se comprueban contra la librería oficial.
   - Proveedor "CoDi" en Odoo: llave y secreto cifrados con la clave maestra del `.env` (en pantalla solo se ven los últimos 4 caracteres), URL del webhook, modo de prueba = simulación y tope de $0.01 por cobro real. 11 pruebas.
 
+- **Paso 3 (8-dic):** botón "Cobrar con CoDi" en factura y pedido.
+  - Ventana con el QR, contador de vencimiento y estado en vivo. Al llegar el pago se pone verde y suena una campanita.
+  - Webhook en `/cobro-directo/webhook`: firma Standard Webhooks, duplicados por `webhook-id` y por `transactionId`, y en producción confirmación con la API.
+  - Factura pagada y conciliada sola, con el flujo estándar de Odoo (transacción → pago → conciliación). El pedido se confirma solo al pagarse.
+  - Casos especiales: monto menor o mayor, QR pagado dos veces, vencido y pago que llega tarde. Si no llega el webhook, la tarea de cada 2 minutos le pregunta a pey.
+  - Botón "Simular pago" (modo de prueba) que manda un webhook firmado de verdad, con opciones para monto distinto, aviso repetido y firma inválida.
+  - 36 pruebas de Odoo (20 nuevas del webhook, por HTTP de punta a punta). Lo probé en el navegador: factura de $2,400 de la zapatería → QR → simular pago → verde → factura PAGADA.
+
 ## En qué voy
-- Paso 3: botón "Cobrar con CoDi" en factura y pedido, webhook y conciliación automática.
+- Paso 4: punto de venta.
 
 ## Qué falta (en orden)
 1. [x] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
 2. [x] Motor en Python puro + proveedor de pago "CoDi" (llave y secreto cifrados).
-3. [ ] Factura y pedido: botón "Cobrar con CoDi", webhook firmado, pago y conciliación automáticos; vencidos, duplicados y montos distintos.
+3. [x] Factura y pedido: botón "Cobrar con CoDi", webhook firmado, pago y conciliación automáticos; vencidos, duplicados y montos distintos.
 4. [ ] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
 5. [ ] "Enviar cobro al celular" (push) y "Enviar por WhatsApp" (link wa.me).
 6. [ ] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
 7. [ ] Túnel de Cloudflare con HTTPS en el subdominio.
+
+## Decisiones que conviene que sepas
+- **Monto distinto:** en el plan dije que "no se concilia". Al construirlo me pareció mejor registrar el dinero que sí llegó:
+  - Si pagan de menos, la factura queda pagada en parte.
+  - Si pagan de más, queda pagada y lo extra queda como saldo a favor del cliente.
+  - En los dos casos se crea una actividad para que lo revises. Así lo que dice Odoo cuadra con lo que llegó al banco. Si prefieres que no se concilie nada, se cambia fácil.
+- **Lo único que no puedo probar sin ti:** un pago real de $0.01 desde una app bancaria con CoDi. Todo lo demás está probado con webhooks simulados y firmados igual que los de pey. En ese primer pago real hay que revisar en los "Webhook Logs" del portal de pey que el monto del aviso coincide con el de la transacción.
 
 ## Qué necesito de Fernando
 - [ ] Pegar la llave de pey en el `.env`, en el renglón `PEY_API_KEY=`. Con eso pruebo que la conexión real funciona creando un QR de $0.01 que vence en 6 minutos. Crear el QR no cobra nada.

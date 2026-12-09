@@ -17,7 +17,8 @@ odoo db init "$BD" --force --language es_MX --country MX --password pruebas || e
 odoo module install -d "$BD" $MODULOS_BASE || exit 1
 
 echo ">> Instalando y probando: $MODULOS (etiquetas $ETIQUETAS)"
-odoo -d "$BD" -i "$(echo "$MODULOS" | tr ' ' ',')" --test-tags "$ETIQUETAS" \
+# --db-filter: las pruebas HTTP (webhooks) deben encontrar esta base y no la de "cobro"
+odoo -d "$BD" --db-filter="^${BD}\$" -i "$(echo "$MODULOS" | tr ' ' ',')" --test-tags "$ETIQUETAS" \
     --stop-after-init --http-port 8070 --log-level=test 2>&1 | tee "$BITACORA"
 codigo=${PIPESTATUS[0]}
 

@@ -1,4 +1,6 @@
+from . import controllers
 from . import models
+from . import wizard
 
 import odoo.addons.payment as payment  # evita importaciones circulares con payment
 

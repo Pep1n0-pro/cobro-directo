@@ -91,7 +91,11 @@ class ProcesadorWebhook:
             if not transaccion.pagada:
                 self.almacen.marcar_error(webhook_id, f"pey reporta la transacción como {transaccion.estado}")
                 return ResultadoWebhook(503, "no_confirmado", "pey todavía no reporta el pago como pagado.", evento)
-            if transaccion.monto_centavos != evento.monto_centavos:
+            # El aviso debe traer el total o el monto base (por si pey llegara a sumar propina o comisión)
+            montos_validos = {transaccion.monto_centavos}
+            if transaccion.base_centavos:
+                montos_validos.add(transaccion.base_centavos)
+            if evento.monto_centavos not in montos_validos:
                 mensaje = "El monto del aviso no coincide con el que reporta pey: no se aplica."
                 self.almacen.marcar_error(webhook_id, mensaje)
                 _logger.error("Webhook %s: %s", webhook_id, mensaje)
