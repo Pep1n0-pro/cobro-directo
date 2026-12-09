@@ -183,12 +183,70 @@
         </field>
     </record>
 
+    <!-- Tablero: una columna por estado (pendientes, pagados, vencidos...) con totales -->
+    <record id="cobro_view_kanban" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.kanban</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="estado" create="0" group_create="0" group_delete="0" group_edit="0"
+                    records_draggable="0" quick_create="0" sample="1">
+                <field name="estado"/>
+                <field name="currency_id"/>
+                <field name="simulado"/>
+                <progressbar field="estado" sum_field="monto"
+                             colors='{"pagado": "success", "pendiente": "info", "monto_distinto": "warning", "error": "danger"}'/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <field name="name" class="fw-bold"/>
+                            <field name="monto" widget="monetary" class="fw-bold fs-5"/>
+                        </div>
+                        <field name="documento" class="text-muted"/>
+                        <field name="partner_id"/>
+                        <div class="d-flex justify-content-between align-items-center text-muted small mt-1">
+                            <span><field name="tipo"/> · <field name="origen"/></span>
+                            <field name="create_date" widget="date"/>
+                        </div>
+                        <div t-if="record.simulado.raw_value" class="mt-1"><span class="badge text-bg-info">Simulado</span></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="cobro_view_pivot" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.pivot</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="arch" type="xml">
+            <pivot string="Cobros CoDi" sample="1">
+                <field name="create_date" interval="day" type="row"/>
+                <field name="estado" type="col"/>
+                <field name="monto" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="cobro_view_graph" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.graph</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="arch" type="xml">
+            <graph string="Cobros CoDi" type="bar" stacked="1" sample="1">
+                <field name="create_date" interval="day"/>
+                <field name="estado"/>
+                <field name="monto" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
     <record id="cobro_action" model="ir.actions.act_window">
         <field name="name">Cobros CoDi</field>
         <field name="res_model">cobro_directo.cobro</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,pivot,graph,form</field>
         <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'kanban', 'view_id': ref('cobro_view_kanban')}),
             Command.create({'view_mode': 'list', 'view_id': ref('cobro_view_list')}),
+            Command.create({'view_mode': 'pivot', 'view_id': ref('cobro_view_pivot')}),
+            Command.create({'view_mode': 'graph', 'view_id': ref('cobro_view_graph')}),
             Command.create({'view_mode': 'form', 'view_id': ref('cobro_view_form')})]"/>
         <field name="search_view_id" ref="cobro_view_search"/>
         <field name="context">{'create': False}</field>

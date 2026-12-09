@@ -140,7 +140,18 @@ El módulo `cobro_directo_pos` (se instala solo si tienes Punto de venta y Cobro
 
 En el punto de venta **no se crea una transacción de pago aparte**: la venta registra su pago al cerrar la caja y crear otro contaría el dinero dos veces. Un pago con monto distinto no valida la venta y deja una actividad. Un pago que llega después de cancelar el cobro también deja una actividad para revisar si hay que devolverlo.
 
-Todos los cobros están en **Contabilidad → Clientes → Cobros CoDi** (también en Ventas). Los avisos recibidos están en Configuración → Avisos de pey.
+## QR en el PDF y en el correo de la factura
+
+Al **publicar** una factura (y otra vez al **enviarla**), se prepara un QR de CoDi por el saldo que dura 7 días (se cambia en el proveedor: «Vigencia del QR impreso»).
+
+- **PDF**: recuadro «Paga con CoDi» con el QR, el monto, la fecha de vencimiento y la liga de pago. Si la factura ya está pagada, no sale.
+- **Correo**: el mensaje de la factura incluye el QR y un botón «Pagar con CoDi» que abre la liga de pago.
+- Odoo 19 imprime en modo de solo lectura, así que el PDF solo **muestra** el QR vigente; nunca lo crea. Si pey fallara al publicar, la factura sale igual, sin QR.
+- Se puede apagar en el proveedor: «QR en el PDF y el correo de la factura».
+
+## Vista de cobros
+
+Todos los cobros están en **Contabilidad → Clientes → Cobros CoDi** (también en Ventas). Es un tablero por estado (Pendiente, Pagado, Vencido, Monto distinto…) con el total de cada columna. También hay lista, tabla dinámica y gráfica por día. Los avisos recibidos están en Configuración → Avisos de pey.
 
 ## Pruebas automáticas
 

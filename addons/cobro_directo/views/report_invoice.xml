@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- QR de CoDi en el PDF de la factura (solo si hay uno vigente por el saldo) -->
+    <template id="report_invoice_document_codi" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@name='qr_code_placeholder']" position="before">
+            <t t-set="cd_cobro" t-value="o.move_type == 'out_invoice' and o._cd_qr_impreso()"/>
+            <div t-if="cd_cobro" id="cobro_directo_qr" class="d-flex mb-3 avoid-page-break-inside"
+                 style="border: 1px solid #cfe8df; border-radius: 8px; padding: 10px; background: #f6fbf9;">
+                <div class="me-3">
+                    <img t-att-src="image_data_uri(cd_cobro.qr_imagen)" alt="QR de CoDi" style="width: 130px; height: 130px;"/>
+                </div>
+                <div class="lh-sm">
+                    <p class="fw-bold mb-1" style="color: #0e7c66; font-size: 1.1em;">Paga con CoDi</p>
+                    <p class="mb-1">
+                        Escanea este código con la app de tu banco (CoDi). El monto ya viene puesto:
+                        <strong t-field="o.amount_residual" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>.
+                        Sin comisiones.
+                    </p>
+                    <p class="text-muted mb-1" style="font-size: 0.85em;">
+                        El código vence el <span t-out="context_timestamp(cd_cobro.vence_el).strftime('%d/%m/%Y')"/>.
+                        <t t-if="cd_cobro.simulado"> (Simulado: modo de prueba.)</t>
+                    </p>
+                    <t t-set="cd_url" t-value="o._cd_url_pago(asegurar_token=False)"/>
+                    <p t-if="cd_url" class="text-muted mb-0" style="font-size: 0.75em; word-break: break-all;">
+                        También puedes pagar en: <a t-att-href="cd_url" t-out="cd_url"/>
+                    </p>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

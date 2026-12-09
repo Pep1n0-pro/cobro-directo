@@ -37,7 +37,8 @@
             <group name="provider_config" position="inside">
                 <group string="Cobros CoDi" name="cobro_directo_config" invisible="code != 'cobro_directo'">
                     <field name="cd_minutos_vigencia"/>
-                    <field name="cd_dias_vigencia_factura"/>
+                    <field name="cd_qr_en_facturas"/>
+                    <field name="cd_dias_vigencia_factura" invisible="not cd_qr_en_facturas"/>
                     <field name="cd_monto_maximo"/>
                 </group>
             </group>

@@ -27,12 +27,15 @@ class CobroDirectoDocumento(models.AbstractModel):
     def _cd_proveedor(self):
         return self.env["payment.provider"].sudo()._cd_proveedor_activo(self.company_id, obligatorio=True)
 
-    def _cd_cobro_qr(self, origen=None, vigencia_segundos=None):
-        """QR pendiente que siga vigente por el saldo, o uno nuevo."""
+    def _cd_cobro_qr(self, origen=None, vigencia_segundos=None, vigente_minimo=None):
+        """QR pendiente que siga vigente por el saldo, o uno nuevo.
+
+        vigente_minimo: segundos que debe durar todavía el QR que se reusa (por defecto 1 minuto).
+        """
         self.ensure_one()
         self._cd_validar_cobro()
         saldo = self._cd_saldo_por_cobrar()
-        cobro = self.cd_cobro_ids._cd_reusable(saldo, vigente_hasta=vigencia_segundos)
+        cobro = self.cd_cobro_ids._cd_reusable(saldo, vigente_hasta=vigente_minimo)
         if cobro:
             return cobro
         es_factura = self._name == "account.move"
@@ -41,10 +44,16 @@ class CobroDirectoDocumento(models.AbstractModel):
             move=self if es_factura else None, order=None if es_factura else self,
             vigencia_segundos=vigencia_segundos)
 
-    def _cd_url_pago(self):
-        """Liga pública de pago (la que se manda por WhatsApp o correo)."""
+    def _cd_url_pago(self, asegurar_token=True):
+        """Liga pública de pago (la que se manda por WhatsApp o correo).
+
+        En el PDF (que se imprime en modo de solo lectura) no se puede crear el token: si no existe,
+        no hay liga.
+        """
         self.ensure_one()
-        token = self._portal_ensure_token()
+        token = self._portal_ensure_token() if asegurar_token else self.access_token
+        if not token:
+            return ""
         return urljoin(self.get_base_url(), f"/cobro-directo/pagar/{self._cd_ruta}/{self.id}?access_token={token}")
 
     # ---------------------------------------------------------- botones
