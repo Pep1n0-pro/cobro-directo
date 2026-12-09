@@ -22,6 +22,10 @@ Agrega al Punto de Venta un método de pago "CoDi":
         "point_of_sale._assets_pos": [
             "cobro_directo_pos/static/src/**/*",
         ],
+        # Pantalla del cliente (otra tableta o monitor): que no se apague mientras muestra el QR
+        "point_of_sale.customer_display_assets": [
+            "cobro_directo_pos/static/src/pantalla_encendida/*",
+        ],
     },
     "installable": True,
     "auto_install": True,
