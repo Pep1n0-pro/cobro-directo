@@ -116,6 +116,20 @@ En **modo de prueba**, el botón **Simular pago** manda a Odoo el mismo aviso qu
 | En producción | Antes de aplicar, cada pago se confirma con `GET /transaction/{id}`: el webhook es la señal y la API es la fuente de verdad. |
 | Cobro simulado en producción | Nunca se aplica: los cobros simulados y los reales no se mezclan. |
 
+## Cobro al celular, WhatsApp y liga de pago
+
+En la factura y en el pedido hay dos botones más:
+
+- **Enviar cobro al celular**: le llega al cliente una solicitud de cobro de CoDi en la app de su banco (`POST /codi/pn`) y solo tiene que aceptarla. Con dinero real, el número siempre lo teclea quien cobra; no se toma solo del contacto. La ventana espera en vivo igual que con el QR.
+- **Enviar por WhatsApp**: abre `https://wa.me/52…?text=…` con un mensaje listo y la **liga de pago**. No usa la API de WhatsApp. Si no hay número, WhatsApp deja elegir el contacto.
+
+La **liga de pago** (`/cobro-directo/pagar/factura/<id>?access_token=…`) es una página pública para el cliente, pensada para celular:
+
+- El QR de CoDi con el monto, el contador y los pasos para pagar.
+- Si el cliente paga desde el mismo celular (y no puede escanear su propia pantalla), escribe su número y le llega el cobro a su banco. Hay un máximo de 3 por hora para que nadie use la liga para llenar de solicitudes un celular.
+- Se pone verde sola cuando llega el pago.
+- Solo funciona con el token del documento. Abrir la liga varias veces (por ejemplo, con la vista previa de WhatsApp) reusa el mismo QR.
+
 ## Punto de venta
 
 El módulo `cobro_directo_pos` (se instala solo si tienes Punto de venta y Cobro Directo) agrega la terminal de pago **CoDi**:

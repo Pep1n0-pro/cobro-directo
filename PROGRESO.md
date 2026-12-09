@@ -28,16 +28,21 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - No crea pagos contables aparte (la venta ya registra el suyo al cerrar la caja), así que el dinero no se cuenta dos veces.
   - Monto distinto o pago después de cancelar → actividad para revisar.
   - 6 pruebas nuevas (43 de Odoo en total). Probado en la caja "Mostrador Terán": media suela $280 → CoDi → pago desde otro proceso → verde → recibo con "CoDi $280.00".
+- **Paso 5 (8-dic):** cobro al celular, WhatsApp y liga de pago.
+  - "Enviar cobro al celular": push de CoDi. Con dinero real, el número lo teclea quien cobra.
+  - "Enviar por WhatsApp": link wa.me con el mensaje y la liga de pago.
+  - Página pública de pago para celular: QR, contador, pasos y "¿pagas desde este mismo celular?" (máximo 3 envíos por hora). Se pone verde sola al pagarse.
+  - 7 pruebas nuevas (50 de Odoo en total). Probado: liga abierta en tamaño iPhone → pago desde otro proceso → verde; cobro al celular desde el pedido S00001.
 
 ## En qué voy
-- Paso 5: "Enviar cobro al celular" (push) y "Enviar por WhatsApp".
+- Paso 6: QR en el PDF y en el correo de la factura, y vista de todos los cobros.
 
 ## Qué falta (en orden)
 1. [x] Docker con Odoo 19 Community y Postgres en localhost:8069, con datos de Calzado Terán.
 2. [x] Motor en Python puro + proveedor de pago "CoDi" (llave y secreto cifrados).
 3. [x] Factura y pedido: botón "Cobrar con CoDi", webhook firmado, pago y conciliación automáticos; vencidos, duplicados y montos distintos.
 4. [x] Punto de venta: método CoDi con QR en pantalla, validación automática, aviso verde y sonido.
-5. [ ] "Enviar cobro al celular" (push) y "Enviar por WhatsApp" (link wa.me).
+5. [x] "Enviar cobro al celular" (push) y "Enviar por WhatsApp" (link wa.me).
 6. [ ] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
 7. [ ] Túnel de Cloudflare con HTTPS en el subdominio.
 
