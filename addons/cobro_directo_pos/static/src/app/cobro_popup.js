@@ -12,7 +12,10 @@ export class CobroDirectoPopup extends Component {
     };
 
     setup() {
-        this.state = useState({ cobro: { ...this.props.cobro }, restante: "", simulando: false });
+        this.state = useState({
+            cobro: { ...this.props.cobro }, restante: "", simulando: false,
+            telefono: "", enviando: false, errorCelular: "",
+        });
         this.props.terminal.popup = this;
         onMounted(() => {
             this.tic();
@@ -42,6 +45,31 @@ export class CobroDirectoPopup extends Component {
         }
         const segundos = Math.max(0, Math.floor((vence - Date.now()) / 1000));
         this.state.restante = `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`;
+    }
+
+    alTeclear(ev) {
+        if (ev.key === "Enter") {
+            this.enviarAlCelular();
+        }
+    }
+
+    async enviarAlCelular() {
+        if (!this.state.telefono || this.state.enviando) {
+            return;
+        }
+        this.state.enviando = true;
+        this.state.errorCelular = "";
+        try {
+            await this.props.terminal.enviarAlCelular(this.state.telefono);
+        } catch (error) {
+            this.state.errorCelular = error?.data?.message || error?.message || String(error);
+        } finally {
+            this.state.enviando = false;
+        }
+    }
+
+    async imprimir() {
+        await this.props.terminal.imprimirQR();
     }
 
     async simular() {

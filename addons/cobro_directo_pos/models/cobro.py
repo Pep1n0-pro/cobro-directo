@@ -31,6 +31,8 @@ class CobroDirectoCobro(models.Model):
             "monto": self.monto,
             "monto_recibido": self.monto_recibido,
             "simulado": self.simulado,
+            "tipo": self.tipo,
+            "telefono_final": (self.telefono or "")[-4:],
             "vence_ms": int(self.vence_el.timestamp() * 1000) if self.vence_el else False,
             "pey_transaction_id": aplicado.pey_transaction_id or False,
             "clave_rastreo": aplicado.clave_rastreo or False,

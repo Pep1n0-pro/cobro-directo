@@ -138,6 +138,14 @@ El módulo `cobro_directo_pos` (se instala solo si tienes Punto de venta y Cobro
 2. En la caja, al elegir **CoDi**, aparece el QR con el monto y el contador.
 3. Cuando llega el pago, el servidor avisa al instante a la caja por websocket (y la caja pregunta cada 4 segundos de respaldo). La ventana se pone **verde**, suena una campanita y **la venta se valida sola** (opción «Validar automáticamente» de la caja).
 
+Para el cliente que está del otro lado del mostrador hay tres formas de pagar:
+
+- **Pantalla del cliente** (segundo monitor): el QR aparece solo en la pantalla del cliente de Odoo. Se abre desde la caja: menú ☰ → Pantalla del cliente. Arrastra esa ventana al segundo monitor.
+- **Enviar al celular**: en la misma ventana del cobro, la cajera teclea el celular del cliente y le llega el cobro a la app de su banco. El QR se da de baja y la caja sigue el cobro nuevo.
+- **Imprimir QR**: un ticket con el QR para la impresora de tickets (o la impresión del navegador si no hay impresora).
+
+En la caja el QR dura menos (8 minutos por defecto, mínimo 6; se cambia en el proveedor: «Vigencia del QR en la caja»). Un QR de CoDi acepta pagos hasta que vence, así que conviene que dure poco.
+
 En el punto de venta **no se crea una transacción de pago aparte**: la venta registra su pago al cerrar la caja y crear otro contaría el dinero dos veces. Un pago con monto distinto no valida la venta y deja una actividad. Un pago que llega después de cancelar el cobro también deja una actividad para revisar si hay que devolverlo.
 
 ## QR en el PDF y en el correo de la factura

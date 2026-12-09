@@ -12,6 +12,7 @@ import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { register_payment_method } from "@point_of_sale/app/services/pos_store";
 import { CobroDirectoPopup } from "./cobro_popup";
+import { TicketCobroCoDi } from "./ticket_cobro";
 
 const MODELO = "pos.payment.method";
 const SONDEO_MS = 4000;
@@ -76,6 +77,7 @@ export class PaymentCobroDirecto extends PaymentInterface {
             this._mostrarError(error?.data?.message || error?.message || String(error));
             return false;
         }
+        this._mostrarEnPantallaCliente();
         return new Promise((resolve) => {
             this.resolver = resolve;
             this.cerrarPopup = this.env.services.dialog.add(
@@ -120,10 +122,67 @@ export class PaymentCobroDirecto extends PaymentInterface {
             // Se queda la ventana con el aviso hasta que la cajera la cierre
             this.terminado = true;
             clearInterval(this.sondeo);
+            this._quitarDePantallaCliente();
         }
     }
 
+    /**
+     * Pantalla del cliente (segundo monitor): Odoo muestra solo el QR que lleve la línea de pago
+     * seleccionada en `qrPaymentData` (el mismo mecanismo que sus QR bancarios).
+     */
+    _mostrarEnPantallaCliente() {
+        const linea = this._linea();
+        if (linea && this.cobro?.qr && this.cobro.tipo !== "push") {
+            linea.qrPaymentData = {
+                name: _t("la app de tu banco (CoDi)"),
+                amount: this.env.utils.formatCurrency(this.cobro.monto),
+                qrCode: this.cobro.qr,
+            };
+        }
+    }
+
+    _quitarDePantallaCliente() {
+        const linea = this._linea();
+        if (linea) {
+            linea.qrPaymentData = null;
+        }
+    }
+
+    /** Cambia el QR por un cobro directo al celular del cliente. Los errores los muestra la ventana. */
+    async enviarAlCelular(telefono) {
+        if (!this.cobro || this.terminado) {
+            return;
+        }
+        const nuevo = await this._llamar("cd_enviar_celular_pos", this.cobro.id, telefono);
+        this._quitarDePantallaCliente();
+        this.cobro = nuevo;
+        this.popup?.actualizar({ ...nuevo, qr: false });
+    }
+
+    /** Ticket con el QR, para quien no tiene segunda pantalla (impresora de tickets o del navegador). */
+    async imprimirQR() {
+        if (!this.cobro?.qr) {
+            return;
+        }
+        const vence = this.cobro.vence_ms ? new Date(this.cobro.vence_ms) : null;
+        await this.pos.printer.print(
+            TicketCobroCoDi,
+            {
+                empresa: this.pos.company.name,
+                folio: this.cobro.name,
+                monto: this.env.utils.formatCurrency(this.cobro.monto),
+                qr: this.cobro.qr,
+                vence: vence
+                    ? vence.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })
+                    : "",
+                simulado: this.cobro.simulado,
+            },
+            { webPrintFallback: true }
+        );
+    }
+
     _terminar(exito) {
+        this._quitarDePantallaCliente();
         const resolver = this.resolver;
         const cerrar = this.cerrarPopup;
         this.cerrandoPorCodigo = true;
@@ -138,6 +197,7 @@ export class PaymentCobroDirecto extends PaymentInterface {
             return;
         }
         // La cajera cerró la ventana: si el cobro sigue pendiente, se cancela
+        this._quitarDePantallaCliente();
         const pendiente = this.cobro && !this.terminado;
         const cobroId = this.cobro?.id;
         const resolver = this.resolver;

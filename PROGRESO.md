@@ -48,6 +48,12 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - pey mandó el webhook firmado a los pocos segundos. Odoo verificó la firma, confirmó el monto con la API de pey (coincidió) y la factura quedó **pagada y conciliada sola**.
   - Clave de rastreo de Banxico guardada: 2612090116500301484H.
   - El proveedor quedó en **producción** con tope de $0.01 por cobro.
+- **Mejoras a la caja (9-dic, idea de Fernando):**
+  - El QR aparece en la **pantalla del cliente** (segundo monitor).
+  - Botón **Enviar al celular** dentro del cobro, para cuando no hay segunda pantalla.
+  - Botón **Imprimir QR** (ticket).
+  - El QR de la caja dura 8 minutos: un QR acepta pagos hasta que vence.
+  - Probado en pantalla con la caja y la pantalla del cliente abiertas a la vez.
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.
