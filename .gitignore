@@ -1,0 +1,32 @@
+# Secretos: nunca van a git
+.env
+.env.*
+!.env.example
+*.pem
+*credentials*.json
+cloudflared/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editores y sistema
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Datos locales de Docker y respaldos
+/datos/
+/respaldos/
+*.dump
+*.sql.gz
+
+# Configuración local de Claude (el skill de pey sí se versiona)
+.claude/settings.local.json

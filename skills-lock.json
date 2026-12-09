@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "pey-codi-integration": {
+      "commit": "42747dbb1b15c1eaae59753aeb8638b68e41c574",
+      "computedHash": "82e492bfdeef47d3173a928ce3d66f3d15386b93bf329704cd869026414351c3",
+      "skillPath": "skills/pey-codi-integration/SKILL.md",
+      "source": "danterobles/pey-skill-codi",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
