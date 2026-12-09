@@ -43,6 +43,18 @@ services:
       - odoo-datos:/var/lib/odoo
     restart: unless-stopped
 
+  # Túnel de Cloudflare (https en el subdominio). Solo con: docker compose --profile tunel up -d
+  # Necesita cloudflared/config.yml y cloudflared/credenciales.json (ver docker/cloudflared.ejemplo.yml).
+  tunel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
+    depends_on:
+      - odoo
+    restart: unless-stopped
+    profiles: ["tunel"]
+
 volumes:
   db-datos:
   odoo-datos:

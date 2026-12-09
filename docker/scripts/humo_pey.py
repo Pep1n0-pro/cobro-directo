@@ -1,7 +1,8 @@
 """Prueba de humo contra pey REAL (no corre en GitHub; solo a mano y con la llave en .env).
 
-Crea UN solo QR de $0.01 que vence en 6 minutos y lo consulta de regreso. Crear el QR no mueve
-dinero: solo se cobraría si alguien lo paga (y serían $0.01 a la cuenta de prueba).
+Crea un QR de $0.01 que vence en 6 minutos y lo consulta de regreso, y otro de $0.01 que dura
+7 días (como el del PDF de la factura). Crear un QR no mueve dinero: solo se cobraría si alguien lo
+paga (y serían $0.01 a la cuenta de prueba).
 
 Uso:  docker compose run --rm odoo python3 /opt/cobro/humo_pey.py
 """
@@ -24,5 +25,9 @@ try:
     print(f"OK consulta del QR · pagos registrados: {len(pagos)}")
     recientes = cliente.transacciones_recientes()
     print(f"OK transacciones recientes de la llave: {len(recientes)}")
+    # El QR que va en el PDF de la factura dura 7 días: se comprueba que pey acepte esa vigencia
+    largo = cliente.crear_qr(1, concepto="Prueba QR de factura (7 dias)", expiracion=7 * 24 * 3600,
+                             num_ref="2", metadata={"origen": "prueba_humo_7_dias"})
+    print(f"OK QR de 7 días aceptado · IDC {largo.idc}")
 except ErrorCobro as error:
     sys.exit(f"FALLÓ: {error}")

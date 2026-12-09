@@ -1,11 +1,18 @@
 """Cobro al celular (push de CoDi), WhatsApp (wa.me) y página pública de pago."""
 import re
+from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from odoo.addons.cobro_directo.cobro_motor import TIPO_PAGO_PUSH, generar_secreto, payload_pago
+from odoo.addons.cobro_directo.cobro_motor import (
+    TIPO_PAGO_PUSH,
+    ClienteSimulado,
+    ErrorPey,
+    generar_secreto,
+    payload_pago,
+)
 
 from .common import CobroDirectoCase
 
@@ -112,6 +119,27 @@ class TestEnviarCobro(CobroDirectoCase):
                          "pagado")
         pagada = self.url_open(ruta)
         self.assertIn('id="pagado" class="ok "', pagada.text)
+
+    def test_si_pey_falla_la_pagina_no_deja_cobros_rotos(self):
+        """Con una llave mala o una cuenta inactiva, la liga muestra el error y no guarda nada a medias."""
+        self.proveedor.cd_qr_en_facturas = False
+        factura = self._factura(430)
+        ruta = self._ruta_pago(factura)
+        self.authenticate(None, None)
+        falla = ErrorPey("account not active", tipo="INVALID_STATE", request_id="req-1", estado_http=400)
+        with patch.object(ClienteSimulado, "crear_qr", side_effect=falla), \
+                patch.object(ClienteSimulado, "crear_push", side_effect=falla):
+            pagina = self.url_open(ruta)
+            self.assertIn("no está activa", pagina.text)
+            csrf = re.search(r'name="csrf_token" value="([^"]+)"', pagina.text).group(1)
+            token = re.search(r"access_token=([^&\"']+)", ruta).group(1)
+            push = self.url_open(urlsplit(ruta).path + "/celular",
+                                 data={"csrf_token": csrf, "access_token": token, "telefono": "5512345678"})
+            self.assertIn("no está activa", push.text)
+        self.env.invalidate_all()
+        self.assertFalse(factura.cd_cobro_ids, "ni el QR ni el push fallidos quedan guardados")
+        # Cuando pey vuelve a responder, la liga funciona normal
+        self.assertIn("/cobro-directo/qr/", self.url_open(ruta).text)
 
     def test_pedir_cobro_al_celular_desde_la_pagina_con_limite(self):
         factura = self._factura(430)

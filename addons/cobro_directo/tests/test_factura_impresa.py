@@ -20,6 +20,10 @@ class TestFacturaImpresa(CobroDirectoCase):
         self.assertEqual(impreso.origen, "impreso")
         self.assertAlmostEqual(impreso.vence_el, fields.Datetime.now() + timedelta(days=7), delta=timedelta(minutes=5))
         self.assertTrue(factura.access_token, "la liga de pago queda lista para el PDF")
+        # Su transacción se queda en borrador: así no se esconde el «Pagar ahora» del portal de Odoo
+        self.assertEqual(impreso.transaction_id.state, "draft")
+        self.assertTrue(factura._has_to_be_paid() or not self.env["ir.config_parameter"].sudo().get_param(
+            "account_payment.enable_portal_payment"))
         # «Cobrar con CoDi» muestra ese mismo QR (es el que el cliente tiene impreso)
         self.assertEqual(self._cobrar(factura), impreso)
 

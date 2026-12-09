@@ -64,9 +64,11 @@ class CobroDirectoPaginaPago(http.Controller):
         cobro, error = None, None
         if documento._cd_saldo_por_cobrar() > 0:
             try:
-                cobro = documento._cd_cobro_qr(origen="portal")
+                # Si pey falla, no debe quedar un cobro a medias (sin QR) que luego se reuse
+                with request.env.cr.savepoint():
+                    cobro = documento._cd_cobro_qr(origen="portal")
             except UserError as excepcion:
-                error = str(excepcion)
+                cobro, error = None, str(excepcion)
         return self._render(documento, cobro=cobro, error=error)
 
     @http.route("/cobro-directo/pagar/<string:tipo>/<int:doc_id>/celular", type="http", auth="public",
@@ -74,18 +76,20 @@ class CobroDirectoPaginaPago(http.Controller):
     def pagar_al_celular(self, tipo, doc_id, access_token=None, telefono=None, **_kw):
         documento = self._documento(tipo, doc_id, access_token)
         hace_una_hora = fields.Datetime.now() - timedelta(hours=1)
-        recientes = documento.cd_cobro_ids.filtered(lambda c: c.tipo == "push" and c.create_date >= hace_una_hora)
+        recientes = documento.cd_cobro_ids.filtered(
+            lambda c: c.tipo == "push" and c.pey_transaction_id and c.create_date >= hace_una_hora)
         if len(recientes) >= MAX_PUSH_POR_HORA:
             return self._render(documento, error="Ya enviamos varias solicitudes a celulares. Intenta más tarde o "
                                                   "usa el código QR.")
         try:
             numero = normalizar_telefono(telefono)
             documento._cd_validar_cobro()
-            cobro = request.env["cobro_directo.cobro"].sudo()._cd_crear(
-                documento._cd_proveedor(), monto=documento._cd_saldo_por_cobrar(), origen="portal",
-                partner=documento.partner_id, tipo="push", telefono=numero,
-                move=documento if documento._name == "account.move" else None,
-                order=documento if documento._name == "sale.order" else None)
+            with request.env.cr.savepoint():
+                cobro = request.env["cobro_directo.cobro"].sudo()._cd_crear(
+                    documento._cd_proveedor(), monto=documento._cd_saldo_por_cobrar(), origen="portal",
+                    partner=documento.partner_id, tipo="push", telefono=numero,
+                    move=documento if documento._name == "account.move" else None,
+                    order=documento if documento._name == "sale.order" else None)
         except (UserError, ErrorValidacion) as excepcion:
             return self._render(documento, error=str(excepcion))
         return self._render(documento, cobro=cobro,

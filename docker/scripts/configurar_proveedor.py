@@ -18,6 +18,14 @@ if proveedor.state == "disabled":
 if valores:
     proveedor.write(valores)
 
+# Facturas abiertas que se publicaron antes de activar CoDi: su QR para el PDF y el correo
+abiertas = env["account.move"].search([  # noqa: F821
+    ("move_type", "=", "out_invoice"), ("state", "=", "posted"),
+    ("payment_state", "in", ("not_paid", "partial")),
+])
+abiertas._cd_preparar_qr_impreso()
+print(f">> QR impreso preparado para {len(abiertas)} facturas abiertas")
+
 # Punto de venta: método de pago "CoDi" en la caja Mostrador Terán (si están instalados)
 caja = env.ref("calzado_teran_demo.pos_mostrador", raise_if_not_found=False)  # noqa: F821
 if caja and "cd_provider_id" in env["pos.payment.method"]._fields:  # noqa: F821
