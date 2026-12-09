@@ -5,7 +5,15 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools.urls import urljoin
 
 from .. import cifrado
-from ..cobro_motor import ClientePey, ClienteSimulado, ErrorCobro, a_centavos, formato_pesos, generar_secreto
+from ..cobro_motor import (
+    ClientePey,
+    ClienteSimulado,
+    ErrorCobro,
+    ProcesadorWebhook,
+    a_centavos,
+    formato_pesos,
+    generar_secreto,
+)
 from ..const import CODIGO, CODIGO_METODO, RUTA_WEBHOOK
 
 _logger = logging.getLogger(__name__)
@@ -159,6 +167,45 @@ class PaymentProvider(models.Model):
                 raise ValidationError("El tope por cobro no puede ser negativo.")
 
     # ------------------------------------------------------------ uso interno
+    @api.model
+    def _cd_proveedor_activo(self, company=None, obligatorio=False):
+        """El proveedor CoDi activo (modo de prueba o habilitado) de la empresa."""
+        dominio = [("code", "=", CODIGO), ("state", "in", ("enabled", "test"))]
+        if company:
+            dominio.append(("company_id", "=", company.id))
+        proveedor = self.sudo().search(dominio, limit=1)
+        if not proveedor and obligatorio:
+            raise UserError(
+                "Activa el proveedor de pago CoDi en Contabilidad → Configuración → Proveedores de pago "
+                "(modo de prueba para simular, o habilitado para cobrar de verdad).")
+        return proveedor
+
+    def _cd_procesador(self):
+        """Procesador del motor, con la base de datos de Odoo como almacén de avisos."""
+        self.ensure_one()
+        from .almacen import AlmacenOdoo
+
+        simulacion = self._cd_es_simulacion()
+        Cobro = self.env["cobro_directo.cobro"].sudo()
+
+        def aplicar(evento, transaccion):
+            # En un savepoint: si algo falla a medias, se deshace todo y pey reintenta
+            with self.env.cr.savepoint():
+                Cobro._cd_recibir_evento(evento, transaccion)
+
+        return ProcesadorWebhook(
+            self._cd_secreto(), AlmacenOdoo(self.env), aplicar,
+            cliente=None if simulacion else self._cd_cliente(),
+            confirmar_con_api=not simulacion,
+        )
+
+    def write(self, vals):
+        resultado = super().write(vals)
+        if vals.get("state") == "test":
+            for proveedor in self.filtered(lambda p: p.code == CODIGO):
+                proveedor._cd_secreto()  # deja listo el secreto para simular pagos
+        return resultado
+
     def _cd_es_simulacion(self):
         """Modo de prueba = simulación: no se llama a pey ni se mueve dinero."""
         self.ensure_one()

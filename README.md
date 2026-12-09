@@ -90,6 +90,31 @@ También puedes ponerlas en el `.env` (`PEY_API_KEY`, `PEY_WEBHOOK_SECRET`) y ca
 docker compose run --rm odoo bash -c "odoo shell -d cobro --no-http < /opt/cobro/configurar_proveedor.py"
 ```
 
+## Cobrar una factura o un pedido
+
+1. Abre una factura publicada (o un pedido) y presiona **Cobrar con CoDi**.
+2. Aparece el QR con el monto y un contador hasta que vence (15 minutos por defecto).
+3. El cliente lo escanea con la app de su banco. Cuando pey manda el webhook firmado, la ventana se pone **verde**, suena una campanita, la factura queda **pagada y conciliada** sola y en su historial queda la clave de rastreo.
+
+En **modo de prueba**, el botón **Simular pago** manda a Odoo el mismo aviso que mandaría pey, firmado con el secreto del webhook. Puedes cambiar el monto, repetir el aviso o firmarlo mal para ver cómo se manejan esos casos.
+
+| Caso | Qué pasa |
+|---|---|
+| Pago exacto | Transacción confirmada → pago contable → factura conciliada. |
+| Firma inválida o cuerpo alterado | HTTP 401. No se registra ni se cambia nada. |
+| Mismo aviso dos veces (mismo `webhook-id`) | Se aplica una sola vez; el segundo responde 200 «duplicado». |
+| Mismo pago con otro aviso (mismo `transactionId`) | Tampoco se repite: el ID de pago de pey es único en la base. |
+| Paga menos | Se registra lo que llegó (conciliación parcial), el cobro queda «Monto distinto» y se crea una actividad para revisarlo. |
+| Paga de más | La factura queda pagada, lo extra queda como saldo a favor y se crea una actividad. |
+| El QR se paga dos veces | El segundo pago queda como saldo a favor y se crea una actividad para devolverlo o aplicarlo. |
+| Venció sin pago | Cada 2 minutos una tarea lo marca «Vencido» y cancela la transacción. Antes le pregunta a pey si llegó un pago sin aviso. |
+| Pagan justo al vencer | El dinero sí llegó: se aplica igual y se anota que llegó tarde. |
+| Se cayó el túnel o no llegó el webhook | La misma tarea consulta a pey (`/transaction/codi/qr/{idc}`) y aplica los pagos que encuentre. Si después llega el webhook, no se repite. |
+| En producción | Antes de aplicar, cada pago se confirma con `GET /transaction/{id}`: el webhook es la señal y la API es la fuente de verdad. |
+| Cobro simulado en producción | Nunca se aplica: los cobros simulados y los reales no se mezclan. |
+
+Todos los cobros están en **Contabilidad → Clientes → Cobros CoDi** (también en Ventas). Los avisos recibidos están en Configuración → Avisos de pey.
+
 ## Pruebas automáticas
 
 ```bash

@@ -11,9 +11,9 @@ if llave:
     valores["cd_llave_api"] = llave
 if secreto:
     valores["cd_secreto_webhook"] = secreto
-# Recién instalado queda desactivado: se deja en modo de prueba (simulación) y publicado
+# Recién instalado queda desactivado: se deja en modo de prueba (simulación)
 if proveedor.state == "disabled":
-    valores.update(state="test", is_published=True)
+    valores.update(state="test")
 
 if valores:
     proveedor.write(valores)

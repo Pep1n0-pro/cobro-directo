@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ventana con el QR (se abre desde "Cobrar con CoDi") -->
+    <record id="cobro_view_form_dialogo" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.form.dialogo</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Cobro CoDi" create="0" delete="0" edit="0" class="o_cd_dialogo">
+                <field name="vence_el" invisible="1"/>
+                <field name="simulado" invisible="1"/>
+                <field name="tipo" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <div class="o_cd_centro">
+                    <field name="estado" widget="cd_estado_en_vivo" nolabel="1"/>
+                    <div class="o_cd_monto">
+                        <field name="monto" nolabel="1"/>
+                    </div>
+                    <div class="o_cd_doc text-muted">
+                        <field name="documento" nolabel="1"/> · <field name="partner_id" nolabel="1" options="{'no_open': True}"/>
+                    </div>
+                    <div class="o_cd_qr" invisible="tipo != 'qr' or estado != 'pendiente'">
+                        <field name="qr_imagen" widget="image" nolabel="1" options="{'size': [300, 300]}"/>
+                        <p class="text-muted mb-0">Abre la app de tu banco, entra a CoDi y escanea el código.</p>
+                    </div>
+                    <div class="o_cd_push text-muted" invisible="tipo != 'push' or estado != 'pendiente'">
+                        <i class="fa fa-mobile fa-3x d-block mb-2"/>
+                        Enviamos la solicitud de cobro al celular <field name="telefono" nolabel="1" class="d-inline"/>.
+                        Pide al cliente que la acepte en la app de su banco.
+                    </div>
+                    <div class="alert alert-info mt-2 mb-0 py-1" invisible="not simulado">
+                        <i class="fa fa-flask"/> Modo de prueba: este QR es simulado y no se puede pagar con un banco.
+                    </div>
+                    <div class="alert alert-danger mt-2 mb-0 py-1" invisible="not ultimo_error">
+                        <field name="ultimo_error" nolabel="1"/>
+                    </div>
+                </div>
+                <footer>
+                    <button name="action_cd_simular_pago" type="object" string="Simular pago" class="btn-primary"
+                            icon="fa-flask" invisible="not simulado or estado != 'pendiente'"/>
+                    <button name="action_cd_nuevo_qr" type="object" string="Generar QR nuevo" class="btn-primary"
+                            icon="fa-refresh" invisible="estado not in ('vencido', 'cancelado', 'error', 'monto_distinto')"/>
+                    <button name="action_cd_revisar_en_pey" type="object" string="Revisar en pey"
+                            icon="fa-search" invisible="simulado or estado not in ('pendiente', 'error', 'vencido')"/>
+                    <button name="action_cd_cancelar" type="object" string="Cancelar cobro"
+                            invisible="estado != 'pendiente'"
+                            confirm="¿Cancelar este cobro? Si el cliente lo paga de todos modos, el pago se registrará igual."/>
+                    <button string="Cerrar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Ficha completa -->
+    <record id="cobro_view_form" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.form</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="arch" type="xml">
+            <form string="Cobro CoDi" create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_cd_simular_pago" type="object" string="Simular pago" class="btn-primary"
+                            icon="fa-flask" invisible="not simulado or estado != 'pendiente'"/>
+                    <button name="action_cd_revisar_en_pey" type="object" string="Revisar en pey"
+                            invisible="simulado or estado not in ('pendiente', 'error', 'vencido')"/>
+                    <button name="action_cd_cancelar" type="object" string="Cancelar cobro"
+                            invisible="estado != 'pendiente'"/>
+                    <field name="estado" widget="statusbar" statusbar_visible="pendiente,pagado"/>
+                </header>
+                <sheet>
+                    <field name="simulado" invisible="1"/>
+                    <widget name="web_ribbon" title="Simulado" bg_color="text-bg-info" invisible="not simulado"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tipo"/>
+                            <field name="origen"/>
+                            <field name="documento"/>
+                            <field name="move_id" invisible="not move_id"/>
+                            <field name="sale_order_id" invisible="not sale_order_id"/>
+                            <field name="partner_id"/>
+                            <field name="telefono" invisible="tipo != 'push'"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="monto"/>
+                            <field name="monto_recibido"/>
+                            <field name="create_date" string="Creado"/>
+                            <field name="vence_el"/>
+                            <field name="concepto"/>
+                            <field name="num_ref"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pagos recibidos" name="pagos">
+                            <field name="pago_ids">
+                                <list>
+                                    <field name="pagado_el"/>
+                                    <field name="monto" sum="Total"/>
+                                    <field name="resultado" widget="badge"
+                                           decoration-success="resultado in ('aplicado', 'tardio')"
+                                           decoration-warning="resultado in ('monto_distinto', 'duplicado')"
+                                           decoration-danger="resultado == 'sin_cobro'"/>
+                                    <field name="clave_rastreo"/>
+                                    <field name="origen_aviso"/>
+                                    <field name="payment_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Detalle técnico" name="tecnico">
+                            <group>
+                                <field name="provider_id"/>
+                                <field name="transaction_id"/>
+                                <field name="idc"/>
+                                <field name="pey_transaction_id"/>
+                                <field name="codi_folio"/>
+                                <field name="ultimo_error"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cobro_view_list" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.list</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="arch" type="xml">
+            <list string="Cobros CoDi" create="0" delete="0"
+                  decoration-success="estado == 'pagado'"
+                  decoration-warning="estado == 'monto_distinto'"
+                  decoration-muted="estado in ('vencido', 'cancelado')"
+                  decoration-danger="estado == 'error'">
+                <field name="name"/>
+                <field name="create_date" string="Creado"/>
+                <field name="documento"/>
+                <field name="partner_id"/>
+                <field name="tipo"/>
+                <field name="monto" sum="Total"/>
+                <field name="monto_recibido" sum="Recibido" optional="show"/>
+                <field name="vence_el" optional="show"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'pagado'"
+                       decoration-info="estado == 'pendiente'"
+                       decoration-warning="estado == 'monto_distinto'"
+                       decoration-danger="estado == 'error'"/>
+                <field name="simulado" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cobro_view_search" model="ir.ui.view">
+        <field name="name">cobro_directo.cobro.search</field>
+        <field name="model">cobro_directo.cobro</field>
+        <field name="arch" type="xml">
+            <search string="Cobros CoDi">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="documento" string="Documento" filter_domain="['|', ('move_id.name', 'ilike', self), ('sale_order_id.name', 'ilike', self)]"/>
+                <field name="idc"/>
+                <filter name="pendientes" string="Pendientes" domain="[('estado', '=', 'pendiente')]"/>
+                <filter name="pagados" string="Pagados" domain="[('estado', '=', 'pagado')]"/>
+                <filter name="vencidos" string="Vencidos" domain="[('estado', '=', 'vencido')]"/>
+                <filter name="revisar" string="Por revisar" domain="[('estado', 'in', ('monto_distinto', 'error'))]"/>
+                <separator/>
+                <filter name="reales" string="Reales" domain="[('simulado', '=', False)]"/>
+                <filter name="simulados" string="Simulados" domain="[('simulado', '=', True)]"/>
+                <separator/>
+                <filter name="hoy" string="Hoy" domain="[('create_date', '>=', 'today')]"/>
+                <group>
+                    <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                    <filter name="por_origen" string="Origen" context="{'group_by': 'origen'}"/>
+                    <filter name="por_dia" string="Día" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cobro_action" model="ir.actions.act_window">
+        <field name="name">Cobros CoDi</field>
+        <field name="res_model">cobro_directo.cobro</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('cobro_view_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('cobro_view_form')})]"/>
+        <field name="search_view_id" ref="cobro_view_search"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay cobros CoDi</p>
+            <p>Abre una factura o un pedido y usa el botón «Cobrar con CoDi».</p>
+        </field>
+    </record>
+
+    <record id="pago_view_list" model="ir.ui.view">
+        <field name="name">cobro_directo.pago.list</field>
+        <field name="model">cobro_directo.pago</field>
+        <field name="arch" type="xml">
+            <list string="Pagos CoDi recibidos" create="0" delete="0" edit="0">
+                <field name="pagado_el"/>
+                <field name="cobro_id"/>
+                <field name="monto" sum="Total"/>
+                <field name="resultado" widget="badge"
+                       decoration-success="resultado in ('aplicado', 'tardio')"
+                       decoration-warning="resultado in ('monto_distinto', 'duplicado')"
+                       decoration-danger="resultado == 'sin_cobro'"/>
+                <field name="clave_rastreo"/>
+                <field name="pey_transaction_id" optional="show"/>
+                <field name="origen_aviso" optional="hide"/>
+                <field name="payment_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pago_action" model="ir.actions.act_window">
+        <field name="name">Pagos CoDi recibidos</field>
+        <field name="res_model">cobro_directo.pago</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="evento_view_list" model="ir.ui.view">
+        <field name="name">cobro_directo.evento.list</field>
+        <field name="model">cobro_directo.evento</field>
+        <field name="arch" type="xml">
+            <list string="Avisos de pey" create="0" delete="0" edit="0"
+                  decoration-danger="estado == 'error'" decoration-muted="estado == 'procesado'">
+                <field name="create_date" string="Recibido"/>
+                <field name="webhook_id"/>
+                <field name="tipo"/>
+                <field name="estado" widget="badge"/>
+                <field name="error"/>
+                <field name="procesado_el" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="evento_view_form" model="ir.ui.view">
+        <field name="name">cobro_directo.evento.form</field>
+        <field name="model">cobro_directo.evento</field>
+        <field name="arch" type="xml">
+            <form string="Aviso de pey" create="0" delete="0" edit="0">
+                <sheet>
+                    <group>
+                        <field name="webhook_id"/>
+                        <field name="tipo"/>
+                        <field name="estado"/>
+                        <field name="error"/>
+                        <field name="create_date" string="Recibido"/>
+                        <field name="procesado_el"/>
+                    </group>
+                    <field name="payload" widget="code" options="{'mode': 'javascript'}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="evento_action" model="ir.actions.act_window">
+        <field name="name">Avisos de pey (webhooks)</field>
+        <field name="res_model">cobro_directo.evento</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_cobros_contabilidad" name="Cobros CoDi" parent="account.menu_finance_receivables"
+              action="cobro_action" sequence="30"/>
+    <menuitem id="menu_cobros_ventas" name="Cobros CoDi" parent="sale.sale_order_menu"
+              action="cobro_action" sequence="40"/>
+    <menuitem id="menu_pagos_contabilidad" name="Pagos CoDi recibidos" parent="account.menu_finance_receivables"
+              action="pago_action" sequence="31" groups="account.group_account_invoice"/>
+    <menuitem id="menu_avisos_pey" name="Avisos de pey (webhooks)" parent="account.menu_finance_configuration"
+              action="evento_action" sequence="90" groups="base.group_system"/>
+</odoo>
