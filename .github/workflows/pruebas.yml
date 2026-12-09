@@ -10,6 +10,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  motor:
+    name: Motor (Python puro, sin Odoo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar pytest y la librería oficial de Standard Webhooks
+        run: pip install pytest standardwebhooks
+      - name: Comprobar que el motor no importa Odoo
+        run: |
+          if grep -rnE "^\s*(from|import) odoo" addons/cobro_directo/cobro_motor; then
+            echo "El motor no debe depender de Odoo"; exit 1
+          fi
+      - name: Pruebas del motor
+        run: pytest
+
   odoo:
     name: Módulos de Odoo
     runs-on: ubuntu-latest

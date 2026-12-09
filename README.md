@@ -15,6 +15,19 @@ Hoy en Odoo no hay una integración de CoDi que confirme el pago sola. Lo más c
 - **Marca la factura como pagada y la concilia sola** cuando llega el webhook firmado de pey.
 - En el **punto de venta**, valida la venta sola con aviso verde y sonido.
 
+## Cómo está armado
+
+```
+addons/
+├── cobro_directo/            Módulo de Odoo (adaptador)
+│   ├── cobro_motor/          ← MOTOR en Python puro: no importa Odoo, se puede reusar en otro sistema
+│   ├── models/               Proveedor de pago "CoDi", cobros, facturas...
+│   └── cifrado.py            Llave y secreto cifrados (Fernet) con clave maestra del .env
+└── calzado_teran_demo/       Datos de demostración de una reparadora de calzado
+```
+
+El **motor** (`cobro_motor`) sabe hablar con pey: crea QR y cobros al celular, consulta transacciones, verifica la firma de los webhooks (Standard Webhooks) y evita procesar dos veces el mismo aviso. Detalle en [su README](addons/cobro_directo/cobro_motor/README.md). El **módulo de Odoo** solo traduce eso a facturas, pagos y punto de venta.
+
 ## Instalación rápida (Docker)
 
 Necesitas Docker y Node.js.
@@ -57,13 +70,38 @@ docker compose up -d odoo
 
 Los clientes de ejemplo **no tienen teléfono**. Así nunca se manda por error un cobro a un celular real.
 
+## Configuración del proveedor CoDi
+
+En Odoo: **Contabilidad → Configuración → Proveedores de pago → CoDi**.
+
+| Campo | Qué poner |
+|---|---|
+| Estado | **Modo de prueba** = simulación: no se llama a pey ni se mueve dinero. **Habilitado** = cobros reales. |
+| Llave de la API de pey | La que creas en el portal de pey (Desarrolladores → Crear API Key). |
+| Secreto del webhook | El `whsec_…` que pey muestra una sola vez al crear el webhook. |
+| URL del webhook | Cópiala al portal de pey. Debe ser `https://…/cobro-directo/webhook`. |
+| Tope por cobro real | Seguro para pruebas reales: en producción no deja cobrar más de esto. Por defecto, $0.01. |
+
+La llave y el secreto **se guardan cifrados** (Fernet) con la clave maestra `COBRO_DIRECTO_CLAVE_MAESTRA` del `.env`, que está fuera de la base de datos y de git. En pantalla nunca se vuelven a mostrar; solo los últimos 4 caracteres.
+
+También puedes ponerlas en el `.env` (`PEY_API_KEY`, `PEY_WEBHOOK_SECRET`) y cargarlas con:
+
+```bash
+docker compose run --rm odoo bash -c "odoo shell -d cobro --no-http < /opt/cobro/configurar_proveedor.py"
+```
+
 ## Pruebas automáticas
 
 ```bash
+# Motor (Python puro, sin Odoo)
+pip install pytest standardwebhooks
+pytest
+
+# Módulos de Odoo (en una base aparte, cobro_pruebas, que se recrea cada vez)
 docker compose run --rm odoo bash /opt/cobro/probar.sh
 ```
 
-Las pruebas corren en una base aparte (`cobro_pruebas`), que se borra y se crea cada vez. También corren solas en GitHub Actions en cada PR.
+Las dos corren solas en GitHub Actions en cada PR. Prueba real mínima contra pey (crea un QR de $0.01 que vence en 6 minutos, no corre en GitHub): `docker compose run --rm odoo python3 /opt/cobro/humo_pey.py`.
 
 ## Qué existía antes del hackatón
 
