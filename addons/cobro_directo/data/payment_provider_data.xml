@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="payment_provider_cobro_directo" model="payment.provider">
+        <field name="name">CoDi</field>
+        <field name="code">cobro_directo</field>
+        <field name="sequence">5</field>
+        <field name="image_128" type="base64" file="cobro_directo/static/description/icon.png"/>
+        <field name="module_id" ref="base.module_cobro_directo"/>
+        <field name="payment_method_ids" eval="[Command.set([ref('payment_method_codi')])]"/>
+        <field name="available_currency_ids" eval="[Command.set([ref('base.MXN')])]"/>
+        <field name="pre_msg"><![CDATA[<p>Paga desde la app de tu banco escaneando el código QR de CoDi. Sin comisiones y sin tarjeta.</p>]]></field>
+        <field name="pending_msg"><![CDATA[<p>Esperando tu pago con CoDi. En cuanto el banco lo confirme, verás tu pago aplicado.</p>]]></field>
+        <field name="done_msg"><![CDATA[<p>¡Listo! Recibimos tu pago con CoDi.</p>]]></field>
+        <field name="cancel_msg"><![CDATA[<p>El cobro con CoDi se canceló o venció.</p>]]></field>
+    </record>
+</odoo>

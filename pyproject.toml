@@ -1,0 +1,28 @@
+# El motor (cobro_motor) se puede instalar solo, sin Odoo:
+#   pip install "git+https://github.com/Pep1n0-pro/cobro-directo-odoo.git"
+# y luego: from cobro_motor import ClientePey, ProcesadorWebhook
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cobro-motor"
+version = "0.1.0"
+description = "Motor de cobros CoDi con la API de pey (Python puro, sin Odoo)"
+readme = "addons/cobro_directo/cobro_motor/README.md"
+requires-python = ">=3.10"
+license = { text = "LGPL-3.0-or-later" }
+dependencies = []
+
+[project.optional-dependencies]
+qr = ["qrcode[pil]>=7"]
+pruebas = ["pytest>=8", "standardwebhooks>=1.0"]
+
+[tool.setuptools]
+package-dir = { "" = "addons/cobro_directo" }
+packages = ["cobro_motor"]
+
+[tool.pytest.ini_options]
+pythonpath = ["addons/cobro_directo"]
+testpaths = ["addons/cobro_directo/cobro_motor/tests"]
+addopts = "-q"
