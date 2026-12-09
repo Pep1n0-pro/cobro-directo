@@ -11,6 +11,7 @@ import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { register_payment_method } from "@point_of_sale/app/services/pos_store";
+import { waitImages } from "@point_of_sale/utils";
 import { CobroDirectoPopup } from "./cobro_popup";
 import { TicketCobroCoDi } from "./ticket_cobro";
 
@@ -35,7 +36,9 @@ export class PaymentCobroDirecto extends PaymentInterface {
 
     _limpiar() {
         clearInterval(this.sondeo);
+        clearInterval(this.esperaReabrir);
         this.sondeo = null;
+        this.esperaReabrir = null;
         this.resolver = null;
         this.cobro = null;
         this.popup = null;
@@ -78,15 +81,51 @@ export class PaymentCobroDirecto extends PaymentInterface {
             return false;
         }
         this._mostrarEnPantallaCliente();
+        return this._esperarPago();
+    }
+
+    _esperarPago() {
         return new Promise((resolve) => {
             this.resolver = resolve;
-            this.cerrarPopup = this.env.services.dialog.add(
-                CobroDirectoPopup,
-                { cobro: this.cobro, terminal: this },
-                { onClose: () => this._alCerrarPopup() }
-            );
+            this._abrirPopup();
             this.sondeo = setInterval(() => this.revisar(), SONDEO_MS);
         });
+    }
+
+    _abrirPopup() {
+        this.cerrarPopup = this.env.services.dialog.add(
+            CobroDirectoPopup,
+            { cobro: this.cobro, terminal: this },
+            { onClose: (params) => this._alCerrarPopup(params) }
+        );
+    }
+
+    /**
+     * Después de recargar la caja: si la línea de pago tenía un cobro CoDi, lo vuelve a mostrar.
+     * Regresa true (ya pagado o pagado después), false (ya no está pendiente) o null (sin conexión).
+     */
+    async reanudar(linea) {
+        let datos;
+        try {
+            datos = await this._llamar("cd_cobro_de_linea", linea.uuid);
+        } catch {
+            return null;
+        }
+        if (!datos) {
+            return false;
+        }
+        this._limpiar();
+        this.lineUuid = linea.uuid;
+        this.cobro = datos;
+        if (datos.estado === "pagado") {
+            this._anotarPago(datos);
+            return true;
+        }
+        if (datos.estado !== "pendiente") {
+            return false;
+        }
+        this._mostrarEnPantallaCliente();
+        return this._esperarPago();
     }
 
     /** Respaldo del websocket. */
@@ -111,11 +150,7 @@ export class PaymentCobroDirecto extends PaymentInterface {
         if (datos.estado === "pagado") {
             this.terminado = true;
             sonarPago();
-            const linea = this._linea();
-            if (linea) {
-                linea.transaction_id = datos.pey_transaction_id || datos.name;
-                linea.payment_ref_no = datos.clave_rastreo || datos.name;
-            }
+            this._anotarPago(datos);
             this.env.services.notification.add(_t("¡Pago CoDi recibido!"), { type: "success" });
             setTimeout(() => this._terminar(true), PAUSA_VERDE_MS);
         } else if (["vencido", "cancelado", "error", "monto_distinto"].includes(datos.estado)) {
@@ -123,6 +158,14 @@ export class PaymentCobroDirecto extends PaymentInterface {
             this.terminado = true;
             clearInterval(this.sondeo);
             this._quitarDePantallaCliente();
+        }
+    }
+
+    _anotarPago(datos) {
+        const linea = this._linea();
+        if (linea) {
+            linea.transaction_id = datos.pey_transaction_id || datos.name;
+            linea.payment_ref_no = datos.clave_rastreo || datos.name;
         }
     }
 
@@ -165,38 +208,64 @@ export class PaymentCobroDirecto extends PaymentInterface {
             return;
         }
         const vence = this.cobro.vence_ms ? new Date(this.cobro.vence_ms) : null;
-        await this.pos.printer.print(
-            TicketCobroCoDi,
-            {
-                empresa: this.pos.company.name,
-                folio: this.cobro.name,
-                monto: this.env.utils.formatCurrency(this.cobro.monto),
-                qr: this.cobro.qr,
-                vence: vence
-                    ? vence.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })
-                    : "",
-                simulado: this.cobro.simulado,
-            },
-            { webPrintFallback: true }
-        );
+        const props = {
+            empresa: this.pos.company.name,
+            folio: this.cobro.name,
+            monto: this.env.utils.formatCurrency(this.cobro.monto),
+            qr: this.cobro.qr,
+            vence: vence ? vence.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) : "",
+            simulado: this.cobro.simulado,
+        };
+        const impresora = this.pos.printer;
+        impresora.setPrinter(this.pos.hardwareProxy?.printer);
+        if (!impresora.device) {
+            // Sin impresora de tickets: la impresión del navegador
+            await impresora.print(TicketCobroCoDi, props, { webPrintFallback: true });
+            return;
+        }
+        // Con impresora se manda directo: si falla, Odoo cerraría todas las ventanas (también la del
+        // QR) para avisar. Aquí solo sale un aviso y el QR se queda en pantalla.
+        let resultado;
+        try {
+            const el = await impresora.renderer.toHtml(TicketCobroCoDi, props);
+            await waitImages(el).catch(() => {});
+            resultado = await impresora.device.printReceipt(el);
+        } catch (error) {
+            resultado = { successful: false, message: { body: error?.message || String(error) } };
+        }
+        if (!resultado?.successful) {
+            this.env.services.notification.add(
+                resultado?.message?.body || _t("Revisa que la impresora esté prendida."),
+                { title: _t("No se pudo imprimir el QR"), type: "danger" }
+            );
+        }
     }
 
     _terminar(exito) {
         this._quitarDePantallaCliente();
         const resolver = this.resolver;
         const cerrar = this.cerrarPopup;
-        this.cerrandoPorCodigo = true;
+        // Si la ventana estaba escondida (esperando a que se cierre otro aviso), no hay nada que cerrar
+        this.cerrandoPorCodigo = Boolean(cerrar);
         this._limpiar();
         cerrar?.();
         resolver?.(exito);
     }
 
-    async _alCerrarPopup() {
+    async _alCerrarPopup(params) {
+        this.popup = null;
         if (this.cerrandoPorCodigo) {
             this.cerrandoPorCodigo = false;
             return;
         }
-        // La cajera cerró la ventana: si el cobro sigue pendiente, se cancela
+        if (!params?.dismiss && !params?.cancelar) {
+            // No fue la cajera: Odoo cerró todas las ventanas (por ejemplo, para avisar que no se pudo
+            // imprimir un recibo). El cobro sigue; la ventana vuelve cuando se cierre ese aviso.
+            this.cerrarPopup = null;
+            this._reabrirDespues();
+            return;
+        }
+        // La cajera cerró la ventana (la X o "Cancelar cobro"): si el cobro sigue pendiente, se cancela
         this._quitarDePantallaCliente();
         const pendiente = this.cobro && !this.terminado;
         const cobroId = this.cobro?.id;
@@ -210,6 +279,24 @@ export class PaymentCobroDirecto extends PaymentInterface {
             }
         }
         resolver?.(false);
+    }
+
+    _reabrirDespues() {
+        clearInterval(this.esperaReabrir);
+        let vueltas = 0;
+        this.esperaReabrir = setInterval(() => {
+            vueltas += 1;
+            if (!this.cobro || !this.resolver || this.cerrarPopup) {
+                clearInterval(this.esperaReabrir);
+                return;
+            }
+            // Espera a que se cierre la otra ventana (hasta 5 minutos)
+            if (document.querySelector(".modal") && vueltas < 600) {
+                return;
+            }
+            clearInterval(this.esperaReabrir);
+            this._abrirPopup();
+        }, 500);
     }
 
     async sendPaymentCancel(order, uuid) {

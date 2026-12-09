@@ -131,6 +131,16 @@ class PosPaymentMethod(models.Model):
         qr._cd_mensaje_documento(f"Cobro {qr.name} cambiado por un cobro al celular ({push.name}).")
         return push._cd_datos_pos()
 
+    def cd_cobro_de_linea(self, line_uuid):
+        """Al recargar la caja: el último cobro de esa línea de pago, con su QR, para volver a mostrarlo."""
+        self._cd_revisar_acceso()
+        if not line_uuid:
+            return False
+        cobro = self.env["cobro_directo.cobro"].sudo().search([
+            ("pos_payment_method_id", "=", self.id), ("pos_line_uuid", "=", line_uuid),
+        ], order="id desc", limit=1)
+        return cobro._cd_datos_pos(con_qr=True) if cobro else False
+
     def cd_estado_cobro(self, cobro_id):
         """Respaldo del websocket: la caja pregunta cada pocos segundos."""
         self._cd_revisar_acceso()
