@@ -26,10 +26,11 @@ abiertas = env["account.move"].search([  # noqa: F821
 abiertas._cd_preparar_qr_impreso()
 print(f">> QR impreso preparado para {len(abiertas)} facturas abiertas")
 
-# Punto de venta: método de pago "CoDi" en la caja Mostrador Terán (si están instalados)
-caja = env.ref("calzado_teran_demo.pos_mostrador", raise_if_not_found=False)  # noqa: F821
-if caja and "cd_provider_id" in env["pos.payment.method"]._fields:  # noqa: F821
-    Metodo = env["pos.payment.method"]  # noqa: F821
+# Punto de venta: método de pago "CoDi" en las cajas de ejemplo (si están instaladas)
+Metodo = env["pos.payment.method"]  # noqa: F821
+cajas = [env.ref(f"calzado_teran_demo.{x}", raise_if_not_found=False)  # noqa: F821
+         for x in ("pos_mostrador", "pos_panaderia")]
+for caja in [c for c in cajas if c and "cd_provider_id" in Metodo._fields]:
     metodo = Metodo.search([("use_payment_terminal", "=", "cobro_directo"), ("company_id", "=", caja.company_id.id)],
                            limit=1)
     if not metodo:
@@ -41,6 +42,9 @@ if caja and "cd_provider_id" in env["pos.payment.method"]._fields:  # noqa: F821
         })
     if metodo not in caja.payment_method_ids:
         caja.payment_method_ids = [(4, metodo.id)]
+    # Si está el módulo de impresión por la app Puente: se activa (en la compu, sin la app, no cambia nada)
+    if "puente_activo" in caja._fields and not caja.puente_activo:
+        caja.puente_activo = True
     print(f">> Punto de venta {caja.name}: métodos {', '.join(caja.payment_method_ids.mapped('name'))}")
 
 env.cr.commit()  # noqa: F821

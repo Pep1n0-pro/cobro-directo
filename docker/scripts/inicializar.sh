@@ -8,7 +8,7 @@ BD="${BD:-cobro}"
 # Primero la base (con la localización mexicana se carga el plan contable al terminar)...
 MODULOS_BASE="${MODULOS_BASE:-l10n_mx sale_management point_of_sale}"
 # ...y después los nuestros
-MODULOS="${MODULOS:-calzado_teran_demo cobro_directo cobro_directo_pos}"
+MODULOS="${MODULOS:-calzado_teran_demo cobro_directo cobro_directo_pos pos_puente_impresion}"
 
 existe=$(PGPASSWORD="$POSTGRES_PASSWORD" psql -h db -U odoo -d postgres -tAc \
     "SELECT 1 FROM pg_database WHERE datname = '$BD'")

@@ -55,6 +55,9 @@ class TestDatosDemo(TransactionCase):
     def test_pedidos_y_punto_de_venta(self):
         self.assertEqual(self._ref("pedido_uniformes_confirmado").state, "sale")
         self.assertEqual(self._ref("cotizacion_maria").state, "draft")
+        panaderia = self._ref("pos_panaderia")
+        self.assertEqual(panaderia.name, "Panadería La Vecina")
+        self.assertEqual(self._ref("pan_concha").list_price, 10)
         caja = self._ref("pos_mostrador")
         self.assertEqual(caja.name, "Mostrador Terán")
         self.assertTrue(caja.payment_method_ids)
