@@ -8,7 +8,7 @@ BD="${BD:-cobro}"
 # Primero la base (con la localización mexicana se carga el plan contable al terminar)...
 MODULOS_BASE="${MODULOS_BASE:-l10n_mx sale_management point_of_sale}"
 # ...y después los nuestros
-MODULOS="${MODULOS:-calzado_teran_demo cobro_directo}"
+MODULOS="${MODULOS:-calzado_teran_demo cobro_directo cobro_directo_pos}"
 
 existe=$(PGPASSWORD="$POSTGRES_PASSWORD" psql -h db -U odoo -d postgres -tAc \
     "SELECT 1 FROM pg_database WHERE datname = '$BD'")
@@ -24,8 +24,9 @@ fi
 echo ">> Instalando módulos base: $MODULOS_BASE"
 odoo module install -d "$BD" $MODULOS_BASE
 
-echo ">> Instalando módulos del proyecto: $MODULOS"
-odoo module install -d "$BD" $MODULOS
+echo ">> Instalando o actualizando módulos del proyecto: $MODULOS"
+LISTA="$(echo "$MODULOS" | tr ' ' ',')"
+odoo -d "$BD" -i "$LISTA" -u "$LISTA" --stop-after-init --no-http --log-level=warn
 
 echo ">> Ajustes iniciales (dirección pública, zona horaria)..."
 odoo shell -d "$BD" --no-http < /opt/cobro/ajustes_iniciales.py

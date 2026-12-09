@@ -49,7 +49,7 @@ ESTADOS = [
 class CobroDirectoCobro(models.Model):
     _name = "cobro_directo.cobro"
     _description = "Cobro CoDi"
-    _inherit = ["mail.thread"]
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "create_date desc, id desc"
 
     name = fields.Char("Folio", readonly=True, default="Nuevo", copy=False)
@@ -126,8 +126,13 @@ class CobroDirectoCobro(models.Model):
     # ----------------------------------------------------------- crear
     @api.model
     def _cd_crear(self, proveedor, *, monto, origen, partner, move=None, order=None, tipo="qr",
-                  telefono=None, vigencia_segundos=None, concepto=None):
-        """Crea el cobro en pey (o simulado) y su transacción de pago en Odoo."""
+                  telefono=None, vigencia_segundos=None, concepto=None, con_transaccion=True,
+                  company=None, nombre_doc=None, valores_extra=None):
+        """Crea el cobro en pey (o simulado) y, para facturas y pedidos, su transacción de pago.
+
+        En el punto de venta (con_transaccion=False) no se crea transacción: la venta registra su
+        propio pago al cerrar la caja y crear otro contaría el dinero dos veces.
+        """
         proveedor.ensure_one()
         if proveedor.code != CODIGO or proveedor.state not in ("enabled", "test"):
             raise UserError("Activa el proveedor de pago CoDi (modo de prueba o habilitado).")
@@ -143,8 +148,10 @@ class CobroDirectoCobro(models.Model):
             proveedor._cd_secreto()  # el secreto de simulación debe existir antes de simular el pago
 
         vigencia = vigencia_segundos or proveedor._cd_expiracion_segundos()
-        transaccion = self._cd_crear_transaccion(proveedor, a_pesos(centavos), partner, move, order)
-        nombre_doc = documento.name if documento else ""
+        transaccion = self.env["payment.transaction"]
+        if con_transaccion:
+            transaccion = self._cd_crear_transaccion(proveedor, a_pesos(centavos), partner, move, order)
+        nombre_doc = nombre_doc or (documento.name if documento else "")
         cobro = self.create({
             "name": self.env["ir.sequence"].next_by_code("cobro_directo.cobro") or "Nuevo",
             "tipo": tipo,
@@ -155,13 +162,16 @@ class CobroDirectoCobro(models.Model):
             "move_id": move.id if move else False,
             "sale_order_id": order.id if order else False,
             "partner_id": partner.id if partner else False,
-            "company_id": (documento.company_id if documento else self.env.company).id,
+            "company_id": (company or (documento.company_id if documento else self.env.company)).id,
             "monto": float(a_pesos(centavos)),
             "telefono": telefono or False,
+            **(valores_extra or {}),
         })
         cobro.concepto = (concepto or f"{cobro.company_id.name} {nombre_doc}").strip()
         cobro.num_ref = num_ref_desde_id(documento.id if documento else cobro.id)
-        metadata = {"cobro": cobro.name, "referencia": transaccion.reference}
+        metadata = {"cobro": cobro.name}
+        if transaccion:
+            metadata["referencia"] = transaccion.reference
         if nombre_doc:
             metadata["documento"] = nombre_doc
 
@@ -173,24 +183,28 @@ class CobroDirectoCobro(models.Model):
                 qr = cliente.crear_qr(centavos, concepto=cobro.concepto, expiracion=vigencia,
                                       num_ref=cobro.num_ref, metadata=metadata, cuenta_bancaria_id=cuenta)
                 cobro.write({"idc": qr.idc, "qr_string": qr.qr_string})
-                transaccion.provider_reference = qr.idc
+                if transaccion:
+                    transaccion.provider_reference = qr.idc
             else:
                 push = cliente.crear_push(centavos, telefono, concepto=cobro.concepto, expiracion=vigencia,
                                           num_ref=cobro.num_ref, metadata=metadata, cuenta_bancaria_id=cuenta)
                 cobro.write({"pey_transaction_id": push.transaction_id, "codi_folio": push.codi_id})
-                transaccion.provider_reference = push.transaction_id
+                if transaccion:
+                    transaccion.provider_reference = push.transaction_id
         except ResultadoIncierto as error:
             # El cobro pudo haberse creado en pey: no se borra nada, se deja para conciliar
             mensaje = ("pey no respondió a tiempo; el cobro pudo haberse creado. "
                        "Se revisará solo en unos minutos.")
             cobro.write({"estado": "error", "ultimo_error": mensaje})
-            transaccion._set_error(mensaje)
+            if transaccion:
+                transaccion._set_error(mensaje)
             _logger.warning("Cobro %s con resultado incierto: %s", cobro.name, error)
             return cobro
         except ErrorCobro as error:
             raise UserError(str(error)) from error
 
-        transaccion._set_pending()
+        if transaccion:
+            transaccion._set_pending()
         cobro._cd_mensaje_documento(
             f"Cobro CoDi {cobro.name} creado por {formato_pesos(centavos)}"
             f"{' (simulado)' if cobro.simulado else ''}."
@@ -271,6 +285,10 @@ class CobroDirectoCobro(models.Model):
         recibido = evento.monto_centavos
         esperado = a_centavos(self.monto)
         comparacion = comparar_montos(esperado, recibido)
+        if not self.transaction_id:
+            self._cd_aplicar_pago_sin_transaccion(pago, recibido, esperado, comparacion)
+            self._cd_al_cambiar_estado()
+            return pago
         transaccion = self.transaction_id
         datos_pago = {
             "reference": transaccion.reference,
@@ -288,6 +306,7 @@ class CobroDirectoCobro(models.Model):
             self._cd_mensaje_documento(
                 f"✅ Pagado con CoDi: {formato_pesos(recibido)} (cobro {self.name}"
                 f"{', clave de rastreo ' + evento.clave_rastreo if evento.clave_rastreo else ''}).")
+            self._cd_al_cambiar_estado()
             return pago
 
         # --- Casos especiales: el dinero llegó, pero no como se esperaba ---
@@ -334,7 +353,34 @@ class CobroDirectoCobro(models.Model):
             self.estado = "pagado"
             self._cd_mensaje_documento(
                 f"✅ Pagado con CoDi después de vencer el QR: {formato_pesos(recibido)} (cobro {self.name}).")
+        self._cd_al_cambiar_estado()
         return pago
+
+    def _cd_aplicar_pago_sin_transaccion(self, pago, recibido, esperado, comparacion):
+        """Cobros del punto de venta: el pago contable lo hace la venta al cerrar la caja."""
+        self.ensure_one()
+        if self.estado == "pendiente" and comparacion == ComparacionMonto.EXACTO:
+            self.estado = "pagado"
+            self._cd_mensaje_documento(f"✅ Pagado con CoDi: {formato_pesos(recibido)} (cobro {self.name}).")
+            return
+        if self.estado == "pendiente":
+            pago.resultado = "monto_distinto"
+            self.estado = "monto_distinto"
+            self._cd_actividad(
+                "Revisar pago CoDi con monto distinto (punto de venta)",
+                f"Se esperaba {formato_pesos(esperado)} y llegó {formato_pesos(recibido)}. La venta no se "
+                "validó sola: revisa con el cliente y devuelve o cobra la diferencia.")
+        else:
+            pago.resultado = "duplicado" if self.estado == "pagado" else "tardio"
+            self._cd_actividad(
+                "Pago CoDi fuera de tiempo (punto de venta)",
+                f"Llegó un pago de {formato_pesos(recibido)} al cobro {self.name}, que ya estaba "
+                f"«{dict(self._fields['estado'].selection)[self.estado]}». Revisa si hay que devolverlo.")
+        self._cd_mensaje_documento(
+            f"⚠️ Pago CoDi de {formato_pesos(recibido)} que no se aplicó solo (cobro {self.name}).")
+
+    def _cd_al_cambiar_estado(self):
+        """Gancho para avisar a otras pantallas (el módulo del punto de venta lo usa)."""
 
     def _cd_documento_pagado(self):
         self.ensure_one()
@@ -351,6 +397,7 @@ class CobroDirectoCobro(models.Model):
             if cobro.transaction_id.state in ("draft", "pending"):
                 cobro.transaction_id._set_canceled(state_message="El cobro CoDi venció sin pago.")
             cobro._cd_mensaje_documento(f"El cobro CoDi {cobro.name} venció sin pago.")
+            cobro._cd_al_cambiar_estado()
 
     def _cd_conciliar_con_pey(self):
         """Pregunta a pey por pagos que no llegaron por webhook (por ejemplo, si el túnel se cayó)."""
@@ -458,6 +505,7 @@ class CobroDirectoCobro(models.Model):
             if cobro.transaction_id.state in ("draft", "pending"):
                 cobro.transaction_id._set_canceled(state_message="Cobro CoDi cancelado.")
             cobro._cd_mensaje_documento(f"Cobro CoDi {cobro.name} cancelado.")
+            cobro._cd_al_cambiar_estado()
         return True
 
     def action_cd_revisar_en_pey(self):

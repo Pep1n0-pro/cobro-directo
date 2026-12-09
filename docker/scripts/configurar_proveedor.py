@@ -17,6 +17,24 @@ if proveedor.state == "disabled":
 
 if valores:
     proveedor.write(valores)
+
+# Punto de venta: método de pago "CoDi" en la caja Mostrador Terán (si están instalados)
+caja = env.ref("calzado_teran_demo.pos_mostrador", raise_if_not_found=False)  # noqa: F821
+if caja and "cd_provider_id" in env["pos.payment.method"]._fields:  # noqa: F821
+    Metodo = env["pos.payment.method"]  # noqa: F821
+    metodo = Metodo.search([("use_payment_terminal", "=", "cobro_directo"), ("company_id", "=", caja.company_id.id)],
+                           limit=1)
+    if not metodo:
+        banco = env["account.journal"].search([("type", "=", "bank"), ("company_id", "=", caja.company_id.id)],  # noqa: F821
+                                              limit=1)
+        metodo = Metodo.create({
+            "name": "CoDi", "journal_id": banco.id, "payment_method_type": "terminal",
+            "use_payment_terminal": "cobro_directo", "cd_provider_id": proveedor.id,
+        })
+    if metodo not in caja.payment_method_ids:
+        caja.payment_method_ids = [(4, metodo.id)]
+    print(f">> Punto de venta {caja.name}: métodos {', '.join(caja.payment_method_ids.mapped('name'))}")
+
 env.cr.commit()  # noqa: F821
 
 print(f">> Proveedor CoDi: modo {proveedor.state}")
