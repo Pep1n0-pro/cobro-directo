@@ -147,6 +147,7 @@ Al **publicar** una factura (y otra vez al **enviarla**), se prepara un QR de Co
 - **PDF**: recuadro «Paga con CoDi» con el QR, el monto, la fecha de vencimiento y la liga de pago. Si la factura ya está pagada, no sale.
 - **Correo**: el mensaje de la factura incluye el QR y un botón «Pagar con CoDi» que abre la liga de pago.
 - Odoo 19 imprime en modo de solo lectura, así que el PDF solo **muestra** el QR vigente; nunca lo crea. Si pey fallara al publicar, la factura sale igual, sin QR.
+- La transacción de ese QR se queda en borrador hasta que llega el pago. Así no se esconde el botón «Pagar ahora» del portal de Odoo, por si usas otros proveedores de pago.
 - Se puede apagar en el proveedor: «QR en el PDF y el correo de la factura».
 
 ## Vista de cobros

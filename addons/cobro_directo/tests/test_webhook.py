@@ -27,7 +27,8 @@ class TestWebhook(CobroDirectoCase):
         cobro = self._cobrar(factura)
         self.assertEqual(cobro.estado, "pendiente")
         self.assertTrue(cobro.qr_string and cobro.idc and cobro.simulado)
-        self.assertEqual(cobro.transaction_id.state, "pending")
+        # Reusa el QR impreso al publicar: su transacción espera en borrador (no esconde «Pagar ahora»)
+        self.assertIn(cobro.transaction_id.state, ("draft", "pending"))
 
         respuesta = self._enviar(self._aviso(cobro))
 

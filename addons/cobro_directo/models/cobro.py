@@ -125,7 +125,8 @@ class CobroDirectoCobro(models.Model):
         """
         margen = fields.Datetime.now() + timedelta(seconds=vigente_hasta or 60)
         return self.filtered(
-            lambda c: c.estado == "pendiente" and c.tipo == "qr" and c.vence_el and c.vence_el > margen
+            lambda c: c.estado == "pendiente" and c.tipo == "qr" and c.qr_string and c.vence_el
+            and c.vence_el > margen
             and c.currency_id.compare_amounts(c.monto, monto) == 0
             and c.simulado == c.provider_id._cd_es_simulacion()
         )[:1]
@@ -211,7 +212,9 @@ class CobroDirectoCobro(models.Model):
         except ErrorCobro as error:
             raise UserError(str(error)) from error
 
-        if transaccion:
+        # El QR impreso dura días: su transacción se queda en borrador para no esconder el botón
+        # «Pagar ahora» del portal de Odoo (que se oculta si hay transacciones pendientes)
+        if transaccion and origen != "impreso":
             transaccion._set_pending()
         cobro._cd_mensaje_documento(
             f"Cobro CoDi {cobro.name} creado por {formato_pesos(centavos)}"
