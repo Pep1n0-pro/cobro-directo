@@ -31,6 +31,13 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
 6. [ ] QR en el PDF y en el correo de la factura; vista de todos los cobros CoDi.
 7. [ ] Túnel de Cloudflare con HTTPS en el subdominio.
 
+## Decisiones que conviene que sepas
+- **Monto distinto:** en el plan dije que "no se concilia". Al construirlo me pareció mejor registrar el dinero que sí llegó:
+  - Si pagan de menos, la factura queda pagada en parte.
+  - Si pagan de más, queda pagada y lo extra queda como saldo a favor del cliente.
+  - En los dos casos se crea una actividad para que lo revises. Así lo que dice Odoo cuadra con lo que llegó al banco. Si prefieres que no se concilie nada, se cambia fácil.
+- **Lo único que no puedo probar sin ti:** un pago real de $0.01 desde una app bancaria con CoDi. Todo lo demás está probado con webhooks simulados y firmados igual que los de pey. En ese primer pago real hay que revisar en los "Webhook Logs" del portal de pey que el monto del aviso coincide con el de la transacción.
+
 ## Qué necesito de Fernando
 - [ ] Pegar la llave de pey en el `.env`, en el renglón `PEY_API_KEY=`. Con eso pruebo que la conexión real funciona creando un QR de $0.01 que vence en 6 minutos. Crear el QR no cobra nada.
 - Más adelante: crear el webhook en el portal de pey y pegar su secreto, y hacer un pago de prueba de $0.01 desde el celular.

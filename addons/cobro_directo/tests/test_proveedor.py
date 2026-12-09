@@ -57,6 +57,18 @@ class TestProveedorCoDi(TransactionCase):
         secreto = self.proveedor._cd_secreto()
         self.assertTrue(secreto.startswith("whsec_"))
         self.assertEqual(self.proveedor._cd_secreto(), secreto, "se guarda y se reusa")
+        self.assertTrue(self.proveedor.sudo().cd_secreto_simulado)
+
+    def test_el_secreto_de_simulacion_no_sirve_para_produccion(self):
+        """Si se pasara a producción con el secreto simulado, pey recibiría 401 en cada pago real."""
+        self.proveedor.sudo().cd_secreto_cifrado = False
+        self.proveedor._cd_secreto()
+        self.proveedor.cd_llave_api = LLAVE_FALSA
+        with self.assertRaises(ValidationError):
+            self.proveedor.state = "enabled"
+        self.proveedor.cd_secreto_webhook = generar_secreto()  # el que daría pey
+        self.assertFalse(self.proveedor.sudo().cd_secreto_simulado)
+        self.proveedor.state = "enabled"
 
     def test_produccion_exige_llave_y_secreto(self):
         self.proveedor.sudo().write({"cd_llave_cifrada": False, "cd_secreto_cifrado": False})

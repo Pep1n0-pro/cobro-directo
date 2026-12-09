@@ -1,7 +1,7 @@
 """Recibe los webhooks de pey. Toda la lógica de firma y duplicados está en el motor."""
 import logging
 
-from odoo import http
+from odoo import SUPERUSER_ID, http
 from odoo.http import request
 
 from ..const import RUTA_WEBHOOK
@@ -13,7 +13,9 @@ class CobroDirectoWebhook(http.Controller):
 
     @http.route(RUTA_WEBHOOK, type="http", auth="public", methods=["POST"], csrf=False, save_session=False)
     def webhook(self):
-        proveedor = request.env["payment.provider"].sudo()._cd_proveedor_activo()
+        # Lo que se escriba (mensajes, confirmaciones) queda a nombre de OdooBot, no de "Usuario público"
+        request.update_env(user=SUPERUSER_ID)
+        proveedor = request.env["payment.provider"]._cd_proveedor_activo()
         if not proveedor:
             return request.make_json_response(
                 {"estado": "sin_proveedor", "mensaje": "El proveedor CoDi no está activo."}, status=503)

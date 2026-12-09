@@ -89,6 +89,7 @@ class CobroDirectoCobro(models.Model):
     qr_imagen = fields.Binary("QR", compute="_compute_qr_imagen")
     pago_ids = fields.One2many("cobro_directo.pago", "cobro_id", "Pagos recibidos", readonly=True)
     ultimo_error = fields.Char("Último error", readonly=True)
+    ultima_revision = fields.Datetime("Última revisión con pey", readonly=True)
     documento = fields.Char("Documento", compute="_compute_documento")
 
     # ----------------------------------------------------------- cómputos
@@ -164,6 +165,7 @@ class CobroDirectoCobro(models.Model):
         if nombre_doc:
             metadata["documento"] = nombre_doc
 
+        cobro.vence_el = fields.Datetime.now() + timedelta(seconds=vigencia)
         cliente = proveedor._cd_cliente()
         cuenta = proveedor.cd_cuenta_bancaria_id or None
         try:
@@ -188,7 +190,6 @@ class CobroDirectoCobro(models.Model):
         except ErrorCobro as error:
             raise UserError(str(error)) from error
 
-        cobro.vence_el = fields.Datetime.now() + timedelta(seconds=vigencia)
         transaccion._set_pending()
         cobro._cd_mensaje_documento(
             f"Cobro CoDi {cobro.name} creado por {formato_pesos(centavos)}"
@@ -356,13 +357,18 @@ class CobroDirectoCobro(models.Model):
         self.ensure_one()
         if self.simulado or self.provider_id.state != "enabled":
             return 0
+        self.ultima_revision = fields.Datetime.now()
         cliente = self.provider_id._cd_cliente()
         if self.tipo == "qr" and self.idc:
             transacciones = cliente.transacciones_de_qr(self.idc)
         elif self.pey_transaction_id:
             transacciones = [cliente.consultar_transaccion(self.pey_transaction_id)]
         else:
-            return 0
+            # Resultado incierto al crearlo (no sabemos su IDC): se busca por folio en lo reciente
+            transacciones = [t for t in cliente.transacciones_recientes(max_paginas=2)
+                             if t.metadata_externa.get("cobro") == self.name]
+            if self.tipo == "push" and transacciones:
+                self.write({"pey_transaction_id": transacciones[0].id, "ultimo_error": False})
         aplicados = 0
         ya = set(self.env["cobro_directo.pago"].sudo().search(
             [("pey_transaction_id", "in", [t.id for t in transacciones])]).mapped("pey_transaction_id"))
@@ -379,6 +385,17 @@ class CobroDirectoCobro(models.Model):
             aplicados += 1
         return aplicados
 
+    def _cd_toca_revisar(self, ahora):
+        """Cada 2 minutos la primera media hora; después cada 30 (para no topar el límite de pey)."""
+        self.ensure_one()
+        if self.simulado or not self.create_date:
+            return False
+        edad = ahora - self.create_date
+        if edad < timedelta(minutes=1):
+            return False
+        intervalo = timedelta(minutes=2) if edad < timedelta(minutes=30) else timedelta(minutes=30)
+        return not self.ultima_revision or self.ultima_revision <= ahora - intervalo
+
     @api.model
     def _cron_revisar_cobros(self):
         """Cada pocos minutos: rescata pagos sin webhook y marca los cobros vencidos."""
@@ -386,10 +403,15 @@ class CobroDirectoCobro(models.Model):
         for cobro in self.search([("estado", "in", ("pendiente", "error"))]):
             try:
                 with self.env.cr.savepoint():
-                    if cobro.estado == "error" or cobro.create_date < ahora - timedelta(minutes=1):
+                    if cobro._cd_toca_revisar(ahora):
                         cobro._cd_conciliar_con_pey()
                     if cobro.estado == "pendiente" and cobro.vence_el and cobro.vence_el <= ahora:
                         cobro._cd_marcar_vencido()
+                    elif (cobro.estado == "error" and cobro.vence_el
+                          and cobro.vence_el <= ahora - timedelta(minutes=10)):
+                        cobro.estado = "cancelado"
+                        cobro._cd_mensaje_documento(
+                            f"El cobro CoDi {cobro.name} no se pudo confirmar con pey y ya venció.")
             except Exception as error:  # noqa: BLE001 - un cobro con problemas no frena a los demás
                 _logger.warning("No se pudo revisar el cobro %s: %s", cobro.name, error)
 

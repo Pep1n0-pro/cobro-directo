@@ -30,6 +30,8 @@ class PaymentProvider(models.Model):
     # --- Secretos: solo se guardan cifrados y solo los ven los administradores ---
     cd_llave_cifrada = fields.Char(copy=False, readonly=True, groups="base.group_system")
     cd_secreto_cifrado = fields.Char(copy=False, readonly=True, groups="base.group_system")
+    # True si el secreto lo generó Odoo para simular (no sirve para los webhooks reales de pey)
+    cd_secreto_simulado = fields.Boolean(copy=False, readonly=True, groups="base.group_system")
     cd_llave_api = fields.Char(
         string="Llave de la API de pey",
         help="Se crea en el portal de pey (Desarrolladores → Crear API Key). "
@@ -99,13 +101,17 @@ class PaymentProvider(models.Model):
                 secreto = proveedor.cd_secreto_webhook.strip()
                 if not secreto.startswith("whsec_"):
                     raise ValidationError("El secreto del webhook de pey empieza con «whsec_».")
-                proveedor.sudo().cd_secreto_cifrado = cifrado.cifrar(self.env, secreto)
+                proveedor.sudo().write({"cd_secreto_cifrado": cifrado.cifrar(self.env, secreto),
+                                        "cd_secreto_simulado": False})
 
-    @api.depends("cd_llave_cifrada", "cd_secreto_cifrado")
+    @api.depends("cd_llave_cifrada", "cd_secreto_cifrado", "cd_secreto_simulado")
     def _compute_cd_resumenes(self):
         for proveedor in self:
             proveedor.cd_llave_resumen = proveedor._cd_resumen(proveedor.sudo().cd_llave_cifrada)
-            proveedor.cd_secreto_resumen = proveedor._cd_resumen(proveedor.sudo().cd_secreto_cifrado)
+            if proveedor.sudo().cd_secreto_simulado:
+                proveedor.cd_secreto_resumen = "Solo de simulación: pega el secreto real de pey para producción"
+            else:
+                proveedor.cd_secreto_resumen = proveedor._cd_resumen(proveedor.sudo().cd_secreto_cifrado)
 
     def _cd_resumen(self, valor_cifrado):
         if not valor_cifrado:
@@ -148,10 +154,12 @@ class PaymentProvider(models.Model):
     def _check_cd_produccion_con_llaves(self):
         for proveedor in self.sudo():
             if proveedor.code == CODIGO and proveedor.state == "enabled":
-                if not proveedor.cd_llave_cifrada or not proveedor.cd_secreto_cifrado:
+                if (not proveedor.cd_llave_cifrada or not proveedor.cd_secreto_cifrado
+                        or proveedor.cd_secreto_simulado):
                     raise ValidationError(
                         "Para cobrar en producción captura la llave de la API de pey y el secreto "
-                        "del webhook. Mientras tanto usa el modo de prueba (simulación)."
+                        "del webhook que te dio pey (el de simulación no sirve). Mientras tanto usa el "
+                        "modo de prueba (simulación)."
                     )
 
     @api.constrains("cd_minutos_vigencia", "cd_dias_vigencia_factura", "cd_monto_maximo")
@@ -221,7 +229,8 @@ class PaymentProvider(models.Model):
         secreto = cifrado.descifrar(self.env, self.sudo().cd_secreto_cifrado)
         if not secreto and self._cd_es_simulacion():
             secreto = generar_secreto()
-            self.sudo().cd_secreto_cifrado = cifrado.cifrar(self.env, secreto)
+            self.sudo().write({"cd_secreto_cifrado": cifrado.cifrar(self.env, secreto),
+                               "cd_secreto_simulado": True})
         return secreto
 
     def _cd_cliente(self):
