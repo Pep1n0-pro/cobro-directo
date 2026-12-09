@@ -132,6 +132,23 @@ def _crear_punto_de_venta(env):
     _guardar_xmlid(env, "pos_mostrador", caja)
 
 
+def crear_caja_panaderia(env):
+    """Segunda caja de ejemplo: la panadería de al lado (sirve para cualquier negocio con mostrador)."""
+    if env.ref(f"{MODULO}.pos_panaderia", raise_if_not_found=False):
+        return
+    diario, metodos = env["pos.config"]._create_journal_and_payment_methods(
+        cash_journal_vals={"name": "Efectivo Panadería", "show_on_dashboard": False},
+    )
+    caja = env["pos.config"].create({
+        "name": "Panadería La Vecina",
+        "journal_id": diario.id,
+        "payment_method_ids": [Command.set(metodos)],
+        "limit_categories": True,
+        "iface_available_categ_ids": [Command.set([_ref(env, "categoria_pos_panaderia").id])],
+    })
+    _guardar_xmlid(env, "pos_panaderia", caja)
+
+
 def cargar_datos_demo(env):
     empresa = env.ref("base.main_company")
     if not empresa.chart_template:
@@ -143,4 +160,5 @@ def cargar_datos_demo(env):
     _crear_facturas(env)
     _crear_pedidos(env)
     _crear_punto_de_venta(env)
+    crear_caja_panaderia(env)
     _logger.info("Datos de demostración de Calzado Terán cargados.")

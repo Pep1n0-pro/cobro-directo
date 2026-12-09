@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una segunda caja de ejemplo: la panadería de al lado. Muestra que CoDi sirve para cualquier
+     negocio con mostrador: un pan de $10 sin cambio y sin comisión. Precios de ejemplo. -->
+<odoo noupdate="1">
+    <record id="categoria_pos_panaderia" model="pos.category">
+        <field name="name">Panadería</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <record id="pan_concha" model="product.template">
+        <field name="name">Concha</field>
+        <field name="default_code">PAN-001</field>
+        <field name="type">consu</field>
+        <field name="list_price">10</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_panaderia'))]"/>
+    </record>
+    <record id="pan_bolillo" model="product.template">
+        <field name="name">Bolillo</field>
+        <field name="default_code">PAN-002</field>
+        <field name="type">consu</field>
+        <field name="list_price">3</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_panaderia'))]"/>
+    </record>
+    <record id="pan_cuerno" model="product.template">
+        <field name="name">Cuerno</field>
+        <field name="default_code">PAN-003</field>
+        <field name="type">consu</field>
+        <field name="list_price">12</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_panaderia'))]"/>
+    </record>
+    <record id="pan_dona" model="product.template">
+        <field name="name">Dona de chocolate</field>
+        <field name="default_code">PAN-004</field>
+        <field name="type">consu</field>
+        <field name="list_price">14</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_panaderia'))]"/>
+    </record>
+    <record id="pan_cafe_olla" model="product.template">
+        <field name="name">Café de olla</field>
+        <field name="default_code">PAN-005</field>
+        <field name="type">consu</field>
+        <field name="list_price">25</field>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_panaderia'))]"/>
+    </record>
+    <record id="pan_prueba_centavo" model="product.template">
+        <field name="name">Pan de prueba ($0.01)</field>
+        <field name="default_code">PAN-PRUEBA</field>
+        <field name="type">consu</field>
+        <field name="list_price">0.01</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="pos_categ_ids" eval="[Command.link(ref('categoria_pos_panaderia'))]"/>
+    </record>
+</odoo>

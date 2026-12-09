@@ -25,7 +25,8 @@ addons/
 │   ├── controllers/          Webhook /cobro-directo/webhook
 │   └── cifrado.py            Llave y secreto cifrados (Fernet) con clave maestra del .env
 ├── cobro_directo_pos/        Terminal de pago CoDi para el Punto de venta
-└── calzado_teran_demo/       Datos de demostración de una reparadora de calzado
+├── pos_puente_impresion/     Imprimir los tickets del POS en una tableta Android (app «Puente de impresión»)
+└── calzado_teran_demo/       Datos de demostración de una reparadora de calzado (y una panadería)
 pruebas_motor/                Pruebas del motor (pytest, sin Odoo)
 ```
 
@@ -69,7 +70,7 @@ docker compose up -d odoo
 | Productos | Plantillas de gel, grasa, agujetas y "Prueba de cobro ($0.01)" sin impuestos |
 | Facturas | Una pendiente, una vencida, una de $0.01 para pruebas reales, una pagada y una en borrador |
 | Pedidos | Un pedido confirmado y una cotización |
-| Punto de venta | "Mostrador Terán" con efectivo y banco |
+| Punto de venta | "Mostrador Terán" con efectivo y banco, y "Panadería La Vecina" (concha, bolillo, cuerno, dona, café y un "Pan de prueba ($0.01)") para mostrar que sirve para cualquier mostrador |
 
 Los clientes de ejemplo **no tienen teléfono**. Así nunca se manda por error un cobro a un celular real.
 
@@ -140,11 +141,21 @@ El módulo `cobro_directo_pos` (se instala solo si tienes Punto de venta y Cobro
 
 Para el cliente que está del otro lado del mostrador hay tres formas de pagar:
 
-- **Pantalla del cliente** (segundo monitor): el QR aparece solo en la pantalla del cliente de Odoo. Se abre desde la caja: menú ☰ → Pantalla del cliente. Arrastra esa ventana al segundo monitor.
+- **Pantalla del cliente** (segundo monitor u otro aparato): el QR aparece solo en la pantalla del cliente de Odoo. Se abre desde la caja: menú ☰ → Pantalla del cliente. En la misma compu, arrastra esa ventana al segundo monitor. En otro aparato (una tableta frente al cliente), escanea el QR que muestra la caja o abre esa dirección; llega por internet y no necesita iniciar sesión.
 - **Enviar al celular**: en la misma ventana del cobro, la cajera teclea el celular del cliente y le llega el cobro a la app de su banco. El QR se da de baja y la caja sigue el cobro nuevo.
 - **Imprimir QR**: un ticket con el QR para la impresora de tickets (o la impresión del navegador si no hay impresora).
 
 En la caja el QR dura menos (8 minutos por defecto, mínimo 6; se cambia en el proveedor: «Vigencia del QR en la caja»). Un QR de CoDi acepta pagos hasta que vence, así que conviene que dure poco.
+
+### Imprimir en una tableta Android sin diálogo (app «Puente de impresión»)
+
+El módulo `pos_puente_impresion` (opcional) imprime los tickets del punto de venta, el recibo y el ticket del QR, directo en una impresora térmica de red o Bluetooth. Usa la app Android «Puente de impresión», que escucha en la misma tableta en `http://127.0.0.1:8765`.
+
+1. En la configuración de la caja, activa «Imprimir con la app Puente de impresión». Pon el nombre de la impresora como está en la app (`tickets`) y el ancho: 576 puntos para papel de 80 mm, 384 para 58 mm.
+2. Al abrir la caja, Odoo pregunta a la app si está y si tiene esa impresora. Si responde, el ticket se dibuja como imagen, se pasa a ESC/POS (imagen GS v 0 y corte) y se manda a la app. Si no responde (por ejemplo, en la compu), se imprime como siempre con el navegador.
+3. Si la app tiene una lista de «Páginas permitidas», agrega la dirección de tu Odoo.
+
+La caja de Odoo 19 necesita un navegador reciente: Chrome 122 o más nuevo. Con Chrome 101, la caja y la pantalla del cliente se quedan en blanco.
 
 En el punto de venta **no se crea una transacción de pago aparte**: la venta registra su pago al cerrar la caja y crear otro contaría el dinero dos veces. Un pago con monto distinto no valida la venta y deja una actividad. Un pago que llega después de cancelar el cobro también deja una actividad para revisar si hay que devolverlo.
 
@@ -213,7 +224,6 @@ docker compose up -d odoo
 - **Complemento de pago (CFDI de recepción de pagos) del SAT**: al conciliar un pago CoDi de una factura PPD, timbrar el complemento con `l10n_mx_edi` (Enterprise) o con un PAC. El pago ya trae fecha, monto y clave de rastreo.
 - **Multiempresa completa**: hoy hay un proveedor y un webhook por base de datos. Faltan un proveedor y una llave por empresa, y enrutar el webhook por `apiKeyId` (modelo B del skill de pey) o usar una cuenta CLABE por empresa (`bankAccountId`, modelo A).
 - **Verificación con el CEP de Banxico**: con la clave de rastreo que ya se guarda en cada pago, descargar el Comprobante Electrónico de Pago y adjuntarlo como evidencia.
-- **Pantalla para el cliente en el punto de venta**: mostrar el QR también en la pantalla del cliente (customer display).
 - **Reembolsos**: la API de pey todavía no ofrece devoluciones. Hoy los pagos duplicados o de más quedan como saldo a favor, con una actividad para devolverlos a mano.
 
 ## Pruebas automáticas
@@ -237,6 +247,7 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 - **PostgreSQL** y **Docker**.
 - El skill [`pey-codi-integration`](https://github.com/danterobles/pey-skill-codi) (licencia MIT, de Dante Robles), guardado en `.claude/skills/`. Es documentación para el asistente de código, no código del módulo.
 - El **logo de Calzado Terán**, propiedad del negocio, usado en los datos de demostración.
+- La app Android **«Puente de impresión»** y la conversión de tickets a ESC/POS (imagen GS v 0 y corte) del ERP de Calzado Terán, ambos de Fernando Terán. `pos_puente_impresion` reescribe esa conversión para el punto de venta de Odoo y habla con la app; la app no está en este repositorio.
 
 ## Aviso
 
