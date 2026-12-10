@@ -60,7 +60,17 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Módulo **`pos_puente_impresion`**: el recibo y el ticket del QR se imprimen por la app «Puente de impresión» de la tableta, sin diálogo. Probado en la compu con un Puente falso que convierte lo recibido de vuelta a imagen: ambos tickets salen a 576 puntos, con corte. Sin la app, se imprime con el navegador como antes.
   - Odoo ya no deja que cualquiera se cree una cuenta desde internet (solo por invitación).
   - 62 pruebas de Odoo pasan.
-  - **Pendiente:** la tableta tiene Chrome 101 y la caja de Odoo 19 necesita Chrome 122 o más nuevo (se queda en blanco). Fernando decide si se actualiza Chrome o se instala otro navegador solo para Odoo.
+- **La tableta del mostrador (9-dic):**
+  - Tiene Chrome 101 y la caja de Odoo 19 necesita Chrome 122 o más nuevo (se queda en blanco). Con el OK de Fernando se instaló **Firefox 161** solo para Odoo; Chrome y el ERP no se tocaron. Sin envío de datos a Mozilla y sin ponerlo como navegador predeterminado.
+  - **Caso 1 probado en la tableta:** caja en la compu y la tableta como pantalla del cliente, con el QR real de $0.01.
+  - **Caso 2 probado en la tableta:** caja de la Panadería en Firefox → Imprimir QR → app Puente → impresora. Desde casa la impresora (192.168.1.50) no está al alcance, así que el Puente respondió con el error de conexión; la impresión en papel queda para la sucursal.
+  - Acceso directo **"Caja CoDi"** en la pantalla de inicio, junto a "Terán ERP".
+  - Arreglos que salieron al probar:
+    - La pantalla ya no se apaga mientras la caja o la pantalla del cliente están abiertas (Screen Wake Lock).
+    - Un error de impresión **cancelaba el cobro**: Odoo cierra todas las ventanas para avisar y eso se tomaba como "la cajera cerró el QR". Ahora solo la X o "Cancelar cobro" lo cancelan, y el QR se queda.
+    - Al recargar la caja a media venta, vuelve el QR del cobro pendiente (o se valida si ya se pagó).
+    - La primera respuesta del Puente en Firefox tardó ~5 s: la caja la espera en segundo plano.
+  - 63 pruebas de Odoo pasan.
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.

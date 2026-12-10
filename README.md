@@ -155,7 +155,9 @@ El módulo `pos_puente_impresion` (opcional) imprime los tickets del punto de ve
 2. Al abrir la caja, Odoo pregunta a la app si está y si tiene esa impresora. Si responde, el ticket se dibuja como imagen, se pasa a ESC/POS (imagen GS v 0 y corte) y se manda a la app. Si no responde (por ejemplo, en la compu), se imprime como siempre con el navegador.
 3. Si la app tiene una lista de «Páginas permitidas», agrega la dirección de tu Odoo.
 
-La caja de Odoo 19 necesita un navegador reciente: Chrome 122 o más nuevo. Con Chrome 101, la caja y la pantalla del cliente se quedan en blanco.
+La caja de Odoo 19 necesita un navegador reciente: Chrome 122 o más nuevo. Con Chrome 101, la caja y la pantalla del cliente se quedan en blanco. En una tableta vieja (Android 8) funciona Firefox.
+
+Mientras la caja o la pantalla del cliente están abiertas, `cobro_directo_pos` le pide al navegador que no apague la pantalla (Screen Wake Lock). Así la tableta del mostrador no se apaga con el QR a medias.
 
 En el punto de venta **no se crea una transacción de pago aparte**: la venta registra su pago al cerrar la caja y crear otro contaría el dinero dos veces. Un pago con monto distinto no valida la venta y deja una actividad. Un pago que llega después de cancelar el cobro también deja una actividad para revisar si hay que devolverlo.
 

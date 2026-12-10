@@ -119,6 +119,17 @@ class TestCobroPuntoDeVenta(CobroDirectoCase):
         self.assertEqual(push.estado, "pagado")
         self.assertEqual(aviso_caja.call_args.args[1]["id"], push.id)
 
+    def test_al_recargar_la_caja_recupera_el_cobro_de_la_linea(self):
+        _datos, qr = self._cobro_caja(150)
+        recuperado = self.metodo.cd_cobro_de_linea("linea-150")
+        self.assertEqual((recuperado["id"], recuperado["estado"]), (qr.id, "pendiente"))
+        self.assertTrue(recuperado["qr"].startswith("data:image/png;base64,"), "vuelve con su QR")
+        self.assertFalse(self.metodo.cd_cobro_de_linea("linea-que-no-existe"))
+        self.assertFalse(self.metodo.cd_cobro_de_linea(False))
+        # Si se cambió a cobro al celular, se recupera el cobro nuevo
+        push = self.metodo.cd_enviar_celular_pos(qr.id, "55 1234 5678")
+        self.assertEqual(self.metodo.cd_cobro_de_linea("linea-150")["id"], push["id"])
+
     def test_solo_con_sesion_abierta_de_esa_caja(self):
         otra = self.env["pos.config"].create({"name": "Otra caja"})
         otra.payment_method_ids -= self.metodo  # Odoo le pone solos los métodos existentes

@@ -72,7 +72,7 @@
                         class="btn btn-secondary" t-on-click="imprimir">
                     <i class="fa fa-print me-1"/> Imprimir QR
                 </button>
-                <button class="btn btn-secondary" t-on-click="props.close">
+                <button class="btn btn-secondary" t-on-click="() => props.close({ cancelar: true })">
                     <t t-if="state.cobro.estado === 'pendiente'">Cancelar cobro</t>
                     <t t-else="">Cerrar</t>
                 </button>
