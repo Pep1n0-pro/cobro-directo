@@ -19,6 +19,7 @@ El 9 de diciembre de 2026 se pagó $0.01 desde la app de Banco Azteca: pey mand�
 - **Facturas y pedidos:** QR de CoDi en pantalla, en el PDF y en el correo; cobro directo al celular del cliente y liga de pago por WhatsApp. Al pagarse, la factura se concilia sola.
 - **Punto de venta:** método de pago CoDi con el QR en la pantalla del cliente (sirve una tableta vieja), en un ticket impreso o como cobro al celular. Al pagarse: aviso verde, campanita y venta validada.
 - **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin filas y sin máquinas de autoservicio. Si quiere, su celular se recuerda en su teléfono y el siguiente cobro le llega solo.
+- **Descuento por pagar con CoDi (opcional):** el negocio no paga comisión y puede compartir el ahorro; al elegir CoDi en la caja se agrega solo el descuento (3% en la demo, en «Mostrador Terán»).
 - **Tablero de cobros:** pagados, pendientes y vencidos.
 
 <table>
@@ -69,6 +70,7 @@ addons/
 │   └── cifrado.py            Llave y secreto cifrados (Fernet) con clave maestra del .env
 ├── cobro_directo_pos/        Terminal de pago CoDi para el Punto de venta
 ├── cobro_directo_pedidos/    Pide y paga: pedido desde el celular (QR en el mostrador) pagado con CoDi
+├── cobro_directo_descuento/  Descuento automático en la caja al pagar con CoDi (opcional)
 ├── pos_puente_impresion/     Imprimir los tickets del POS en una tableta Android (app «Puente de impresión»)
 └── calzado_teran_demo/       Datos de demostración de una reparadora de calzado (y una panadería)
 pruebas_motor/                Pruebas del motor (pytest, sin Odoo)
@@ -214,7 +216,15 @@ Módulo `cobro_directo_pedidos`. Une el pedido desde el celular de Odoo (`pos_se
 3. Al llegar el webhook firmado de pey, la transacción se confirma por el flujo estándar de Odoo: el pedido queda **pagado**, la caja lo recibe y el cliente ve «Estamos preparando su orden» con su número.
 4. Si el negocio no tiene a nadie en la caja, el cliente puede avisarle por WhatsApp (campo «WhatsApp del negocio para pedidos» del proveedor CoDi). El mensaje lleva una liga a `/cobro-directo/comprobante/...` que confirma en Odoo que el pago es real.
 
+**El ticket de entrega.** Cuando un pedido del celular se paga, Odoo le avisa a la caja abierta y la caja imprime sola el ticket del pedido, con su número. Si en el mostrador hay una impresora de tickets (en la tableta, con la app «Puente de impresión»), el ticket sale sin que nadie toque nada: el negocio prepara el pedido y se lo entrega a quien muestre ese número, sin confusiones. Esto es del pedido desde el celular de Odoo; Cobro Directo lo dispara al confirmar el pago CoDi. Falta probarlo con la impresora de la sucursal.
+
 Para activarlo en una caja: `env["pos.config"].browse(<id>).cd_activar_pide_y_paga()` (publica el proveedor CoDi, crea el método «CoDi en línea» y pone el pedido desde el celular para recoger en el mostrador). La página de CoDi entra por el pago en línea estándar de Odoo, así que también debería servir para «Pagar ahora» del portal (eso no está probado todavía).
+
+## Descuento por pagar con CoDi
+
+Módulo opcional `cobro_directo_descuento`. CoDi no le cobra comisión al negocio; con este módulo puede compartir ese ahorro con el cliente. En la configuración de la caja se pone el porcentaje («Descuento por pagar con CoDi»); al elegir CoDi como forma de pago se agrega una línea «Descuento por pagar con CoDi» al ticket, y si la cajera quita el pago CoDi, el descuento se quita también. Usa el descuento global de Odoo (`pos_discount`), así que respeta los impuestos de cada producto.
+
+Es un descuento por usar un medio de pago, no un cargo extra por usar otro (cobrar más por pagar con tarjeta no está permitido en México). Para activarlo: `env["pos.config"].browse(<id>).cd_activar_descuento_codi(3)`.
 
 ## QR en el PDF y en el correo de la factura
 
@@ -306,6 +316,10 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 - El **logo de Calzado Terán**, propiedad del negocio, usado en los datos de demostración.
 - **Fotos de los productos de ejemplo** (panadería, cine y sushi): de licencia libre (CC BY, CC BY-SA), de Wikimedia Commons y Flickr, encontradas con Openverse. Se recortaron y redujeron; las portadas combinan una foto con texto. Autor, licencia y liga de cada una en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md).
 - La app Android **«Puente de impresión»** y la conversión de tickets a ESC/POS (imagen GS v 0 y corte) del ERP de Calzado Terán, ambos de Fernando Terán. `pos_puente_impresion` reescribe esa conversión para el punto de venta de Odoo y habla con la app; la app no está en este repositorio.
+
+## Equipo
+
+- Fernando Terán, dueño de Calzado Terán (reparadora de calzado). Participa solo.
 
 ## Aviso
 

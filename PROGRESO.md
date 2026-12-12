@@ -91,6 +91,11 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - **Tres negocios de ejemplo con fotos de licencia libre** (créditos en `addons/calzado_teran_demo/static/img/fotos/CREDITOS.md`): Panadería La Vecina, **Cine Luna** (dulcería, «pide desde tu butaca») y **Barra Umi · Sushi**. Cada uno con su portada del menú, CoDi en la caja, pedido desde el celular y un producto de $0.01. En la demo las tres cajas quedaron abiertas para recibir pedidos.
   - QR de mostrador para imprimir en `respaldos/` (fuera de git).
   - 71 pruebas de Odoo pasan (todos los módulos juntos).
+- **Entrega y descuento (12-dic):**
+  - Usuario del jurado `jurado@cobrodirecto.demo` (sin permisos de administrador; contraseña puesta por Fernando). Textos para el Portal en `docs/entrega.md`; guion de máximo 3:00 en `docs/guion_video.md`; README al estilo de una entrega. Enfoque: CoDi en el punto de venta; Odoo porque es de código abierto, y el motor se puede llevar a cualquier otro.
+  - **Descuento por pagar con CoDi** (módulo opcional `cobro_directo_descuento`, idea de Fernando): al elegir CoDi en la caja se agrega solo el descuento; si se quita el pago CoDi, se quita el descuento. Probado en una copia: Media suela $280 → $271.60 con 3%, QR por $271.60, y de vuelta a $280 al quitar el pago. Activo en la demo solo en «Mostrador Terán» (en las otras cajas se paga con productos de $0.01 y el 3% redondea a cero).
+  - La demo ya no depende de la carpeta compartida de Windows: el túnel lee su configuración de un volumen de Docker.
+  - 73 pruebas de Odoo pasan.
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.

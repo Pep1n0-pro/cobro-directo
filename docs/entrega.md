@@ -13,10 +13,10 @@ Hackatón México 2026 (pey, AI Builders México y SpaceXAI). Se entrega en el P
 - [x] Pago real de $0.01 de punta a punta (9-dic, Banco Azteca → factura pagada y conciliada sola).
 - [x] Demo pública en línea: https://cobro.calzadoteran.com.mx (proveedor en producción, tope de $0.01 por cobro).
 - [x] Usuario para el jurado `jurado@cobrodirecto.demo`, sin permisos de administrador.
-- [ ] **Fernando:** ponerle contraseña al usuario del jurado (Ajustes → Usuarios → «Jurado del hackatón» → Cambiar contraseña), guardarla en Bitwarden y pegarla en la entrega.
+- [x] Contraseña del usuario del jurado (la puso Fernando; está en Bitwarden, no en el repo).
 - [ ] **Fernando:** cambiar la contraseña del usuario `demo` o archivarlo.
 - [ ] **Fernando:** video de máximo 3:00, subido a YouTube como «no listado» ([guion](guion_video.md)).
-- [ ] **Fernando:** lista final de integrantes, igual a la del Portal.
+- [x] Integrantes: Fernando Terán (participa solo).
 - [ ] Decidir si se da acceso de lectura al repositorio (es opcional; hoy es privado).
 - [ ] Pago de prueba de $0.01 el 14 o 15 de diciembre (ese día entran las nuevas reglas de CoDi en los bancos).
 - [ ] Compu prendida, sin suspensión ni actualizaciones de Windows, hasta el 19 de diciembre.
@@ -38,8 +38,8 @@ Cobro Directo lleva CoDi al punto de venta con el que el negocio ya cobra, a tra
 
 **Qué hace.**
 - **Facturas y pedidos:** QR de CoDi, cobro directo al celular, liga de pago por WhatsApp y QR en el PDF y el correo. Al pagarse, la factura se concilia sola.
-- **Punto de venta:** método de pago CoDi. El QR aparece en la pantalla del cliente (sirve una tableta vieja), en un ticket impreso o como cobro al celular. Al pagarse: aviso verde, campanita y la venta se valida sola.
-- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú del negocio; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin filas y sin máquinas de autoservicio. La demo lo muestra en una panadería, un cine y una barra de sushi. El celular del cliente se puede recordar en su teléfono para que el siguiente cobro le llegue solo.
+- **Punto de venta:** método de pago CoDi. El QR aparece en la pantalla del cliente, en un ticket impreso o como cobro al celular. Al pagarse: aviso verde, campanita y la venta se valida sola. Opcional: descuento automático al pagar con CoDi, para compartir el ahorro de la comisión.
+- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú del negocio; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. La demo lo muestra en una panadería, un cine y una barra de sushi. El celular del cliente se puede recordar en su teléfono para que el siguiente cobro le llegue solo.
 - **Tablero de cobros:** pagados, pendientes y vencidos.
 
 **Cómo usa el API de pey.**
