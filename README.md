@@ -216,6 +216,12 @@ Módulo `cobro_directo_pedidos`. Une el pedido desde el celular de Odoo (`pos_se
 3. Al llegar el webhook firmado de pey, la transacción se confirma por el flujo estándar de Odoo: el pedido queda **pagado**, la caja lo recibe y el cliente ve «Estamos preparando su orden» con su número.
 4. Si el negocio no tiene a nadie en la caja, el cliente puede avisarle por WhatsApp (campo «WhatsApp del negocio para pedidos» del proveedor CoDi). El mensaje lleva una liga a `/cobro-directo/comprobante/...` que confirma en Odoo que el pago es real.
 
+**Qué cambia en cada negocio.** El pedido ya llega pagado y confirmado por el banco, así que nadie tiene que estar cobrando:
+
+- **Panadería:** se acaba la fila para pagar. El cliente pide mientras escoge y solo pasa a recoger; el mostrador despacha con un flujo constante en lugar de detenerse en cada cobro.
+- **Barra de sushi (o cualquier restaurante pequeño):** los pedidos entran solos y pagados; la caja queda como comanda. Una sola persona puede atender su negocio: cocinar y entregar, sin manejar dinero.
+- **Cine:** en lugar de kioscos de autoservicio o pantallas, el cliente pide y paga desde su celular, como en una página web pero directo a su banco, y recoge en dulcería. Lo único físico que hace falta es la impresora del ticket. La demo trae un **«Boleto de prueba · Sala 1 · Función 19:30 ($0.01)»** para imprimirlo como boleto.
+
 **El ticket de entrega.** Cuando un pedido del celular se paga, Odoo le avisa a la caja abierta y la caja imprime sola el ticket del pedido, con su número. Si en el mostrador hay una impresora de tickets (en la tableta, con la app «Puente de impresión»), el ticket sale sin que nadie toque nada: el negocio prepara el pedido y se lo entrega a quien muestre ese número, sin confusiones. Esto es del pedido desde el celular de Odoo; Cobro Directo lo dispara al confirmar el pago CoDi. Falta probarlo con la impresora de la sucursal.
 
 Para activarlo en una caja: `env["pos.config"].browse(<id>).cd_activar_pide_y_paga()` (publica el proveedor CoDi, crea el método «CoDi en línea» y pone el pedido desde el celular para recoger en el mostrador). La página de CoDi entra por el pago en línea estándar de Odoo, así que también debería servir para «Pagar ahora» del portal (eso no está probado todavía).

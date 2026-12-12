@@ -39,7 +39,7 @@ Cobro Directo lleva CoDi al punto de venta con el que el negocio ya cobra, a tra
 **Qué hace.**
 - **Facturas y pedidos:** QR de CoDi, cobro directo al celular, liga de pago por WhatsApp y QR en el PDF y el correo. Al pagarse, la factura se concilia sola.
 - **Punto de venta:** método de pago CoDi. El QR aparece en la pantalla del cliente, en un ticket impreso o como cobro al celular. Al pagarse: aviso verde, campanita y la venta se valida sola. Opcional: descuento automático al pagar con CoDi, para compartir el ahorro de la comisión.
-- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú del negocio; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. La demo lo muestra en una panadería, un cine y una barra de sushi. El celular del cliente se puede recordar en su teléfono para que el siguiente cobro le llegue solo.
+- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú del negocio; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Nadie tiene que cobrar: en la panadería se acaba la fila, en una barra de sushi una sola persona cocina y entrega, y en el cine se pide desde la butaca sin kioscos; solo hace falta imprimir el ticket o el boleto.
 - **Tablero de cobros:** pagados, pendientes y vencidos.
 
 **Cómo usa el API de pey.**
@@ -51,7 +51,7 @@ Cobro Directo lleva CoDi al punto de venta con el que el negocio ya cobra, a tra
 
 **Probado en producción.** El 9 de diciembre se pagó $0.01 desde Banco Azteca: pey mandó el webhook, Odoo verificó la firma y el monto, y la factura quedó pagada y conciliada sola.
 
-**Cómo está hecho.** Odoo 19 Community, Python, PostgreSQL, Docker y un túnel de Cloudflare. El motor de pey no importa nada de Odoo; Odoo solo lo traduce a facturas, ventas y pedidos. Tiene más de 150 pruebas automáticas que corren en cada cambio.
+**Cómo está hecho.** Odoo 19 Community, Python y PostgreSQL en Docker, con más de 150 pruebas automáticas.
 
 ### Demo pública
 
@@ -85,10 +85,10 @@ Todo el código del repositorio se escribió durante el hackatón (desde el 8 de
 
 **1. Pide y paga desde el celular (sin iniciar sesión).**
 1. Abre en tu celular la liga del QR de mostrador del Cine Luna (o de la Panadería, o de la Barra Umi).
-2. Toca «Ordenar ahora» y agrega **«Palomitas de prueba ($0.01)»** (en la panadería, «Pan de prueba ($0.01)»; en el sushi, «Pieza de prueba ($0.01)»). Toca «Pagar» dos veces.
+2. Toca «Ordenar ahora» y agrega **«Palomitas de prueba ($0.01)»** o **«Boleto de prueba · Sala 1 · Función 19:30 ($0.01)»** (en la panadería, «Pan de prueba ($0.01)»; en el sushi, «Pieza de prueba ($0.01)»). Toca «Pagar» dos veces.
 3. En la pantalla de pago elige **CoDi** y toca «Pagar». Se abre la página de Cobro Directo con el QR y tu número para recoger.
 4. Si estás en el mismo celular, escribe tu número en «¿Estás pagando desde este mismo celular?»: te llega la solicitud de cobro a la app de tu banco. Si tienes otro dispositivo, escanea el QR con tu banco.
-5. Al pagar, la página se pone verde sola y te lleva a «Estamos preparando su orden» con tu número. En Odoo, la caja muestra el pedido pagado.
+5. Al pagar, la página se pone verde sola y te lleva a «Estamos preparando su orden» con tu número. En Odoo, la caja muestra el pedido pagado; si la caja está abierta con impresora, el ticket (o el boleto) sale solo.
 6. Si marcaste «Recordar mi número», el siguiente pedido te manda el cobro solo.
 7. Si pides algo de más de $0.01, la página avisa que el negocio está en pruebas y no cobra nada.
 

@@ -168,6 +168,8 @@ NEGOCIOS = [
             ("cine_combo", "Combo pareja (2 palomitas y 2 refrescos)", 180, "CINE-005"),
             ("cine_boleto", "Boleto general", 80, "CINE-006"),
             ("cine_prueba", "Palomitas de prueba ($0.01)", 0.01, "CINE-PRUEBA"),
+            # Sale impreso en el ticket del pedido: el boleto se paga en el celular y se recoge en papel
+            ("cine_boleto_prueba", "Boleto de prueba · Sala 1 · Función 19:30 ($0.01)", 0.01, "CINE-BOLETO-PRUEBA"),
         ],
     },
     {
@@ -199,20 +201,33 @@ def poner_fotos_panaderia(env):
             producto.image_1920 = _foto(foto)
 
 
+FOTO_DE = {"cine_boleto_prueba": "cine_boleto"}
+
+
+def _crear_productos(env, negocio, categoria):
+    """Crea los productos que falten (en bases que ya tenían la caja, solo los nuevos)."""
+    for clave, nombre, precio, codigo in negocio["productos"]:
+        if env.ref(f"{MODULO}.{clave}", raise_if_not_found=False):
+            continue
+        producto = env["product.template"].create({
+            "name": nombre, "default_code": codigo, "type": "consu", "list_price": precio,
+            "taxes_id": [Command.clear()], "available_in_pos": True,
+            "pos_categ_ids": [Command.link(categoria.id)], "image_1920": _foto(FOTO_DE.get(clave, clave)),
+        })
+        _guardar_xmlid(env, clave, producto)
+
+
 def crear_negocios_de_ejemplo(env):
     """Un cine y una barra de sushi: el mismo cobro con CoDi en otros giros (pedido desde el celular)."""
     for negocio in NEGOCIOS:
         if env.ref(f"{MODULO}.{negocio['xmlid']}", raise_if_not_found=False):
+            categoria = env.ref(f"{MODULO}.categoria_{negocio['xmlid']}", raise_if_not_found=False)
+            if categoria:
+                _crear_productos(env, negocio, categoria)
             continue
         categoria = env["pos.category"].create({"name": negocio["categoria"]})
         _guardar_xmlid(env, f"categoria_{negocio['xmlid']}", categoria)
-        for clave, nombre, precio, codigo in negocio["productos"]:
-            producto = env["product.template"].create({
-                "name": nombre, "default_code": codigo, "type": "consu", "list_price": precio,
-                "taxes_id": [Command.clear()], "available_in_pos": True,
-                "pos_categ_ids": [Command.link(categoria.id)], "image_1920": _foto(clave),
-            })
-            _guardar_xmlid(env, clave, producto)
+        _crear_productos(env, negocio, categoria)
         diario, metodos = env["pos.config"]._create_journal_and_payment_methods(
             cash_journal_vals={"name": negocio["efectivo"], "show_on_dashboard": False},
         )

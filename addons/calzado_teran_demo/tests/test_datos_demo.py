@@ -73,3 +73,4 @@ class TestDatosDemo(TransactionCase):
             self.assertTrue(all(productos.mapped("image_1920")), f"{caja.name}: todos con foto")
             self.assertEqual(self._ref(prueba_id).list_price, 0.01)
             self.assertTrue(caja.payment_method_ids)
+        self.assertEqual(self._ref("cine_boleto_prueba").list_price, 0.01, "boleto de prueba para imprimir")
