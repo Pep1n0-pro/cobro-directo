@@ -117,7 +117,7 @@
                         </form>
                         <div t-if="cobro.simulado" class="alerta prueba">Modo de prueba: este cobro es simulado.</div>
                     </div>
-                    <a t-if="not cobro" class="boton claro ancho" href="/payment/status">Regresar</a>
+                    <a t-if="not cobro" class="boton claro ancho" t-att-href="tx.landing_route or '/payment/status'">Regresar</a>
                 </t>
 
                 <div class="pie">Pago con CoDi® de Banxico, sin comisiones · Procesado con pey.<br/>

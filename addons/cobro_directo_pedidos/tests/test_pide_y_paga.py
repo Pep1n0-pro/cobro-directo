@@ -148,3 +148,26 @@ class TestPideYPaga(CobroDirectoCase):
         push = cobros.filtered(lambda c: c.tipo == "push")
         self.assertEqual(push.estado, "pendiente")
         self.assertEqual((cobros - push).estado, "cancelado", "el QR se da de baja")
+
+        # Límite general por hora: nadie puede usar el QR del mostrador para llenar de cobros otros celulares
+        with patch("odoo.addons.cobro_directo.controllers.pago_en_linea.MAX_PUSH_EN_LINEA_POR_HORA", 1):
+            respuesta = self.url_open(f"/cobro-directo/en-linea/{tx.id}/celular",
+                                      data={"csrf_token": csrf, "access_token": token, "telefono": "5587654321"})
+        self.assertIn("Ya enviamos varias solicitudes", respuesta.text)
+        self.env.invalidate_all()
+        self.assertEqual(self.env["cobro_directo.cobro"].search_count(
+            [("transaction_id", "=", tx.id), ("tipo", "=", "push")]), 1)
+
+    def test_con_dinero_real_un_pedido_mayor_al_tope_avisa_al_cliente(self):
+        orden = self._pedido()  # $12, tope de pruebas de $0.01
+        tx = self._transaccion(orden)
+        html = str(tx._get_processing_values()["redirect_form_html"])
+        token = re.search(r'name="access_token" value="([^"]+)"', html).group(1)
+        self.proveedor.cd_monto_maximo = 0.01
+        self.authenticate(None, None)
+        with patch.object(type(self.proveedor), "_cd_es_simulacion", return_value=False):
+            pagina = self.url_open(f"/cobro-directo/en-linea/{tx.id}?access_token={token}")
+        self.assertIn("solo acepta pagos de hasta $0.01", pagina.text)
+        self.assertNotIn("Proveedores de pago", pagina.text, "nada de instrucciones para el administrador")
+        self.env.invalidate_all()
+        self.assertFalse(self.env["cobro_directo.cobro"].search_count([("transaction_id", "=", tx.id)]))

@@ -24,7 +24,8 @@ from ..cobro_motor import ErrorValidacion, a_centavos, formato_pesos
 from ..cobro_motor.validaciones import normalizar_telefono
 from ..const import CODIGO
 
-MAX_PUSH_POR_HORA = 3
+MAX_PUSH_POR_HORA = 3  # por pedido
+MAX_PUSH_EN_LINEA_POR_HORA = 20  # en todo el negocio
 
 
 class CobroDirectoPagoEnLinea(http.Controller):
@@ -78,6 +79,16 @@ class CobroDirectoPagoEnLinea(http.Controller):
         })
 
     @staticmethod
+    def _error_tope(tx):
+        """Con dinero real y tope de pruebas, un aviso para el cliente (no el mensaje para el administrador)."""
+        proveedor = tx.provider_id
+        tope = a_centavos(proveedor.cd_monto_maximo or 0)
+        if proveedor._cd_es_simulacion() or not tope or a_centavos(tx.amount) <= tope:
+            return False
+        return (f"Este negocio está haciendo pruebas con CoDi: por ahora solo acepta pagos de hasta "
+                f"{formato_pesos(tope)}. Regresa y haz un pedido más chico.")
+
+    @staticmethod
     def _liga_whatsapp(tx, cobro, pedido=None):
         """Liga wa.me para que el cliente le avise al negocio, con la liga para comprobar el pago."""
         numero = re.sub(r"\D", "", tx.provider_id.cd_whatsapp_pedidos or "")
@@ -98,6 +109,9 @@ class CobroDirectoPagoEnLinea(http.Controller):
         tx = self._transaccion(tx_id, access_token)
         if tx.state in ("authorized", "done", "cancel"):
             return self._render(tx, access_token)
+        error_tope = self._error_tope(tx)
+        if error_tope:
+            return self._render(tx, access_token, error=error_tope)
         try:
             cobro = self._cobro_vigente(tx)
         except UserError as excepcion:
@@ -112,7 +126,13 @@ class CobroDirectoPagoEnLinea(http.Controller):
             return self._render(tx, access_token)
         cobros = self._cobros(tx)
         hace_una_hora = fields.Datetime.now() - timedelta(hours=1)
-        if len(cobros.filtered(lambda c: c.tipo == "push" and c.create_date >= hace_una_hora)) >= MAX_PUSH_POR_HORA:
+        # Cualquiera con el QR del mostrador puede hacer un pedido: además del límite por pedido hay uno
+        # general, para que nadie use la página para mandar cobros a celulares ajenos sin parar
+        en_la_hora = request.env["cobro_directo.cobro"].sudo().search_count([
+            ("origen", "=", "en_linea"), ("tipo", "=", "push"), ("company_id", "=", tx.company_id.id),
+            ("create_date", ">=", hace_una_hora)])
+        if en_la_hora >= MAX_PUSH_EN_LINEA_POR_HORA or \
+                len(cobros.filtered(lambda c: c.tipo == "push" and c.create_date >= hace_una_hora)) >= MAX_PUSH_POR_HORA:
             return self._render(tx, access_token, cobro=cobros.filtered(lambda c: c.estado == "pendiente")[:1],
                                 error="Ya enviamos varias solicitudes a celulares. Usa el código QR o intenta más tarde.")
         try:
