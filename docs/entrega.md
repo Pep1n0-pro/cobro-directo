@@ -30,26 +30,28 @@ Cobro Directo para Odoo
 
 ### Descripción (máximo 500 palabras)
 
-Cobro Directo conecta Odoo 19 Community con CoDi a través del API de pey. El cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio sin comisión, y Odoo se entera solo: cuando llega el aviso firmado de pey, la factura queda pagada y conciliada, o la venta de la caja se valida sola.
+Cobro Directo lleva CoDi al punto de venta con el que el negocio ya cobra, a través del API de pey. El cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio sin comisión, y el sistema se entera solo: cuando llega el aviso firmado de pey, la venta se valida sola o la factura queda pagada y conciliada.
 
-**El problema.** Los negocios que usan Odoo cobran por transferencia y luego revisan el banco, confirman el pago y lo capturan a mano, o pagan entre 3 y 4% de comisión con terminal. No encontramos una integración de CoDi para Odoo que confirme el pago sola.
+**El problema.** Los negocios cobran con su punto de venta. Con terminal pagan entre 3 y 4% de comisión; si aceptan transferencia, alguien tiene que revisar el banco, confirmar el pago y capturarlo a mano.
+
+**Por qué Odoo.** Lo construimos sobre Odoo 19 Community porque es de código abierto y lo usan miles de negocios. No encontramos una integración de CoDi para Odoo que confirme el pago sola. Pero la parte que habla con pey es un motor en Python puro, separado de Odoo: la misma implementación se puede llevar a cualquier punto de venta o sistema administrativo.
 
 **Qué hace.**
-- **Facturas y pedidos:** botón «Cobrar con CoDi» con QR, cobro directo al celular del cliente, liga de pago por WhatsApp y QR impreso en el PDF y en el correo de la factura. Al pagarse, la factura se concilia sola.
+- **Facturas y pedidos:** QR de CoDi, cobro directo al celular, liga de pago por WhatsApp y QR en el PDF y el correo. Al pagarse, la factura se concilia sola.
 - **Punto de venta:** método de pago CoDi. El QR aparece en la pantalla del cliente (sirve una tableta vieja), en un ticket impreso o como cobro al celular. Al pagarse: aviso verde, campanita y la venta se valida sola.
-- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú del negocio; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin filas y sin máquinas de autoservicio. La demo lo muestra en tres giros: una panadería, un cine (dulcería desde la butaca) y una barra de sushi. Si el cliente quiere, su celular se recuerda en su propio teléfono y el siguiente cobro le llega solo a su banco.
+- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú del negocio; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin filas y sin máquinas de autoservicio. La demo lo muestra en una panadería, un cine y una barra de sushi. El celular del cliente se puede recordar en su teléfono para que el siguiente cobro le llegue solo.
 - **Tablero de cobros:** pagados, pendientes y vencidos.
 
 **Cómo usa el API de pey.**
 - Crea Mensajes de Cobro CoDi por QR (`POST /codi/qr`) y por notificación al celular (`POST /codi/pn`).
 - Recibe los webhooks firmados (Standard Webhooks): verifica la firma, descarta avisos repetidos por `webhook-id` y por `transactionId`, y antes de aplicar un pago confirma el monto con `GET /transaction/{id}`.
 - Si el aviso no llega, una tarea revisa en pey los cobros pendientes.
-- Casos raros resueltos: pago de más o de menos, QR pagado dos veces, cobro vencido y pago que llega tarde.
-- Las llaves se guardan cifradas y hay un tope por cobro para las pruebas con dinero real.
+- Resuelve pagos de más o de menos, QR pagados dos veces y pagos tardíos.
+- Llaves cifradas y tope por cobro para las pruebas con dinero real.
 
 **Probado en producción.** El 9 de diciembre se pagó $0.01 desde Banco Azteca: pey mandó el webhook, Odoo verificó la firma y el monto, y la factura quedó pagada y conciliada sola.
 
-**Cómo está hecho.** Odoo 19 Community, Python, PostgreSQL, Docker y un túnel de Cloudflare. El motor que habla con pey está en Python puro, separado de Odoo, para llevarlo a otros sistemas mexicanos (CONTPAQi, Aspel). Tiene más de 150 pruebas automáticas que corren en cada cambio.
+**Cómo está hecho.** Odoo 19 Community, Python, PostgreSQL, Docker y un túnel de Cloudflare. El motor de pey no importa nada de Odoo; Odoo solo lo traduce a facturas, ventas y pedidos. Tiene más de 150 pruebas automáticas que corren en cada cambio.
 
 ### Demo pública
 

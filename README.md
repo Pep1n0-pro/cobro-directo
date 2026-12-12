@@ -4,9 +4,11 @@ Cobra con CoDi desde Odoo, sin comisión, y olvídate de conciliar.
 
 [Demo en línea](https://cobro.calzadoteran.com.mx) · Video de 3 minutos _(pendiente)_ · [Entrega del hackatón](docs/entrega.md) · [Avance día a día](PROGRESO.md)
 
-Los negocios que usan Odoo cobran por transferencia y luego revisan el banco y capturan el pago a mano, o pagan comisión con terminal. Cobro Directo es un módulo para **Odoo 19 Community** que cobra con **CoDi®** (Banxico) a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, Odoo marca la factura como pagada y la concilia, o valida la venta de la caja. Nadie revisa el banco.
+Los negocios cobran con su punto de venta: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al punto de venta a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
 
-Proyecto para el **Hackatón México 2026**. No encontramos otra integración de CoDi para Odoo que confirme el pago sola.
+**¿Por qué Odoo?** Lo construimos sobre **Odoo 19 Community** porque es de código abierto y lo usan miles de negocios; no encontramos otra integración de CoDi para Odoo que confirme el pago sola. La parte que habla con pey es un [motor en Python puro](addons/cobro_directo/cobro_motor/README.md), separado de Odoo, así que la misma implementación se puede llevar a cualquier punto de venta o sistema administrativo.
+
+Proyecto para el **Hackatón México 2026**.
 
 ## Un cobro real
 
