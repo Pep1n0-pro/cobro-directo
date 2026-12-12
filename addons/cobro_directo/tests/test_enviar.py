@@ -96,6 +96,14 @@ class TestEnviarCobro(CobroDirectoCase):
         self.assertEqual(len(cobro), 1, "la liga reusa el QR que se preparó al publicar la factura")
         self.assertIn(f"/cobro-directo/qr/{cobro.id}.png", pagina.text)
 
+        # Aviso de privacidad: la página lo liga (pide el celular) y se abre sin sesión
+        self.assertIn(f"/cobro-directo/privacidad?empresa={factura.company_id.id}", pagina.text)
+        aviso = self.url_open(f"/cobro-directo/privacidad?empresa={factura.company_id.id}")
+        self.assertEqual(aviso.status_code, 200)
+        self.assertIn("Aviso de privacidad", aviso.text)
+        self.assertIn(factura.company_id.name, aviso.text)
+        self.assertEqual(self.url_open("/cobro-directo/privacidad?empresa=no-existe").status_code, 200)
+
         token = cobro._cd_token()
         imagen = self.url_open(f"/cobro-directo/qr/{cobro.id}.png?access_token={token}")
         self.assertEqual(imagen.headers["Content-Type"], "image/png")

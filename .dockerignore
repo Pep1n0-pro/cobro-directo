@@ -1,0 +1,8 @@
+# Lo que nunca debe entrar a la imagen (secretos) y lo que no hace falta
+.env
+.env.*
+cloudflared/
+.git/
+.claude/
+**/__pycache__/
+*.pyc

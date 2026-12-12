@@ -112,3 +112,15 @@ class CobroDirectoPaginaPago(http.Controller):
             "estado": cobro.estado,
             "vence_ms": int(cobro.vence_el.timestamp() * 1000) if cobro.vence_el else None,
         }, headers=[("Cache-Control", "no-store")])
+
+    @http.route("/cobro-directo/privacidad", type="http", auth="public", methods=["GET"], sitemap=False)
+    def privacidad(self, empresa=None, **_kw):
+        """Aviso de privacidad de quien cobra (la página de pago pide el celular del cliente)."""
+        Empresas = request.env["res.company"].sudo()
+        compania = Empresas.browse(int(empresa)).exists() if str(empresa or "").isdigit() else Empresas
+        compania = compania or Empresas.search([], limit=1)
+        return request.render("cobro_directo.aviso_privacidad", {
+            "empresa": compania,
+            "direccion": ", ".join(p for p in (compania.street, compania.city, compania.state_id.name) if p),
+            "contacto": compania.email or compania.phone,
+        })
