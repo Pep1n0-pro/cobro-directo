@@ -1,20 +1,60 @@
 # Cobro Directo para Odoo
 
-Módulo para **Odoo 19 Community** que cobra con **CoDi®** (el sistema de cobros digitales de Banxico) usando la API de [pey](https://pey.mx/api-codi), con **confirmación automática** por webhook.
+Cobra con CoDi desde Odoo, sin comisión, y olvídate de conciliar.
 
-Proyecto para el **Hackatón México 2026**.
+[Demo en línea](https://cobro.calzadoteran.com.mx) · Video de 3 minutos _(pendiente)_ · [Entrega del hackatón](docs/entrega.md) · [Avance día a día](PROGRESO.md)
 
-> En construcción. El avance día a día está en [PROGRESO.md](PROGRESO.md).
+Los negocios que usan Odoo cobran por transferencia y luego revisan el banco y capturan el pago a mano, o pagan comisión con terminal. Cobro Directo es un módulo para **Odoo 19 Community** que cobra con **CoDi®** (Banxico) a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, Odoo marca la factura como pagada y la concilia, o valida la venta de la caja. Nadie revisa el banco.
 
-## Qué problema resuelve
+Proyecto para el **Hackatón México 2026**. No encontramos otra integración de CoDi para Odoo que confirme el pago sola.
 
-Hoy en Odoo no hay una integración de CoDi que confirme el pago sola. Lo más cercano es copiar una CLABE y revisar el pago a mano. Cobro Directo hace esto:
+## Un cobro real
 
-- Muestra un **QR de CoDi** en la factura, el pedido y el punto de venta.
-- Manda el **cobro directo al celular** del cliente (notificación push de CoDi).
-- **Marca la factura como pagada y la concilia sola** cuando llega el webhook firmado de pey.
-- En el **punto de venta**, valida la venta sola con aviso verde y sonido.
-- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú, el cliente pide, paga con CoDi y el pedido llega pagado a la caja. Sin filas y sin máquinas de autoservicio.
+El 9 de diciembre de 2026 se pagó $0.01 desde la app de Banco Azteca: pey mandó el webhook a los pocos segundos, Odoo verificó la firma, confirmó el monto con la API y la factura quedó **pagada y conciliada sola** (clave de rastreo 2612090116500301484H).
+
+## Qué hace
+
+- **Facturas y pedidos:** QR de CoDi en pantalla, en el PDF y en el correo; cobro directo al celular del cliente y liga de pago por WhatsApp. Al pagarse, la factura se concilia sola.
+- **Punto de venta:** método de pago CoDi con el QR en la pantalla del cliente (sirve una tableta vieja), en un ticket impreso o como cobro al celular. Al pagarse: aviso verde, campanita y venta validada.
+- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú; el cliente pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin filas y sin máquinas de autoservicio. Si quiere, su celular se recuerda en su teléfono y el siguiente cobro le llega solo.
+- **Tablero de cobros:** pagados, pendientes y vencidos.
+
+<table>
+<tr>
+<td width="33%"><img src="addons/calzado_teran_demo/static/img/fotos/portada_panaderia.jpg" alt="Menú en el celular de una panadería"></td>
+<td width="33%"><img src="addons/calzado_teran_demo/static/img/fotos/portada_cine.jpg" alt="Menú en el celular de un cine"></td>
+<td width="33%"><img src="addons/calzado_teran_demo/static/img/fotos/portada_sushi.jpg" alt="Menú en el celular de una barra de sushi"></td>
+</tr>
+<tr>
+<td>Panadería: «pide desde tu celular»</td>
+<td>Cine: «pide desde tu butaca»</td>
+<td>Barra de sushi: «pide desde tu lugar»</td>
+</tr>
+</table>
+
+Los tres son negocios ficticios de la demo; las fotos son de licencia libre ([créditos](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md)).
+
+## Seguridad
+
+- Cada webhook de pey se verifica con su firma (Standard Webhooks) y se descartan los avisos repetidos por `webhook-id` y por `transactionId`.
+- Antes de aplicar un pago, el monto se confirma con `GET /transaction/{id}` de pey.
+- La llave de pey y el secreto del webhook se guardan **cifrados** con una clave maestra del `.env`; en pantalla solo se ven los últimos 4 caracteres.
+- Tope por cobro para las pruebas con dinero real (en la demo, $0.01).
+- La página pública de pago limita los cobros al celular por hora, para que nadie la use para molestar a otros números.
+- El usuario del jurado no puede ver la llave ni cambiar el tope.
+
+## Cómo está hecho
+
+```mermaid
+flowchart LR
+    C["Cliente<br/>(app de su banco)"] -- "escanea el QR<br/>o acepta la notificación" --> B["Banxico<br/>CoDi / SPEI"]
+    O["Odoo 19<br/>Cobro Directo"] -- "POST /codi/qr<br/>POST /codi/pn" --> P["API de pey"]
+    P -- "Mensaje de cobro" --> B
+    B -- "pago confirmado" --> P
+    P -- "webhook firmado" --> T["Túnel de Cloudflare"] --> O
+    O -- "GET /transaction/{id}<br/>(confirma el monto)" --> P
+    O -- "factura pagada y conciliada<br/>venta validada · pedido pagado" --> N["Negocio"]
+```
 
 ## Cómo está armado
 
