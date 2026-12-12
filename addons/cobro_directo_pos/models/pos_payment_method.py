@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import file_open
 
 from odoo.addons.cobro_directo.cobro_motor import ErrorValidacion
+from odoo.addons.cobro_directo.cobro_motor.qr import qr_png_ancho
 from odoo.addons.cobro_directo.cobro_motor.validaciones import normalizar_telefono
 from odoo.addons.cobro_directo.const import CODIGO
 
@@ -109,14 +110,17 @@ class PosPaymentMethod(models.Model):
             vigencia_segundos=max(proveedor.cd_minutos_vigencia_pos, 6) * 60,
         )
 
-    def cd_enviar_celular_pos(self, cobro_id, telefono):
-        """Cambia el QR por un cobro directo al celular del cliente (cuando no puede escanear)."""
+    def cd_enviar_celular_pos(self, cobro_id, telefono=None):
+        """Cambia el QR por un cobro directo al celular del cliente (cuando no puede escanear).
+
+        También sirve para reenviar un cobro al celular que no le llegó: sin número, usa el mismo.
+        """
         self._cd_revisar_acceso()
         qr = self._cd_cobro(cobro_id)
         if qr.estado != "pendiente":
             raise UserError("Este cobro ya no está pendiente.")
         try:
-            numero = normalizar_telefono(telefono)
+            numero = normalizar_telefono(telefono or qr.telefono or "")
         except ErrorValidacion as error:
             raise UserError(str(error)) from error
         push = self._cd_nuevo_cobro_pos(
@@ -130,6 +134,15 @@ class PosPaymentMethod(models.Model):
         qr.write({"estado": "cancelado", "pos_line_uuid": False})
         qr._cd_mensaje_documento(f"Cobro {qr.name} cambiado por un cobro al celular ({push.name}).")
         return push._cd_datos_pos()
+
+    def cd_qr_ticket(self, cobro_id, ancho=480):
+        """QR para el ticket impreso: del tamaño exacto en pixeles, para que la impresora no lo reescale."""
+        self._cd_revisar_acceso()
+        cobro = self._cd_cobro(cobro_id)
+        if not cobro.qr_string:
+            return False
+        png = qr_png_ancho(cobro.qr_string, min(max(int(ancho or 480), 200), 576))
+        return "data:image/png;base64," + base64.b64encode(png).decode()
 
     def cd_cobro_de_linea(self, line_uuid):
         """Al recargar la caja: el último cobro de esa línea de pago, con su QR, para volver a mostrarlo."""

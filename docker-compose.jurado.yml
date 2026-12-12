@@ -1,7 +1,10 @@
 # Demo pública (jurado): Odoo usa los módulos que trae la imagen, sin montar carpetas de Windows.
 # Uso:
 #   docker compose -f docker-compose.yml -f docker-compose.jurado.yml build odoo
-#   docker compose -f docker-compose.yml -f docker-compose.jurado.yml up -d --no-deps odoo
+#   docker compose -f docker-compose.yml -f docker-compose.jurado.yml up -d --no-deps -V odoo
+# (-V es obligatorio: la imagen de Odoo guarda /mnt/extra-addons en un volumen anónimo y sin -V
+#  el contenedor nuevo seguiría con los módulos viejos. Si cambian vistas o modelos, antes corre
+#  «... run --rm --no-deps odoo odoo -d cobro -u cobro_directo,cobro_directo_pos --stop-after-init».)
 # Para volver a programar con los cambios al momento: docker compose up -d odoo
 services:
   odoo:

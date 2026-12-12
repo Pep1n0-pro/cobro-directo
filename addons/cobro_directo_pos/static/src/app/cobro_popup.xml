@@ -37,6 +37,22 @@
                         </div>
                         <div t-if="state.errorCelular" class="text-danger small mt-1" t-esc="state.errorCelular"/>
                     </div>
+                    <div t-else="" class="o_cd_pos_celular text-start mt-3">
+                        <label class="form-label mb-1 fw-bold" for="o_cd_pos_tel">¿No le llegó? Reenvíalo (o escribe otro número):</label>
+                        <div class="d-flex gap-2">
+                            <input id="o_cd_pos_tel" class="form-control" type="tel" inputmode="numeric"
+                                   t-att-placeholder="'Mismo número …' + state.cobro.telefono_final" t-model="state.telefono"
+                                   t-on-keydown="alTeclear"/>
+                            <button class="btn btn-secondary text-nowrap" t-att-disabled="state.enviando or state.pausaReenvio"
+                                    t-on-click="enviarAlCelular">
+                                <i class="fa fa-repeat me-1"/> Reenviar
+                            </button>
+                        </div>
+                        <div t-if="state.reenviado" class="text-success small mt-1">
+                            <i class="fa fa-check me-1"/>Listo, se le mandó otra vez al celular …<t t-esc="state.cobro.telefono_final"/>.
+                        </div>
+                        <div t-if="state.errorCelular" class="text-danger small mt-1" t-esc="state.errorCelular"/>
+                    </div>
                 </t>
                 <t t-elif="state.cobro.estado === 'pagado'">
                     <div class="o_cd_pos_ok">

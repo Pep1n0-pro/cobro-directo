@@ -71,6 +71,14 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
     - Al recargar la caja a media venta, vuelve el QR del cobro pendiente (o se valida si ya se pagó).
     - La primera respuesta del Puente en Firefox tardó ~5 s: la caja la espera en segundo plano.
   - 63 pruebas de Odoo pasan.
+- **Revisión contra las reglas del hackatón y arreglos (12-dic):**
+  - La carpeta compartida de Docker Desktop se cayó (error de entrada/salida): Odoo seguía en línea, pero sin sonido, sin ícono y sin poder reiniciarse. Ahora la demo corre con los módulos **dentro de la imagen** (`docker-compose.jurado.yml`), sin depender de esa carpeta.
+  - **Aviso de privacidad** en `/cobro-directo/privacidad`, ligado desde la página pública de pago (las reglas lo piden porque la página pide el celular).
+  - Caja: botón **Reenviar** cuando el cobro al celular no llega (al mismo número o a otro, con pausa de 15 s entre envíos).
+  - **QR del ticket impreso más grande y nítido:** se dibuja a su tamaño exacto (5 puntos por cuadrito, ~58 mm en papel de 80 mm). Antes medía 220 px y salía borroso.
+  - Usuario `demo` probado: carga las dos cajas, crea cobros reales de $0.01 en la caja y en una factura, y no puede ver ni cambiar el proveedor.
+  - Revisado: ninguna llave del `.env` aparece en el historial de git.
+  - 65 pruebas de Odoo pasan.
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.

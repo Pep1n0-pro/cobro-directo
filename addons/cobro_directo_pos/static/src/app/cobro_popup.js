@@ -14,7 +14,7 @@ export class CobroDirectoPopup extends Component {
     setup() {
         this.state = useState({
             cobro: { ...this.props.cobro }, restante: "", simulando: false,
-            telefono: "", enviando: false, errorCelular: "",
+            telefono: "", enviando: false, errorCelular: "", reenviado: false, pausaReenvio: false,
         });
         this.props.terminal.popup = this;
         onMounted(() => {
@@ -53,14 +53,24 @@ export class CobroDirectoPopup extends Component {
         }
     }
 
+    /** Del QR al celular; si ya era cobro al celular, lo reenvía (sin número: al mismo). */
     async enviarAlCelular() {
-        if (!this.state.telefono || this.state.enviando) {
+        const reenvio = this.state.cobro.tipo === "push";
+        if ((!reenvio && !this.state.telefono) || this.state.enviando || this.state.pausaReenvio) {
             return;
         }
         this.state.enviando = true;
         this.state.errorCelular = "";
+        this.state.reenviado = false;
         try {
             await this.props.terminal.enviarAlCelular(this.state.telefono);
+            this.state.telefono = "";
+            if (reenvio) {
+                this.state.reenviado = true;
+            }
+            // Que no se manden varios seguidos por picarle de más
+            this.state.pausaReenvio = true;
+            setTimeout(() => (this.state.pausaReenvio = false), 15000);
         } catch (error) {
             this.state.errorCelular = error?.data?.message || error?.message || String(error);
         } finally {

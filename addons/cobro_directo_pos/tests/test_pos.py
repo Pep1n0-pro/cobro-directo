@@ -1,4 +1,5 @@
 """Cobros CoDi en el punto de venta: QR sin transacción contable, aviso a la caja y casos raros."""
+import base64
 from unittest.mock import patch
 
 from odoo import Command
@@ -118,6 +119,29 @@ class TestCobroPuntoDeVenta(CobroDirectoCase):
             self._enviar(aviso)
         self.assertEqual(push.estado, "pagado")
         self.assertEqual(aviso_caja.call_args.args[1]["id"], push.id)
+
+    def test_reenviar_el_cobro_al_celular(self):
+        _datos, qr = self._cobro_caja(90)
+        primero = self.env["cobro_directo.cobro"].browse(self.metodo.cd_enviar_celular_pos(qr.id, "5512345678")["id"])
+        # No le llegó: se reenvía al mismo número sin volver a escribirlo
+        datos = self.metodo.cd_enviar_celular_pos(primero.id, False)
+        segundo = self.env["cobro_directo.cobro"].browse(datos["id"])
+        self.assertNotEqual(segundo, primero)
+        self.assertEqual((segundo.tipo, segundo.telefono, segundo.monto), ("push", primero.telefono, 90))
+        self.assertEqual(segundo.pos_line_uuid, "linea-90", "la venta sigue al cobro nuevo")
+        self.assertEqual(primero.estado, "cancelado")
+        # O a otro número
+        tercero = self.metodo.cd_enviar_celular_pos(segundo.id, "55 8765 4321")
+        self.assertEqual(tercero["telefono_final"], "4321")
+
+    def test_qr_grande_para_el_ticket(self):
+        _datos, qr = self._cobro_caja(45)
+        url = self.metodo.cd_qr_ticket(qr.id, 448)
+        self.assertTrue(url.startswith("data:image/png;base64,"))
+        png = base64.b64decode(url.split(",", 1)[1])
+        ancho = int.from_bytes(png[16:20], "big")  # ancho en la cabecera IHDR del PNG
+        self.assertLessEqual(ancho, 448)
+        self.assertGreater(ancho, 300, "el QR del ticket debe ocupar casi todo el ancho")
 
     def test_al_recargar_la_caja_recupera_el_cobro_de_la_linea(self):
         _datos, qr = self._cobro_caja(150)

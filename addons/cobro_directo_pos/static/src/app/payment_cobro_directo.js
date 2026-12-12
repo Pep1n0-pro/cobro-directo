@@ -18,6 +18,8 @@ import { TicketCobroCoDi } from "./ticket_cobro";
 const MODELO = "pos.payment.method";
 const SONDEO_MS = 4000;
 const PAUSA_VERDE_MS = 1800;
+// El ticket se dibuja a 512 pixeles de ancho; el QR ocupa casi todo (con cuadritos de pixeles enteros)
+const ANCHO_QR_TICKET = 480;
 export const URL_SONIDO = "/cobro_directo/static/src/audio/pago.wav";
 
 export function sonarPago() {
@@ -191,12 +193,15 @@ export class PaymentCobroDirecto extends PaymentInterface {
         }
     }
 
-    /** Cambia el QR por un cobro directo al celular del cliente. Los errores los muestra la ventana. */
+    /**
+     * Cambia el QR por un cobro directo al celular del cliente, o reenvía el cobro al celular si no le
+     * llegó (sin número: al mismo). Los errores los muestra la ventana.
+     */
     async enviarAlCelular(telefono) {
         if (!this.cobro || this.terminado) {
             return;
         }
-        const nuevo = await this._llamar("cd_enviar_celular_pos", this.cobro.id, telefono);
+        const nuevo = await this._llamar("cd_enviar_celular_pos", this.cobro.id, telefono || false);
         this._quitarDePantallaCliente();
         this.cobro = nuevo;
         this.popup?.actualizar({ ...nuevo, qr: false });
@@ -208,11 +213,18 @@ export class PaymentCobroDirecto extends PaymentInterface {
             return;
         }
         const vence = this.cobro.vence_ms ? new Date(this.cobro.vence_ms) : null;
+        // QR grande y a su tamaño exacto en pixeles: encogido sale borroso y el celular no lo lee
+        let qr = this.cobro.qr;
+        try {
+            qr = (await this._llamar("cd_qr_ticket", this.cobro.id, ANCHO_QR_TICKET)) || qr;
+        } catch {
+            // Sin conexión: se imprime el QR de la pantalla
+        }
         const props = {
             empresa: this.pos.company.name,
             folio: this.cobro.name,
             monto: this.env.utils.formatCurrency(this.cobro.monto),
-            qr: this.cobro.qr,
+            qr,
             vence: vence ? vence.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) : "",
             simulado: this.cobro.simulado,
         };
