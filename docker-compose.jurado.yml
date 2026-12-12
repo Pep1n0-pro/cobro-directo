@@ -1,0 +1,9 @@
+# Demo pública (jurado): Odoo usa los módulos que trae la imagen, sin montar carpetas de Windows.
+# Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.jurado.yml build odoo
+#   docker compose -f docker-compose.yml -f docker-compose.jurado.yml up -d --no-deps odoo
+# Para volver a programar con los cambios al momento: docker compose up -d odoo
+services:
+  odoo:
+    volumes: !override
+      - odoo-datos:/var/lib/odoo
