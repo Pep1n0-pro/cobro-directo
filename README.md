@@ -319,7 +319,7 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 
 ## Equipo
 
-- Fernando Terán, dueño de Calzado Terán (reparadora de calzado). Participa solo.
+- Fernando Terán. Participa solo.
 
 ## Aviso
 
