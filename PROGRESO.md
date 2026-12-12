@@ -83,7 +83,8 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - QR pegado en el mostrador → menú en el celular → **Pagar** → página de CoDi (QR o cobro al mismo celular) → webhook firmado → pedido **pagado** en la caja → «Estamos preparando su orden» con su número.
   - La página de pago muestra grande el **número para recoger** (el que anuncia la caja, p. ej. «S2»).
   - Botón **Avisar al negocio por WhatsApp** (si el proveedor tiene el número), con liga a un comprobante en Odoo para que el negocio confirme que el pago es real.
-  - CoDi entra al pago en línea estándar de Odoo, así que también sirve para «Pagar ahora» del portal.
+  - CoDi entra al pago en línea estándar de Odoo; «Pagar ahora» del portal debería funcionar igual, pero no está probado.
+  - Con dinero real, un pedido mayor al tope muestra un aviso claro al cliente; y hay un límite general de 20 cobros al celular por hora desde la página.
   - Probado en una copia de la base (modo de prueba) en el navegador: pedido de $0.01 → QR → pago → verde → la caja lo muestra pagado. Instalado en la demo para la Panadería (producción, tope $0.01). No se pide el nombre del cliente: el ajuste de Odoo que lo pide obligaría a capturarlo en cada venta de la caja.
   - 70 pruebas de Odoo (5 nuevas).
 

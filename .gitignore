@@ -30,3 +30,6 @@ Thumbs.db
 
 # Configuración local de Claude (el skill de pey sí se versiona)
 .claude/settings.local.json
+
+# Respaldos de la base y archivos locales (no se suben)
+respaldos/
