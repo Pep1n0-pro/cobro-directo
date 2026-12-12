@@ -79,6 +79,13 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Usuario `demo` probado: carga las dos cajas, crea cobros reales de $0.01 en la caja y en una factura, y no puede ver ni cambiar el proveedor.
   - Revisado: ninguna llave del `.env` aparece en el historial de git.
   - 65 pruebas de Odoo pasan.
+- **Pide y paga desde el celular (12-dic, idea de Fernando):** módulo `cobro_directo_pedidos`.
+  - QR pegado en el mostrador → menú en el celular → **Pagar** → página de CoDi (QR o cobro al mismo celular) → webhook firmado → pedido **pagado** en la caja → «Estamos preparando su orden» con su número.
+  - La página de pago muestra grande el **número para recoger** (el que anuncia la caja, p. ej. «S2»).
+  - Botón **Avisar al negocio por WhatsApp** (si el proveedor tiene el número), con liga a un comprobante en Odoo para que el negocio confirme que el pago es real.
+  - CoDi entra al pago en línea estándar de Odoo, así que también sirve para «Pagar ahora» del portal.
+  - Probado en una copia de la base (modo de prueba) en el navegador: pedido de $0.01 → QR → pago → verde → la caja lo muestra pagado. Instalado en la demo para la Panadería (producción, tope $0.01). No se pide el nombre del cliente: el ajuste de Odoo que lo pide obligaría a capturarlo en cada venta de la caja.
+  - 70 pruebas de Odoo (5 nuevas).
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.

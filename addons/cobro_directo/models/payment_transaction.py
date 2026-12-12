@@ -21,6 +21,11 @@ class PaymentTransaction(models.Model):
             "access_token": payment_utils.generate_access_token(self.reference, env=self.env),
         }
 
+    def _cd_datos_pedido(self):
+        """Lo que el cliente necesita para recoger su pedido (número y nombre). Lo llenan otros módulos."""
+        self.ensure_one()
+        return {}
+
     def _extract_reference(self, provider_code, payment_data):
         if provider_code != CODIGO:
             return super()._extract_reference(provider_code, payment_data)

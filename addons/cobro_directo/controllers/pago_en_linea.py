@@ -59,9 +59,11 @@ class CobroDirectoPagoEnLinea(http.Controller):
     def _render(self, tx, access_token, cobro=None, error=None, aviso=None):
         pagado = tx.state in ("authorized", "done")
         pagado_por = self._cobros(tx).filtered(lambda c: c.estado == "pagado")[:1]
-        whatsapp = self._liga_whatsapp(tx, pagado_por or cobro)
+        pedido = tx._cd_datos_pedido()
+        whatsapp = self._liga_whatsapp(tx, pagado_por or cobro, pedido)
         return request.render("cobro_directo.pagina_pago_en_linea", {
             "tx": tx,
+            "pedido": pedido,
             "empresa": tx.company_id,
             "monto_texto": formato_pesos(a_centavos(tx.amount)),
             "pagado": pagado,
@@ -76,15 +78,18 @@ class CobroDirectoPagoEnLinea(http.Controller):
         })
 
     @staticmethod
-    def _liga_whatsapp(tx, cobro):
+    def _liga_whatsapp(tx, cobro, pedido=None):
         """Liga wa.me para que el cliente le avise al negocio, con la liga para comprobar el pago."""
         numero = re.sub(r"\D", "", tx.provider_id.cd_whatsapp_pedidos or "")
         if not numero or not cobro:
             return False
         if len(numero) == 10:
             numero = "52" + numero
+        pedido = pedido or {}
+        cual = f"el pedido {pedido['numero']}" if pedido.get("numero") else f"el pedido {tx.reference}"
+        nombre = f" a nombre de {pedido['nombre']}" if pedido.get("nombre") else ""
         comprobante = f"{cobro.get_base_url()}/cobro-directo/comprobante/{cobro.id}?access_token={cobro._cd_token()}"
-        texto = (f"Hola, hice el pedido {tx.reference} por {formato_pesos(a_centavos(tx.amount))} "
+        texto = (f"Hola, hice {cual}{nombre} por {formato_pesos(a_centavos(tx.amount))} "
                  f"y lo pagué con CoDi. Comprueba el pago aquí: {comprobante}")
         return f"https://wa.me/{numero}?text={quote(texto)}"
 

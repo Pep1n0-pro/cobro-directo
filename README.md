@@ -14,6 +14,7 @@ Hoy en Odoo no hay una integración de CoDi que confirme el pago sola. Lo más c
 - Manda el **cobro directo al celular** del cliente (notificación push de CoDi).
 - **Marca la factura como pagada y la concilia sola** cuando llega el webhook firmado de pey.
 - En el **punto de venta**, valida la venta sola con aviso verde y sonido.
+- **Pide y paga desde el celular:** un QR pegado en el mostrador abre el menú, el cliente pide, paga con CoDi y el pedido llega pagado a la caja. Sin filas y sin máquinas de autoservicio.
 
 ## Cómo está armado
 
@@ -25,6 +26,7 @@ addons/
 │   ├── controllers/          Webhook /cobro-directo/webhook
 │   └── cifrado.py            Llave y secreto cifrados (Fernet) con clave maestra del .env
 ├── cobro_directo_pos/        Terminal de pago CoDi para el Punto de venta
+├── cobro_directo_pedidos/    Pide y paga: pedido desde el celular (QR en el mostrador) pagado con CoDi
 ├── pos_puente_impresion/     Imprimir los tickets del POS en una tableta Android (app «Puente de impresión»)
 └── calzado_teran_demo/       Datos de demostración de una reparadora de calzado (y una panadería)
 pruebas_motor/                Pruebas del motor (pytest, sin Odoo)
@@ -160,6 +162,17 @@ La caja de Odoo 19 necesita un navegador reciente: Chrome 122 o más nuevo. Con 
 Mientras la caja o la pantalla del cliente están abiertas, `cobro_directo_pos` le pide al navegador que no apague la pantalla (Screen Wake Lock). Así la tableta del mostrador no se apaga con el QR a medias.
 
 En el punto de venta **no se crea una transacción de pago aparte**: la venta registra su pago al cerrar la caja y crear otro contaría el dinero dos veces. Un pago con monto distinto no valida la venta y deja una actividad. Un pago que llega después de cancelar el cobro también deja una actividad para revisar si hay que devolverlo.
+
+## Pide y paga desde el celular
+
+Módulo `cobro_directo_pedidos`. Une el pedido desde el celular de Odoo (`pos_self_order`) con CoDi:
+
+1. El negocio pega en el mostrador o en la mesa el QR de su caja (Punto de venta → Configuración → Pedido en línea).
+2. El cliente lo escanea, elige del menú y toca **Pagar**: Odoo lo manda a la página de CoDi con el QR (o el cobro directo a su celular, si paga desde el mismo teléfono).
+3. Al llegar el webhook firmado de pey, la transacción se confirma por el flujo estándar de Odoo: el pedido queda **pagado**, la caja lo recibe y el cliente ve «Estamos preparando su orden» con su número.
+4. Si el negocio no tiene a nadie en la caja, el cliente puede avisarle por WhatsApp (campo «WhatsApp del negocio para pedidos» del proveedor CoDi). El mensaje lleva una liga a `/cobro-directo/comprobante/...` que confirma en Odoo que el pago es real.
+
+Para activarlo en una caja: `env["pos.config"].browse(<id>).cd_activar_pide_y_paga()` (publica el proveedor CoDi, crea el método «CoDi en línea» y pone el pedido desde el celular para recoger en el mostrador). La misma página de CoDi sirve para cualquier pago en línea de Odoo, por ejemplo «Pagar ahora» del portal.
 
 ## QR en el PDF y en el correo de la factura
 

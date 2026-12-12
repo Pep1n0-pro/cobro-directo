@@ -88,6 +88,10 @@ class TestPideYPaga(CobroDirectoCase):
         pagina = self.url_open(f"/cobro-directo/en-linea/{tx.id}?access_token={token}")
         self.assertEqual(pagina.status_code, 200)
         self.assertIn("$12.00", pagina.text)
+        # El número para recoger (el que anuncia la caja) se ve en la página de pago
+        self.assertTrue(orden.tracking_number)
+        self.assertIn("Tu número para recoger", pagina.text)
+        self.assertIn(f"<strong>{orden.tracking_number}</strong>", pagina.text)
         self.env.invalidate_all()
         cobro = self.env["cobro_directo.cobro"].search([("transaction_id", "=", tx.id)])
         self.assertEqual((len(cobro), cobro.estado, cobro.origen), (1, "pendiente", "en_linea"))
