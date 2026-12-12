@@ -149,6 +149,98 @@ def crear_caja_panaderia(env):
     _guardar_xmlid(env, "pos_panaderia", caja)
 
 
+# ------------------------------------------------------------------ más negocios de ejemplo
+# Fotos de licencia libre (ver static/img/fotos/CREDITOS.md). Precios de ejemplo; cada caja trae un
+# producto de $0.01 para las pruebas con dinero real.
+FOTOS_PANADERIA = {
+    "pan_concha": "pan_concha", "pan_bolillo": "pan_bolillo", "pan_cuerno": "pan_cuerno",
+    "pan_dona": "pan_dona", "pan_cafe_olla": "pan_cafe_olla", "pan_prueba_centavo": "pan_prueba",
+}
+
+NEGOCIOS = [
+    {
+        "xmlid": "pos_cine", "nombre": "Cine Luna", "categoria": "Dulcería", "efectivo": "Efectivo Cine",
+        "productos": [
+            ("cine_palomitas", "Palomitas grandes", 95, "CINE-001"),
+            ("cine_refresco", "Refresco grande", 65, "CINE-002"),
+            ("cine_nachos", "Nachos con queso", 85, "CINE-003"),
+            ("cine_hot_dog", "Hot dog", 70, "CINE-004"),
+            ("cine_combo", "Combo pareja (2 palomitas y 2 refrescos)", 180, "CINE-005"),
+            ("cine_boleto", "Boleto general", 80, "CINE-006"),
+            ("cine_prueba", "Palomitas de prueba ($0.01)", 0.01, "CINE-PRUEBA"),
+        ],
+    },
+    {
+        "xmlid": "pos_sushi", "nombre": "Barra Umi · Sushi", "categoria": "Barra de sushi", "efectivo": "Efectivo Sushi",
+        "productos": [
+            ("sushi_california", "Rollo California", 145, "SUSHI-001"),
+            ("sushi_nigiri", "Nigiri de salmón (2 piezas)", 85, "SUSHI-002"),
+            ("sushi_sashimi", "Sashimi mixto", 190, "SUSHI-003"),
+            ("sushi_tataki", "Nigiri de atún flameado", 95, "SUSHI-004"),
+            ("sushi_edamame", "Edamames", 70, "SUSHI-005"),
+            ("sushi_te", "Té verde", 35, "SUSHI-006"),
+            ("sushi_prueba", "Pieza de prueba ($0.01)", 0.01, "SUSHI-PRUEBA"),
+        ],
+    },
+]
+
+PORTADAS = {"pos_panaderia": "portada_panaderia", "pos_cine": "portada_cine", "pos_sushi": "portada_sushi"}
+
+
+def _foto(nombre):
+    with file_open(f"{MODULO}/static/img/fotos/{nombre}.jpg", "rb") as archivo:
+        return base64.b64encode(archivo.read())
+
+
+def poner_fotos_panaderia(env):
+    for xmlid, foto in FOTOS_PANADERIA.items():
+        producto = env.ref(f"{MODULO}.{xmlid}", raise_if_not_found=False)
+        if producto and not producto.image_1920:
+            producto.image_1920 = _foto(foto)
+
+
+def crear_negocios_de_ejemplo(env):
+    """Un cine y una barra de sushi: el mismo cobro con CoDi en otros giros (pedido desde el celular)."""
+    for negocio in NEGOCIOS:
+        if env.ref(f"{MODULO}.{negocio['xmlid']}", raise_if_not_found=False):
+            continue
+        categoria = env["pos.category"].create({"name": negocio["categoria"]})
+        _guardar_xmlid(env, f"categoria_{negocio['xmlid']}", categoria)
+        for clave, nombre, precio, codigo in negocio["productos"]:
+            producto = env["product.template"].create({
+                "name": nombre, "default_code": codigo, "type": "consu", "list_price": precio,
+                "taxes_id": [Command.clear()], "available_in_pos": True,
+                "pos_categ_ids": [Command.link(categoria.id)], "image_1920": _foto(clave),
+            })
+            _guardar_xmlid(env, clave, producto)
+        diario, metodos = env["pos.config"]._create_journal_and_payment_methods(
+            cash_journal_vals={"name": negocio["efectivo"], "show_on_dashboard": False},
+        )
+        caja = env["pos.config"].create({
+            "name": negocio["nombre"],
+            "journal_id": diario.id,
+            "payment_method_ids": [Command.set(metodos)],
+            "limit_categories": True,
+            "iface_available_categ_ids": [Command.set(categoria.ids)],
+        })
+        _guardar_xmlid(env, negocio["xmlid"], caja)
+
+
+def poner_portadas(env):
+    """Portada del pedido desde el celular (si está instalado), en lugar de la foto genérica de Odoo."""
+    if "self_ordering_image_home_ids" not in env["pos.config"]._fields:
+        return
+    for xmlid, portada in PORTADAS.items():
+        caja = env.ref(f"{MODULO}.{xmlid}", raise_if_not_found=False)
+        if not caja:
+            continue
+        adjunto = env["ir.attachment"].create({
+            "name": f"{portada}.jpg", "datas": _foto(portada), "res_model": "pos.config", "res_id": caja.id,
+            "mimetype": "image/jpeg",
+        })
+        caja.self_ordering_image_home_ids = [Command.set(adjunto.ids)]
+
+
 def cargar_datos_demo(env):
     empresa = env.ref("base.main_company")
     if not empresa.chart_template:
@@ -161,4 +253,6 @@ def cargar_datos_demo(env):
     _crear_pedidos(env)
     _crear_punto_de_venta(env)
     crear_caja_panaderia(env)
+    poner_fotos_panaderia(env)
+    crear_negocios_de_ejemplo(env)
     _logger.info("Datos de demostración de Calzado Terán cargados.")

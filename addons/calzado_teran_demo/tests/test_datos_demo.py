@@ -61,3 +61,15 @@ class TestDatosDemo(TransactionCase):
         caja = self._ref("pos_mostrador")
         self.assertEqual(caja.name, "Mostrador Terán")
         self.assertTrue(caja.payment_method_ids)
+
+    def test_otros_negocios_con_fotos(self):
+        """Un cine y una barra de sushi de ejemplo, cada uno con su producto de $0.01 y fotos."""
+        self.assertTrue(self._ref("pan_concha").image_1920, "los panes llevan foto")
+        for caja_id, prueba_id in (("pos_cine", "cine_prueba"), ("pos_sushi", "sushi_prueba")):
+            caja = self._ref(caja_id)
+            productos = self.env["product.template"].search(
+                [("pos_categ_ids", "in", caja.iface_available_categ_ids.ids)])
+            self.assertGreaterEqual(len(productos), 7, caja.name)
+            self.assertTrue(all(productos.mapped("image_1920")), f"{caja.name}: todos con foto")
+            self.assertEqual(self._ref(prueba_id).list_price, 0.01)
+            self.assertTrue(caja.payment_method_ids)

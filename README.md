@@ -72,7 +72,7 @@ docker compose up -d odoo
 | Productos | Plantillas de gel, grasa, agujetas y "Prueba de cobro ($0.01)" sin impuestos |
 | Facturas | Una pendiente, una vencida, una de $0.01 para pruebas reales, una pagada y una en borrador |
 | Pedidos | Un pedido confirmado y una cotización |
-| Punto de venta | "Mostrador Terán" con efectivo y banco, y "Panadería La Vecina" (concha, bolillo, cuerno, dona, café y un "Pan de prueba ($0.01)") para mostrar que sirve para cualquier mostrador |
+| Punto de venta | "Mostrador Terán" con efectivo y banco, y tres negocios ficticios con fotos para mostrar que sirve para cualquier giro: "Panadería La Vecina", "Cine Luna" (dulcería) y "Barra Umi · Sushi". Cada uno trae un producto de $0.01 para pruebas con dinero real y, con `cobro_directo_pedidos`, el pedido desde el celular con su portada |
 
 Los clientes de ejemplo **no tienen teléfono**. Así nunca se manda por error un cobro a un celular real.
 
@@ -262,6 +262,7 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 - **PostgreSQL** y **Docker**.
 - El skill [`pey-codi-integration`](https://github.com/danterobles/pey-skill-codi) (licencia MIT, de Dante Robles), guardado en `.claude/skills/`. Es documentación para el asistente de código, no código del módulo.
 - El **logo de Calzado Terán**, propiedad del negocio, usado en los datos de demostración.
+- **Fotos de los productos de ejemplo** (panadería, cine y sushi): de licencia libre (CC BY, CC BY-SA), de Wikimedia Commons y Flickr, encontradas con Openverse. Se recortaron y redujeron; las portadas combinan una foto con texto. Autor, licencia y liga de cada una en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md).
 - La app Android **«Puente de impresión»** y la conversión de tickets a ESC/POS (imagen GS v 0 y corte) del ERP de Calzado Terán, ambos de Fernando Terán. `pos_puente_impresion` reescribe esa conversión para el punto de venta de Odoo y habla con la app; la app no está en este repositorio.
 
 ## Aviso

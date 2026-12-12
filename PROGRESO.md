@@ -87,6 +87,10 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Con dinero real, un pedido mayor al tope muestra un aviso claro al cliente; y hay un límite general de 20 cobros al celular por hora desde la página.
   - Probado en una copia de la base (modo de prueba) en el navegador: pedido de $0.01 → QR → pago → verde → la caja lo muestra pagado. Instalado en la demo para la Panadería (producción, tope $0.01). No se pide el nombre del cliente: el ajuste de Odoo que lo pide obligaría a capturarlo en cada venta de la caja.
   - 70 pruebas de Odoo (5 nuevas).
+  - **Recordar el número:** si el cliente lo pide, su celular se guarda en su propio teléfono; la siguiente vez el cobro le llega solo a la app del banco (una sola vez por pedido). Se puede olvidar desde la misma página.
+  - **Tres negocios de ejemplo con fotos de licencia libre** (créditos en `addons/calzado_teran_demo/static/img/fotos/CREDITOS.md`): Panadería La Vecina, **Cine Luna** (dulcería, «pide desde tu butaca») y **Barra Umi · Sushi**. Cada uno con su portada del menú, CoDi en la caja, pedido desde el celular y un producto de $0.01. En la demo las tres cajas quedaron abiertas para recibir pedidos.
+  - QR de mostrador para imprimir en `respaldos/` (fuera de git).
+  - 71 pruebas de Odoo pasan (todos los módulos juntos).
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.

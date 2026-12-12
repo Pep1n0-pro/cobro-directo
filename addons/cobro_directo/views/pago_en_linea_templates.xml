@@ -49,6 +49,9 @@
                              margin: 0 0 16px; color: #7a4b00; font-size: .9rem; }
             .numero_pedido strong { display: block; font-size: 2.2rem; line-height: 1.1; color: #1f2937; }
             .nombre_pedido { font-size: .95rem; color: #4b5563; }
+            label.recordar { display: block; font-weight: 400 !important; font-size: .85rem !important; color: #4b5563;
+                             margin-top: 8px; }
+            label.recordar input { margin-right: 6px; }
             .oculto { display: none; }
         </style>
     </template>
@@ -103,18 +106,28 @@
                             <div><span class="estado" id="estado">Esperando que aceptes el cobro en tu banco…</span></div>
                         </t>
 
-                        <form class="celular" method="post" t-att-action="url_celular">
+                        <form class="celular" id="form_celular" method="post" t-att-action="url_celular"
+                              t-att-data-tx="tx.id" t-att-data-auto="'1' if (url_qr and not error) else ''">
                             <input type="hidden" name="csrf_token" t-att-value="csrf"/>
                             <input type="hidden" name="access_token" t-att-value="access_token"/>
-                            <label for="telefono">¿Estás pagando desde este mismo celular?</label>
-                            <div style="color:#6b7280; font-size:.88rem;">Escribe tu número y te mandamos el cobro directo a la app de tu banco.</div>
+                            <label for="telefono">
+                                <t t-if="cobro.tipo == 'push'">¿No te llegó? Mándalo otra vez o a otro número:</t>
+                                <t t-else="">¿Estás pagando desde este mismo celular?</t>
+                            </label>
+                            <div t-if="cobro.tipo != 'push'" style="color:#6b7280; font-size:.88rem;">Escribe tu número y te mandamos el cobro directo a la app de tu banco.</div>
                             <div class="fila">
                                 <input id="telefono" name="telefono" type="tel" inputmode="numeric" placeholder="10 dígitos" required="required"/>
                                 <button class="boton" type="submit">Enviar</button>
                             </div>
+                            <label class="recordar"><input type="checkbox" id="recordar" checked="checked"/>
+                                Recordar mi número en este celular (para pagar más rápido la próxima vez)</label>
+                            <div id="olvidar" class="oculto" style="font-size:.8rem; margin-top:4px;">
+                                <a href="#" class="enlace" id="olvidar_numero">Olvidar mi número en este celular</a></div>
                             <div style="color:#6b7280; font-size:.8rem; margin-top:6px;">Usamos tu número solo para mandarte
                                 este cobro. <a class="enlace" t-attf-href="/cobro-directo/privacidad?empresa={{ empresa.id }}">Aviso de privacidad</a></div>
                         </form>
+                        <div id="enviando_solo" class="alerta info oculto">Te estamos mandando el cobro a tu celular
+                            <strong id="final_numero"></strong>. Acéptalo en la app de tu banco.</div>
                         <div t-if="cobro.simulado" class="alerta prueba">Modo de prueba: este cobro es simulado.</div>
                     </div>
                     <a t-if="not cobro" class="boton claro ancho" t-att-href="tx.landing_route or '/payment/status'">Regresar</a>
@@ -125,6 +138,46 @@
                     <a style="color:inherit" t-attf-href="/cobro-directo/privacidad?empresa={{ empresa.id }}">Aviso de privacidad</a></div>
             </div>
 
+            <script t-if="cobro and not pagado">
+                // El número se guarda solo en el celular del cliente (si lo pide), nunca en el servidor.
+                // La siguiente vez, el cobro le llega solo a la app de su banco: sin escribir ni escanear.
+                (function () {
+                    var forma = document.getElementById("form_celular");
+                    if (!forma) { return; }
+                    var campo = document.getElementById("telefono");
+                    var recordar = document.getElementById("recordar");
+                    var CLAVE = "cobro_directo_celular";
+                    var guardado = "";
+                    try { guardado = localStorage.getItem(CLAVE) || ""; } catch (e) {}
+                    if (guardado) {
+                        campo.value = guardado;
+                        document.getElementById("olvidar").classList.remove("oculto");
+                    }
+                    document.getElementById("olvidar_numero").addEventListener("click", function (ev) {
+                        ev.preventDefault();
+                        try { localStorage.removeItem(CLAVE); } catch (e) {}
+                        campo.value = "";
+                        document.getElementById("olvidar").classList.add("oculto");
+                    });
+                    forma.addEventListener("submit", function () {
+                        try {
+                            if (recordar.checked) { localStorage.setItem(CLAVE, campo.value.replace(/\D/g, "")); }
+                            else { localStorage.removeItem(CLAVE); }
+                        } catch (e) {}
+                    });
+                    // Envío automático: solo una vez por pedido y solo si la página muestra el QR sin errores
+                    var marca = "cobro_directo_auto_" + forma.dataset.tx;
+                    var yaSeIntento = false;
+                    try { yaSeIntento = sessionStorage.getItem(marca) === "1"; } catch (e) {}
+                    var enviarSolo = Boolean(guardado) ? Boolean(forma.dataset.auto) : false;
+                    if (enviarSolo ? !yaSeIntento : false) {
+                        try { sessionStorage.setItem(marca, "1"); } catch (e) {}
+                        document.getElementById("final_numero").textContent = "…" + guardado.slice(-4);
+                        document.getElementById("enviando_solo").classList.remove("oculto");
+                        forma.submit();
+                    }
+                })();
+            </script>
             <div t-if="cobro and not pagado" id="datos_cobro" class="oculto"
                  t-att-data-url="'/cobro-directo/estado/%s?access_token=%s' % (cobro.id, token_cobro)"
                  t-att-data-whatsapp="'1' if whatsapp else ''"/>

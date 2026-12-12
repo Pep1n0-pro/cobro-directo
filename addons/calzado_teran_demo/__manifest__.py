@@ -8,7 +8,7 @@ clientes de ejemplo, facturas pendientes, pagadas y vencidas, pedidos y un punto
 
 Instálalo en una base con la localización mexicana (l10n_mx) ya instalada.
 """,
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Hidden",
     "author": "Cobro Directo para Odoo",
     "license": "LGPL-3",
