@@ -100,7 +100,9 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
    - `PEY_WEBHOOK_SECRET=` → el secreto `whsec_…` del paso 1.
    - Avísame y yo cargo las dos al proveedor (cifradas), pruebo la conexión creando un QR de $0.01 que vence en 6 minutos y lo paso a producción con tope de $0.01.
 3. [x] **Pago real de $0.01** desde una app bancaria con CoDi, cuando la tengas: la factura «Prueba de cobro ($0.01)» o la caja del punto de venta.
-4. [ ] (Opcional) Decidir si los jueces entran a Odoo con un usuario de demostración. Ahora solo existe `admin`.
+4. [ ] (Opcional) Decidir si los jueces entran a Odoo con un usuario de demostración.
+   - Desde el 9-dic existe el usuario **`demo`** (lo pidió Fernando para enseñarlo desde otro aparato). Puede usar las cajas, las facturas y los pedidos, y cobrar con CoDi. No puede cambiar ajustes ni ver la llave de pey. La contraseña es corta y la sabe Fernando.
+   - Como la página está en internet, conviene apagarlo (Ajustes → Usuarios → archivar) cuando ya no se use.
 
 Para entrar a Odoo: https://cobro.calzadoteran.com.mx (o http://localhost:8069 en esta PC), usuario `admin`. La contraseña está en el `.env`, renglón `ODOO_ADMIN_PASSWORD`.
 
