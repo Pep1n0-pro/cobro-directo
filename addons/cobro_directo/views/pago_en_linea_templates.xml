@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulario que el pago en línea de Odoo envía solo: lleva al cliente a la página del QR -->
+    <template id="formulario_pago_en_linea">
+        <form t-att-action="api_url" method="get">
+            <input type="hidden" name="access_token" t-att-value="access_token"/>
+        </form>
+    </template>
+
+    <template id="estilos_pagina_en_linea">
+        <style>
+            * { box-sizing: border-box; }
+            body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                   background: #f3f4f6; color: #1f2937; }
+            .tarjeta { max-width: 440px; margin: 0 auto; min-height: 100vh; background: #fff;
+                       padding: 24px 22px 32px; text-align: center; }
+            @media (min-width: 480px) { .tarjeta { margin: 24px auto; min-height: auto; border-radius: 18px;
+                                        box-shadow: 0 8px 30px rgba(0,0,0,.08); } }
+            .logo { max-height: 64px; max-width: 200px; margin-bottom: 8px; }
+            h1 { font-size: 1.05rem; font-weight: 600; margin: 4px 0 0; color: #4b5563; }
+            .monto { font-size: 2.4rem; font-weight: 800; margin: 14px 0 4px; letter-spacing: -0.5px; }
+            .doc { color: #6b7280; font-size: .95rem; margin-bottom: 18px; }
+            .qr { width: 260px; height: 260px; image-rendering: pixelated; border: 1px solid #e5e7eb;
+                  border-radius: 12px; padding: 8px; background: #fff; }
+            .estado { display: inline-block; margin: 14px 0 6px; padding: 8px 16px; border-radius: 999px;
+                      background: #f3f4f6; font-weight: 600; font-variant-numeric: tabular-nums; }
+            .pasos { text-align: left; color: #4b5563; font-size: .93rem; margin: 14px 0 0; padding-left: 20px; }
+            .pasos li { margin-bottom: 4px; }
+            .ok { background: #198754; color: #fff; border-radius: 16px; padding: 28px 16px; font-size: 1.6rem;
+                  font-weight: 800; margin-top: 10px; }
+            .ok .marca { font-size: 3.4rem; display: block; line-height: 1; }
+            .alerta { border-radius: 10px; padding: 10px 12px; margin: 14px 0; font-size: .93rem; text-align: left; }
+            .alerta.error { background: #fdecec; color: #8a1c1c; }
+            .alerta.info { background: #e8f4fd; color: #0c4a6e; }
+            .alerta.prueba { background: #e0f2fe; color: #075985; text-align: center; }
+            form.celular { margin-top: 18px; padding-top: 16px; border-top: 1px solid #eee; text-align: left; }
+            form.celular label { font-weight: 600; font-size: .95rem; }
+            form.celular .fila { display: flex; gap: 8px; margin-top: 6px; }
+            form.celular input { flex: 1; font-size: 1.05rem; padding: 10px 12px; border: 1px solid #d1d5db;
+                                 border-radius: 10px; }
+            .boton { background: #0e7c66; color: #fff; border: 0; border-radius: 10px; padding: 12px 16px;
+                     font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-block; }
+            .boton.ancho { display: block; margin-top: 12px; }
+            .boton.whatsapp { background: #25d366; color: #073b1f; }
+            .boton.claro { background: #e5e7eb; color: #1f2937; }
+            .enlace { color: #0e7c66; font-size: .9rem; }
+            .pie { color: #9ca3af; font-size: .78rem; margin-top: 24px; }
+            .oculto { display: none; }
+        </style>
+    </template>
+
+    <template id="pagina_pago_en_linea" name="Cobro Directo: pago en línea">
+        <t t-set="url_qr" t-value="cobro and cobro.qr_string and ('/cobro-directo/qr/%s.png?access_token=%s' % (cobro.id, token_cobro))"/>
+        <html lang="es-MX">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <meta name="robots" content="noindex, nofollow"/>
+            <title>Pagar con CoDi · <t t-out="empresa.name"/></title>
+            <t t-call="cobro_directo.estilos_pagina_en_linea"/>
+        </head>
+        <body>
+            <div class="tarjeta">
+                <img class="logo" t-attf-src="/logo.png?company={{ empresa.id }}" t-att-alt="empresa.name"/>
+                <h1 t-out="empresa.name"/>
+                <div class="monto" t-out="monto_texto"/>
+                <div class="doc">Pedido <t t-out="tx.reference"/></div>
+
+                <div id="pagado" t-attf-class="{{ '' if pagado else 'oculto' }}">
+                    <div class="ok"><span class="marca">✓</span>¡Pago recibido!</div>
+                    <a t-if="whatsapp" class="boton whatsapp ancho" t-att-href="whatsapp" target="_blank" rel="noopener">
+                        Avisar al negocio por WhatsApp</a>
+                    <a class="boton ancho" id="continuar" href="/payment/status">Ver mi pedido</a>
+                </div>
+
+                <t t-if="not pagado">
+                    <div t-if="error" class="alerta error" t-out="error"/>
+                    <div t-if="aviso" class="alerta info" t-out="aviso"/>
+
+                    <div id="por_pagar" t-if="cobro">
+                        <t t-if="url_qr">
+                            <img class="qr" t-att-src="url_qr" alt="Código QR de CoDi"/>
+                            <div><span class="estado" id="estado">Esperando tu pago…</span></div>
+                            <ol class="pasos">
+                                <li>Abre la app de tu banco y entra a <strong>CoDi</strong> (o «Pagar con QR»).</li>
+                                <li>Escanea el código. El monto ya viene puesto.</li>
+                                <li>Confirma. Esta página se pone verde sola cuando llegue tu pago.</li>
+                            </ol>
+                        </t>
+                        <t t-elif="cobro.tipo == 'push'">
+                            <div><span class="estado" id="estado">Esperando que aceptes el cobro en tu banco…</span></div>
+                        </t>
+
+                        <form class="celular" method="post" t-att-action="url_celular">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="access_token" t-att-value="access_token"/>
+                            <label for="telefono">¿Estás pagando desde este mismo celular?</label>
+                            <div style="color:#6b7280; font-size:.88rem;">Escribe tu número y te mandamos el cobro directo a la app de tu banco.</div>
+                            <div class="fila">
+                                <input id="telefono" name="telefono" type="tel" inputmode="numeric" placeholder="10 dígitos" required="required"/>
+                                <button class="boton" type="submit">Enviar</button>
+                            </div>
+                            <div style="color:#6b7280; font-size:.8rem; margin-top:6px;">Usamos tu número solo para mandarte
+                                este cobro. <a class="enlace" t-attf-href="/cobro-directo/privacidad?empresa={{ empresa.id }}">Aviso de privacidad</a></div>
+                        </form>
+                        <div t-if="cobro.simulado" class="alerta prueba">Modo de prueba: este cobro es simulado.</div>
+                    </div>
+                    <a t-if="not cobro" class="boton claro ancho" href="/payment/status">Regresar</a>
+                </t>
+
+                <div class="pie">Pago con CoDi® de Banxico, sin comisiones · Procesado con pey.<br/>
+                    Cobro Directo para Odoo no es un producto oficial de pey ni de Banxico.<br/>
+                    <a style="color:inherit" t-attf-href="/cobro-directo/privacidad?empresa={{ empresa.id }}">Aviso de privacidad</a></div>
+            </div>
+
+            <div t-if="cobro and not pagado" id="datos_cobro" class="oculto"
+                 t-att-data-url="'/cobro-directo/estado/%s?access_token=%s' % (cobro.id, token_cobro)"
+                 t-att-data-whatsapp="'1' if whatsapp else ''"/>
+            <script t-if="cobro and not pagado">
+                (function () {
+                    var datos = document.getElementById("datos_cobro");
+                    var url = datos.dataset.url;
+                    var estado = document.getElementById("estado");
+                    var vence = null, listo = false;
+                    function reloj() {
+                        if (!vence || listo || !estado) { return; }
+                        var s = Math.max(0, Math.floor((vence - Date.now()) / 1000));
+                        estado.textContent = "Esperando tu pago… vence en " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+                    }
+                    function revisar() {
+                        if (listo) { return; }
+                        fetch(url, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+                            vence = d.vence_ms;
+                            if (d.estado === "pagado") {
+                                listo = true;
+                                document.getElementById("por_pagar").classList.add("oculto");
+                                document.getElementById("pagado").classList.remove("oculto");
+                                try { new Audio("/cobro_directo/static/src/audio/pago.wav").play().catch(function () {}); } catch (e) {}
+                                // Sin WhatsApp se regresa solo al pedido; con WhatsApp espera a que el cliente elija
+                                if (!datos.dataset.whatsapp) {
+                                    setTimeout(function () { window.location.href = "/payment/status"; }, 2500);
+                                }
+                            } else if (d.estado === "vencido" || d.estado === "cancelado") {
+                                listo = true;
+                                if (estado) { estado.textContent = "Este código venció. Recarga la página para uno nuevo."; }
+                            } else if (d.estado === "monto_distinto") {
+                                listo = true;
+                                if (estado) { estado.textContent = "Recibimos un pago con otro monto. El negocio lo revisará."; }
+                            }
+                        }).catch(function () {});
+                    }
+                    revisar();
+                    setInterval(revisar, 3000);
+                    setInterval(reloj, 1000);
+                })();
+            </script>
+        </body>
+        </html>
+    </template>
+
+    <!-- Para el negocio: la liga del aviso por WhatsApp abre esto y confirma que el pago es real -->
+    <template id="comprobante_pago" name="Cobro Directo: comprobante de pago">
+        <html lang="es-MX">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <meta name="robots" content="noindex, nofollow"/>
+            <title>Comprobante CoDi · <t t-out="empresa.name"/></title>
+            <t t-call="cobro_directo.estilos_pagina_en_linea"/>
+        </head>
+        <body>
+            <div class="tarjeta">
+                <img class="logo" t-attf-src="/logo.png?company={{ empresa.id }}" t-att-alt="empresa.name"/>
+                <h1 t-out="empresa.name"/>
+                <div class="monto" t-out="monto_texto"/>
+                <div class="doc"><t t-out="referencia"/></div>
+                <div t-if="pagado" class="ok"><span class="marca">✓</span>Pagado con CoDi</div>
+                <div t-else="" class="alerta error">Este cobro <strong>no está pagado</strong>
+                    (estado: <t t-out="estado_texto"/>). No entregues el pedido.</div>
+                <ol t-if="pagado" class="pasos" style="list-style: none; padding-left: 0;">
+                    <li t-if="fecha">Fecha: <strong t-out="fecha"/></li>
+                    <li t-if="clave_rastreo">Clave de rastreo de Banxico: <strong t-out="clave_rastreo"/></li>
+                    <li>Cobro: <strong t-out="cobro.name"/></li>
+                </ol>
+                <div class="pie">Comprobante generado por Odoo con el aviso firmado de pey.</div>
+            </div>
+        </body>
+        </html>
+    </template>
+</odoo>

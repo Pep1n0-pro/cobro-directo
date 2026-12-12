@@ -1,4 +1,5 @@
 from odoo import models
+from odoo.addons.payment import utils as payment_utils
 
 from ..const import CODIGO
 
@@ -10,6 +11,15 @@ class PaymentTransaction(models.Model):
     pago contable y lo concilia con la factura.
     """
     _inherit = "payment.transaction"
+
+    def _get_specific_rendering_values(self, processing_values):
+        """Pago en línea: el formulario de Odoo manda al cliente a la página con el QR de CoDi."""
+        if self.provider_code != CODIGO:
+            return super()._get_specific_rendering_values(processing_values)
+        return {
+            "api_url": f"/cobro-directo/en-linea/{self.id}",
+            "access_token": payment_utils.generate_access_token(self.reference, env=self.env),
+        }
 
     def _extract_reference(self, provider_code, payment_data):
         if provider_code != CODIGO:

@@ -87,6 +87,12 @@ class PaymentProvider(models.Model):
         help="Seguro para pruebas con dinero real: en producción no se crea ningún cobro mayor a este "
              "monto. Déjalo en $0.01 mientras pruebas; ponlo en 0 para quitar el tope.",
     )
+    cd_whatsapp_pedidos = fields.Char(
+        "WhatsApp del negocio para pedidos",
+        help="Al pagar un pedido en línea (por ejemplo, desde el celular con el QR del mostrador), el "
+             "cliente ve un botón para avisarle por WhatsApp a este número, con una liga para comprobar "
+             "el pago. Vacío: no aparece el botón.",
+    )
 
     # ------------------------------------------------------------ cómputos
     def _compute_cd_campos_vacios(self):
@@ -141,6 +147,12 @@ class PaymentProvider(models.Model):
             "support_refund": "none",
             "support_tokenization": False,
         })
+
+    def _get_redirect_form_view(self, is_validation=False):
+        """Pago en línea de Odoo (portal, pedido desde el celular): lleva al cliente a la página del QR."""
+        if self.code == CODIGO and not is_validation:
+            return self.env.ref("cobro_directo.formulario_pago_en_linea")
+        return super()._get_redirect_form_view(is_validation=is_validation)
 
     def _get_supported_currencies(self):
         if self.code != CODIGO:
