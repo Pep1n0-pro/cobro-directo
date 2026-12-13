@@ -173,7 +173,8 @@ const TITULO = ['Cobros', 'con', 'CoDi', 'en', 'tu', 'punto', 'de', 'venta'];
   .palomita { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #1f9d57; font-weight: 700; font-size: 14px; }
   .flotante { position: absolute; left: -32px; bottom: -8px; background: var(--panel-2); border: 1px solid var(--borde-2); border-radius: var(--r-md); padding: 14px 18px; display: grid; gap: 4px; font-size: 14px; color: var(--verde); box-shadow: var(--sombra); }
   .eti-f { font-family: var(--mono); font-size: 12px; color: var(--suave); }
-  @media (max-width: 1023px) { .flotante { left: 16px; } }
+  /* En pantallas medianas la tarjeta flotante taparía el aviso verde: se queda solo en escritorio ancho. */
+  @media (max-width: 1279px) { .flotante { display: none; } .visual-portada { padding-bottom: 0; } }
   @media (max-width: 1023px) {
     .portada { justify-content: flex-start; min-height: auto; padding-top: 48px; }
     .visual-portada { max-width: 560px; }
