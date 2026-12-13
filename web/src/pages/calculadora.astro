@@ -118,9 +118,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       animar(res('anio'), mes * 12, pesos);
       animar(res('ahorro'), ahorro, pesos);
       animar(res('horas'), horas, (x) => Math.round(x).toLocaleString('es-MX'));
-      res('detalle').textContent = descuento > 0
-        ? `Ya contando ${pesos(dado)} al mes de descuento para tus clientes: ganan los dos.`
-        : 'Y tu cliente no paga más. Si quieres, comparte parte del ahorro con un descuento.';
+      res('detalle').textContent = descuento <= 0
+        ? 'Y tu cliente no paga más. Si quieres, comparte parte del ahorro con un descuento.'
+        : descuento >= comision
+          ? `Todo el ahorro se lo das a tus clientes: ${pesos(dado)} al mes de descuento.`
+          : `Ya contando ${pesos(dado)} al mes de descuento para tus clientes: ganan los dos.`;
       const max = Math.max(mes, 1);
       caja.querySelector<HTMLElement>('[data-barra="terminal"]')!.style.setProperty('--p', '100%');
       caja.querySelector<HTMLElement>('[data-barra="codi"]')!.style.setProperty('--p', `${Math.min(100, Math.max(2, (dado / max) * 100))}%`);
