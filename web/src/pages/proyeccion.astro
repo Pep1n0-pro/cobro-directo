@@ -25,7 +25,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   </section>
 
   {/* ---------- Toca y paga con NFC ---------- */}
-  <section class="seccion bloque">
+  <section class="seccion bloque pantalla">
     <div class="ancho dos">
       <div class="texto">
         <p class="etiqueta">Siguiente paso</p>
@@ -38,6 +38,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
           <li>El pago sigue siendo con CoDi, sin comisión.</li>
         </ul>
       </div>
+      <div class="animado">
       <div class="nfc" aria-hidden="true">
         <div class="n-pared"></div>
         <p class="n-letrero">Cine Luna</p>
@@ -65,12 +66,15 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
           </div>
         </div>
       </div>
+      <button type="button" class="pausa" data-pausa>Pausar animación</button>
+      </div>
     </div>
   </section>
 
   {/* ---------- Ecosistema ---------- */}
-  <section class="seccion bloque oscuro">
+  <section class="seccion bloque oscuro pantalla">
     <div class="ancho dos invertido">
+      <div class="animado">
       <div class="eco" aria-hidden="true">
         <svg viewBox="0 0 400 260" class="eco-svg">
           {ORIGENES.map((_, i) => <path id={`eo${i}`} class="linea" d={`M78 ${40 + i * 60} C 140 ${40 + i * 60}, 150 130, 200 130`} />)}
@@ -97,6 +101,8 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
           ))}
         </svg>
       </div>
+      <button type="button" class="pausa" data-pausa>Pausar animación</button>
+      </div>
       <div class="texto">
         <p class="etiqueta morada">Visión</p>
         <h2>Cada cobro, un dato limpio.</h2>
@@ -122,7 +128,27 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   </section>
 </Base>
 
+<script>
+  // Lo que se mueve más de 5 s tiene su botón de pausa.
+  document.querySelectorAll<HTMLButtonElement>('[data-pausa]').forEach((b) => {
+    const caja = b.closest<HTMLElement>('.animado')!;
+    b.addEventListener('click', () => {
+      const pausar = !caja.classList.contains('pausado');
+      caja.classList.toggle('pausado', pausar);
+      caja.querySelectorAll('svg').forEach((s) => (pausar ? s.pauseAnimations() : s.unpauseAnimations()));
+      b.textContent = pausar ? 'Reanudar animación' : 'Pausar animación';
+      b.setAttribute('aria-pressed', String(pausar));
+    });
+  });
+</script>
+
 <style>
+  .animado { display: grid; gap: 12px; justify-items: start; }
+  .animado > div { width: 100%; }
+  .pausado * { animation-play-state: paused !important; }
+  .pausa { font: 500 13px/1 var(--mono); color: var(--suave); background: transparent; border: 1px solid var(--borde-2); border-radius: 999px; height: 36px; padding: 0 14px; cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .pausa:hover { color: var(--texto); border-color: var(--suave); } }
+  @media (prefers-reduced-motion: reduce) { .pausa { display: none; } }
   .cabeza-p { padding-bottom: 0; }
   .cabeza-p h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
   .cabeza-p a { color: var(--verde); }
@@ -130,9 +156,9 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   .dos { display: grid; gap: 36px; align-items: center; }
   @media (min-width: 960px) { .dos { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; } .dos.invertido { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
   .texto h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-top: 12px; }
-  .etiqueta { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  .etiqueta { display: inline-block; font-family: var(--mono); font-size: 13px; font-weight: 500;
     color: var(--ambar); border: 1px solid rgb(245 185 74 / .45); border-radius: 99px; padding: 4px 12px; }
-  .etiqueta.morada { color: #c4b5fd; border-color: rgb(167 139 250 / .45); }
+  .etiqueta.morada { color: var(--azul); border-color: rgb(90 185 252 / .45); }
   .puntos-lista { margin: 20px 0 0; padding-left: 1.2em; color: var(--suave); display: grid; gap: 8px; }
   .puntos-lista li::marker { color: var(--verde); }
   .tarjetas { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
@@ -144,8 +170,8 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   /* ---------- Escena NFC (un ciclo de 9 s que se repite) ---------- */
   .nfc { position: relative; container-type: inline-size; aspect-ratio: 16 / 11; border-radius: var(--radio); overflow: hidden;
     border: 1px solid var(--borde); box-shadow: var(--sombra); --ciclo: 9s; }
-  .n-pared { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgb(167 139 250 / .22), transparent 70%), linear-gradient(180deg, #15122a, #070b14 75%); }
-  .n-letrero { position: absolute; top: 7%; left: 6%; font-size: 3.4cqw; font-weight: 800; color: #a78bfa; text-shadow: 0 0 1.4cqw rgb(167 139 250 / .7); }
+  .n-pared { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgb(90 185 252 / .20), transparent 70%), linear-gradient(180deg, #0f1a2e, #070b14 75%); }
+  .n-letrero { position: absolute; top: 7%; left: 6%; font-size: 3.4cqw; font-weight: 600; color: #5ab9fc; text-shadow: 0 0 1.4cqw rgb(90 185 252 / .7); }
   .n-mostrador { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(180deg, #3b4a66 0 3%, #26324a 3% 12%, #1a2338 12%); }
   .n-caja { position: absolute; left: 6%; bottom: 24%; width: 40%; }
   .n-pantalla { position: relative; aspect-ratio: 4 / 3; background: #f4f6fa; border: .8cqw solid #0d1220; border-radius: 1.2cqw; overflow: hidden; color: #1b2333; }
@@ -156,11 +182,11 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   .n-espera { font-size: 1.9cqw; color: #8a94a8; font-style: italic; padding: 0 1.6cqw; }
   .n-verde { position: absolute; left: 0; right: 0; bottom: 0; background: #1f9d57; color: #fff; font-weight: 800; font-size: 2.6cqw; text-align: center; padding: 2cqw;
     animation: n-verde var(--ciclo) infinite; }
-  .n-calco { position: absolute; left: 55%; bottom: 13%; width: 14%; aspect-ratio: 1; border-radius: 1.6cqw; background: #f4f1ff; color: #5b21b6;
-    display: grid; place-items: center; padding: 1.4cqw 1cqw 1cqw; box-shadow: 0 0 0 .4cqw rgb(167 139 250 / .5), 0 1cqw 2cqw rgb(0 0 0 / .45); }
+  .n-calco { position: absolute; left: 55%; bottom: 13%; width: 14%; aspect-ratio: 1; border-radius: 1.6cqw; background: #eef7ff; color: #0b5394;
+    display: grid; place-items: center; padding: 1.4cqw 1cqw 1cqw; box-shadow: 0 0 0 .4cqw rgb(90 185 252 / .5), 0 1cqw 2cqw rgb(0 0 0 / .45); }
   .n-calco svg { width: 60%; height: auto; }
   .n-calco span { font-size: 1.4cqw; font-weight: 800; text-align: center; line-height: 1.1; }
-  .n-onda { position: absolute; left: 62%; bottom: 20%; width: 10cqw; aspect-ratio: 1; translate: -50% 50%; border-radius: 50%; border: .4cqw solid #a78bfa; opacity: 0; z-index: 7; animation: n-onda var(--ciclo) infinite; }
+  .n-onda { position: absolute; left: 62%; bottom: 20%; width: 10cqw; aspect-ratio: 1; translate: -50% 50%; border-radius: 50%; border: .4cqw solid #5ab9fc; opacity: 0; z-index: 7; animation: n-onda var(--ciclo) infinite; }
   .n-onda.o2 { animation-delay: .25s; }
   .n-cel { position: absolute; left: 72%; bottom: 8%; width: 19%; aspect-ratio: 9 / 18.5; background: #05070c; border-radius: 3cqw; padding: .8cqw;
     box-shadow: 0 0 0 .3cqw #2a3348, 0 2cqw 4cqw rgb(0 0 0 / .6); z-index: 6; animation: n-cel var(--ciclo) infinite; }
@@ -192,16 +218,16 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   @keyframes n-verde { 0%, 72% { translate: 0 101%; } 76%, 96% { translate: 0 0; } 100% { translate: 0 101%; } }
 
   /* ---------- Ecosistema ---------- */
-  .eco { border: 1px solid var(--borde); border-radius: var(--radio); background: radial-gradient(60% 60% at 50% 50%, rgb(167 139 250 / .12), transparent 70%), var(--panel); padding: 18px; }
+  .eco { border: 1px solid var(--borde); border-radius: var(--radio); background: radial-gradient(60% 60% at 50% 50%, rgb(90 185 252 / .10), transparent 70%), var(--panel); padding: 18px; }
   .eco-svg { width: 100%; height: auto; overflow: visible; }
   .linea { fill: none; stroke: rgb(255 255 255 / .14); stroke-width: 1.4; stroke-dasharray: 3 4; }
   .dato { fill: var(--verde); filter: drop-shadow(0 0 3px var(--verde)); }
-  .dato.sale { fill: #c4b5fd; filter: drop-shadow(0 0 3px #a78bfa); }
-  .centro { fill: #1b1640; stroke: #a78bfa; stroke-width: 2; }
-  .centro-halo { fill: none; stroke: rgb(167 139 250 / .35); stroke-width: 6; animation: latido 2.4s ease-in-out infinite; transform-origin: 200px 130px; }
+  .dato.sale { fill: #9fd6ff; filter: drop-shadow(0 0 3px #5ab9fc); }
+  .centro { fill: #0f2240; stroke: #5ab9fc; stroke-width: 2; }
+  .centro-halo { fill: none; stroke: rgb(90 185 252 / .35); stroke-width: 6; animation: latido 2.4s ease-in-out infinite; transform-origin: 200px 130px; }
   @keyframes latido { 50% { scale: 1.12; opacity: .4; } }
-  .centro-t { fill: #fff; font-size: 14px; font-weight: 800; } .centro-t.chico { font-size: 11px; font-weight: 500; fill: #c4b5fd; }
-  .nodo { fill: #131d33; stroke: var(--borde); } .nodo.destino { stroke: rgb(167 139 250 / .5); }
+  .centro-t { fill: #fff; font-size: 14px; font-weight: 500; } .centro-t.chico { font-size: 11px; font-weight: 400; fill: #9fd6ff; }
+  .nodo { fill: #131d33; stroke: var(--borde); } .nodo.destino { stroke: rgb(90 185 252 / .5); }
   .nodo-t { fill: var(--texto); font-size: 10.5px; font-weight: 600; }
 
   @media (prefers-reduced-motion: reduce) {

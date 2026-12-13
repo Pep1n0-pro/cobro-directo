@@ -1,8 +1,17 @@
 ---
-// Barra de arriba: marca y ligas principales.
+// Barra de arriba: fija, opaca, con una línea fina abajo. Marca a la izquierda, palabras de una sola pieza
+// y la acción principal como único botón. Abajo de 1024 px: el botón y el menú, que abre una hoja completa.
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const LIGAS = [
+  { t: 'Recorrido', h: `${base}/#como-funciona` },
+  { t: 'Video', h: `${base}/#video` },
+  { t: 'Funciones', h: `${base}/#que-hace` },
+  { t: 'Calculadora', h: `${base}/calculadora/` },
+  { t: 'Proyección', h: `${base}/proyeccion/` },
+  { t: 'Código', h: 'https://github.com/Pep1n0-pro/cobro-directo-odoo' },
+];
 ---
-<header class="encabezado">
+<header class="nav">
   <div class="ancho fila">
     <a class="marca" href={`${base}/`} aria-label="Cobro Directo, inicio">
       <span class="logo" aria-hidden="true">
@@ -10,31 +19,61 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </span>
       <span>Cobro Directo</span>
     </a>
-    <nav aria-label="Principal">
-      <a href={`${base}/#como-funciona`}>Cómo funciona</a>
-      <a href={`${base}/calculadora/`}>Calculadora</a>
-      <a class="secundaria" href={`${base}/#video`}>Video</a>
-      <a class="secundaria" href={`${base}/#que-hace`}>Qué hace</a>
-      <a href={`${base}/proyeccion/`}>Proyección</a>
-      <a class="destacada" href="https://github.com/Pep1n0-pro/cobro-directo-odoo">Código</a>
+    <nav class="palabras" aria-label="Principal">
+      {LIGAS.map((l) => <a href={l.h}>{l.t}</a>)}
     </nav>
+    <div class="derecha">
+      <a class="boton boton-verde boton-nav" href="https://cobro.calzadoteran.com.mx">Probar la demo</a>
+      <button type="button" class="menu-boton" aria-expanded="false" aria-controls="hoja-menu" data-menu>
+        <span class="visualmente-oculto">Menú</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="hoja" id="hoja-menu" hidden>
+    <nav aria-label="Menú">
+      {LIGAS.map((l) => <a href={l.h}>{l.t}</a>)}
+    </nav>
+    <a class="boton boton-verde boton-hoja" href="https://cobro.calzadoteran.com.mx">Probar la demo</a>
   </div>
 </header>
 
-<style>
-  .encabezado {
-    position: sticky; top: 0; z-index: 20;
-    background: rgb(11 18 32 / 0.78); backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgb(34 48 77 / 0.6);
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('[data-menu]');
+  const hoja = document.getElementById('hoja-menu');
+  if (boton && hoja) {
+    const cerrar = () => { hoja.hidden = true; boton.setAttribute('aria-expanded', 'false'); };
+    boton.addEventListener('click', () => {
+      const abrir = hoja.hidden;
+      hoja.hidden = !abrir;
+      boton.setAttribute('aria-expanded', String(abrir));
+    });
+    hoja.addEventListener('click', cerrar);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
   }
-  .fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-  .marca { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
-  nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  nav a { text-decoration: none; color: var(--suave); padding: 8px 12px; border-radius: 999px; font-size: 0.95rem; }
-  nav a:hover { color: var(--texto); background: rgb(255 255 255 / 0.05); }
-  nav a.destacada { color: var(--texto); border: 1px solid var(--borde); }
-  .marca { white-space: nowrap; }
-  /* Pantallas medianas: solo lo principal, en un renglón. */
-  @media (max-width: 960px) { nav a.secundaria { display: none; } }
-  @media (max-width: 560px) { nav a:not(.destacada) { display: none; } }
+</script>
+
+<style>
+  .nav { position: fixed; inset: 0 0 auto; z-index: 10; height: var(--nav); background: var(--fondo); border-bottom: 1px solid var(--borde); }
+  .fila { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo { flex: none; display: inline-flex; }
+  .logo svg { width: 28px; height: 28px; max-width: none; }
+  .marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 500; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
+  .palabras { display: flex; gap: 28px; }
+  .palabras a, .hoja a { text-decoration: none; }
+  .palabras a { position: relative; font-size: 15px; font-weight: 500; color: var(--suave); white-space: nowrap; transition: color 150ms var(--ease); }
+  .palabras a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; scale: 0 1; transform-origin: left; transition: scale 150ms var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .palabras a:hover { color: var(--texto); } .palabras a:hover::after { scale: 1 1; } }
+  .derecha { display: flex; align-items: center; gap: 12px; }
+  .menu-boton { display: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--borde-2); background: transparent; color: var(--texto); cursor: pointer; place-items: center; }
+  .hoja { position: fixed; inset: var(--nav) 0 0; background: var(--fondo); border-top: 1px solid var(--borde); padding: 8px var(--gut); }
+  .hoja nav { display: grid; }
+  .hoja a { display: flex; align-items: center; height: 56px; font-size: 20px; font-family: var(--display); border-bottom: 1px solid var(--borde); }
+  @media (max-width: 1100px) {
+    .palabras { display: none; }
+    .menu-boton { display: grid; }
+  }
+  .boton-hoja { display: none; }
+  @media (max-width: 520px) { .boton-nav { display: none; } .boton-hoja { display: flex; width: 100%; margin-top: 24px; } }
+  @media (min-width: 1101px) { .hoja { display: none !important; } }
 </style>
