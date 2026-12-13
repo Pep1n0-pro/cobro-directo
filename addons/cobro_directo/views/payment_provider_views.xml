@@ -40,6 +40,7 @@
                     <field name="cd_qr_en_facturas"/>
                     <field name="cd_dias_vigencia_factura" invisible="not cd_qr_en_facturas"/>
                     <field name="cd_monto_maximo"/>
+                    <field name="cd_whatsapp_pedidos" placeholder="10 dígitos"/>
                 </group>
             </group>
         </field>

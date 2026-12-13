@@ -59,7 +59,8 @@ class CobroDirectoCobro(models.Model):
                             required=True, default="qr", readonly=True)
     origen = fields.Selection([("factura", "Factura"), ("pedido", "Pedido de venta"),
                                ("pos", "Punto de venta"), ("portal", "Liga de pago"),
-                               ("impreso", "Factura impresa o correo")],
+                               ("impreso", "Factura impresa o correo"),
+                               ("en_linea", "Pago en línea (pedido desde el celular, portal)")],
                               readonly=True)
     estado = fields.Selection(ESTADOS, default="pendiente", required=True, readonly=True,
                               tracking=True, index=True)
@@ -135,11 +136,12 @@ class CobroDirectoCobro(models.Model):
     @api.model
     def _cd_crear(self, proveedor, *, monto, origen, partner, move=None, order=None, tipo="qr",
                   telefono=None, vigencia_segundos=None, concepto=None, con_transaccion=True,
-                  company=None, nombre_doc=None, valores_extra=None):
+                  company=None, nombre_doc=None, valores_extra=None, transaccion=None):
         """Crea el cobro en pey (o simulado) y, para facturas y pedidos, su transacción de pago.
 
         En el punto de venta (con_transaccion=False) no se crea transacción: la venta registra su
         propio pago al cerrar la caja y crear otro contaría el dinero dos veces.
+        En el pago en línea de Odoo (`transaccion`), la transacción ya existe: el cobro se liga a ella.
         """
         proveedor.ensure_one()
         if proveedor.code != CODIGO or proveedor.state not in ("enabled", "test"):
@@ -156,8 +158,8 @@ class CobroDirectoCobro(models.Model):
             proveedor._cd_secreto()  # el secreto de simulación debe existir antes de simular el pago
 
         vigencia = vigencia_segundos or proveedor._cd_expiracion_segundos()
-        transaccion = self.env["payment.transaction"]
-        if con_transaccion:
+        transaccion = transaccion or self.env["payment.transaction"]
+        if con_transaccion and not transaccion:
             transaccion = self._cd_crear_transaccion(proveedor, a_pesos(centavos), partner, move, order)
         nombre_doc = nombre_doc or (documento.name if documento else "")
         cobro = self.create({

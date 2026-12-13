@@ -30,6 +30,7 @@ No es un producto oficial de pey ni de Banxico.
         "views/cobro_views.xml",
         "views/documentos_views.xml",
         "views/pagina_pago_templates.xml",
+        "views/pago_en_linea_templates.xml",
         "views/report_invoice.xml",
         "data/payment_method_data.xml",
         "data/payment_provider_data.xml",

@@ -79,6 +79,26 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Usuario `demo` probado: carga las dos cajas, crea cobros reales de $0.01 en la caja y en una factura, y no puede ver ni cambiar el proveedor.
   - Revisado: ninguna llave del `.env` aparece en el historial de git.
   - 65 pruebas de Odoo pasan.
+- **Pide y paga desde el celular (12-dic, idea de Fernando):** módulo `cobro_directo_pedidos`.
+  - QR pegado en el mostrador → menú en el celular → **Pagar** → página de CoDi (QR o cobro al mismo celular) → webhook firmado → pedido **pagado** en la caja → «Estamos preparando su orden» con su número.
+  - La página de pago muestra grande el **número para recoger** (el que anuncia la caja, p. ej. «S2»).
+  - Botón **Avisar al negocio por WhatsApp** (si el proveedor tiene el número), con liga a un comprobante en Odoo para que el negocio confirme que el pago es real.
+  - CoDi entra al pago en línea estándar de Odoo; «Pagar ahora» del portal debería funcionar igual, pero no está probado.
+  - Con dinero real, un pedido mayor al tope muestra un aviso claro al cliente; y hay un límite general de 20 cobros al celular por hora desde la página.
+  - Probado en una copia de la base (modo de prueba) en el navegador: pedido de $0.01 → QR → pago → verde → la caja lo muestra pagado. Instalado en la demo para la Panadería (producción, tope $0.01). No se pide el nombre del cliente: el ajuste de Odoo que lo pide obligaría a capturarlo en cada venta de la caja.
+  - 70 pruebas de Odoo (5 nuevas).
+  - **Recordar el número:** si el cliente lo pide, su celular se guarda en su propio teléfono; la siguiente vez el cobro le llega solo a la app del banco (una sola vez por pedido). Se puede olvidar desde la misma página.
+  - **Tres negocios de ejemplo con fotos de licencia libre** (créditos en `addons/calzado_teran_demo/static/img/fotos/CREDITOS.md`): Panadería La Vecina, **Cine Luna** (dulcería, «pide desde tu butaca») y **Barra Umi · Sushi**. Cada uno con su portada del menú, CoDi en la caja, pedido desde el celular y un producto de $0.01. En la demo las tres cajas quedaron abiertas para recibir pedidos.
+  - QR de mostrador para imprimir en `respaldos/` (fuera de git).
+  - 71 pruebas de Odoo pasan (todos los módulos juntos).
+- **Entrega y descuento (12-dic):**
+  - Usuario del jurado `jurado@cobrodirecto.demo` (sin permisos de administrador; contraseña puesta por Fernando). Textos para el Portal en `docs/entrega.md`; guion de máximo 3:00 en `docs/guion_video.md`; README al estilo de una entrega. Enfoque: CoDi en el punto de venta; Odoo porque es de código abierto, y el motor se puede llevar a cualquier otro.
+  - **Descuento por pagar con CoDi** (módulo opcional `cobro_directo_descuento`, idea de Fernando): al elegir CoDi en la caja se agrega solo el descuento; si se quita el pago CoDi, se quita el descuento. Probado en una copia: Media suela $280 → $271.60 con 3%, QR por $271.60, y de vuelta a $280 al quitar el pago. Activo en la demo solo en «Mostrador Terán» (en las otras cajas se paga con productos de $0.01 y el 3% redondea a cero).
+  - La demo ya no depende de la carpeta compartida de Windows: el túnel lee su configuración de un volumen de Docker.
+  - 73 pruebas de Odoo pasan.
+  - Impresora de tickets de la compu arreglada (apuntaba a un puerto USB viejo) y renombrada «Tickets»; es la predeterminada.
+  - README revisado contra la demo: el botón de WhatsApp del pedido es opcional y está apagado en la demo (no hay número del negocio); en la compu la caja imprime con la ventana del navegador (sin ventana con `--kiosk-printing`); menús con sus nombres reales de Community; «Siguientes pasos» y «Qué existía antes» en palabras sencillas. El usuario del jurado ve facturación, ventas, punto de venta y Cobros CoDi, y no puede abrir el proveedor.
+  - Sin probar todavía: que el ticket del pedido del celular salga en papel, y «Pagar ahora» del portal.
 
 ## En qué voy
 - Todo el alcance está hecho y probado, incluido un pago real de $0.01.

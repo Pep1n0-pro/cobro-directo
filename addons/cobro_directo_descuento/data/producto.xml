@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- La línea de descuento del ticket (la agrega la caja al elegir CoDi) -->
+    <record id="producto_descuento_codi" model="product.product">
+        <field name="name">Descuento por pagar con CoDi</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+</odoo>

@@ -161,7 +161,8 @@
                     es responsable de los datos personales que se usan para cobrarte con CoDi.</p>
                 <h2>Qué datos usamos</h2>
                 <ul>
-                    <li>Tu número de celular, solo si pides que te mandemos el cobro a la app de tu banco.</li>
+                    <li>Tu número de celular, solo si pides que te mandemos el cobro a la app de tu banco. Si marcas
+                        «Recordar mi número», además se guarda en tu propio celular para la próxima vez; lo puedes borrar ahí mismo.</li>
                     <li>Los datos de tu factura o pedido: nombre y monto.</li>
                     <li>Los datos del pago que nos informan CoDi y pey: monto, fecha, clave de rastreo y, si vienen
                         en el aviso, los de la cuenta que paga.</li>
