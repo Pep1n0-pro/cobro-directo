@@ -98,6 +98,8 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - 73 pruebas de Odoo pasan.
   - Impresora de tickets de la compu arreglada (apuntaba a un puerto USB viejo) y renombrada «Tickets»; es la predeterminada.
   - README revisado contra la demo: el botón de WhatsApp del pedido es opcional y está apagado en la demo (no hay número del negocio); en la compu la caja imprime con la ventana del navegador (sin ventana con `--kiosk-printing`); menús con sus nombres reales de Community; «Siguientes pasos» y «Qué existía antes» en palabras sencillas. El usuario del jurado ve facturación, ventas, punto de venta y Cobros CoDi, y no puede abrir el proveedor.
+  - **Pide y paga con dinero real:** Fernando pagó un pedido de $0.01 desde su celular y quedó pagado; también dos cobros de $0.01 en la caja.
+  - Licencia **MIT** (© Fernando Terán). El repositorio se hace público el día de la entrega.
   - Sin probar todavía: que el ticket del pedido del celular salga en papel, y «Pagar ahora» del portal.
 
 ## En qué voy
@@ -128,9 +130,9 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
    - `PEY_WEBHOOK_SECRET=` → el secreto `whsec_…` del paso 1.
    - Avísame y yo cargo las dos al proveedor (cifradas), pruebo la conexión creando un QR de $0.01 que vence en 6 minutos y lo paso a producción con tope de $0.01.
 3. [x] **Pago real de $0.01** desde una app bancaria con CoDi, cuando la tengas: la factura «Prueba de cobro ($0.01)» o la caja del punto de venta.
-4. [ ] (Opcional) Decidir si los jueces entran a Odoo con un usuario de demostración.
+4. [x] Usuario para los jueces: `jurado@cobrodirecto.demo`.
    - Desde el 9-dic existe el usuario **`demo`** (lo pidió Fernando para enseñarlo desde otro aparato). Puede usar las cajas, las facturas y los pedidos, y cobrar con CoDi. No puede cambiar ajustes ni ver la llave de pey. La contraseña es corta y la sabe Fernando.
-   - Como la página está en internet, conviene apagarlo (Ajustes → Usuarios → archivar) cuando ya no se use.
+   - Archivado el 12-dic (la página está en internet); se puede reactivar en Ajustes → Usuarios.
 
 Para entrar a Odoo: https://cobro.calzadoteran.com.mx (o http://localhost:8069 en esta PC), usuario `admin`. La contraseña está en el `.env`, renglón `ODOO_ADMIN_PASSWORD`.
 

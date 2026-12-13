@@ -13,7 +13,7 @@ Agrega al Punto de Venta un método de pago "CoDi":
     "category": "Sales/Point of Sale",
     "author": "Cobro Directo para Odoo",
     "website": "https://github.com/Pep1n0-pro/cobro-directo-odoo",
-    "license": "LGPL-3",
+    "license": "Other OSI approved licence",
     "depends": ["point_of_sale", "cobro_directo"],
     "data": [
         "views/pos_payment_method_views.xml",

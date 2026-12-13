@@ -17,7 +17,7 @@ No es un producto oficial de pey ni de Banxico.
     "category": "Sales/Point of Sale",
     "author": "Cobro Directo para Odoo",
     "website": "https://github.com/Pep1n0-pro/cobro-directo-odoo",
-    "license": "LGPL-3",
+    "license": "Other OSI approved licence",
     "depends": ["cobro_directo_pos", "pos_discount"],
     "data": [
         "data/producto.xml",
