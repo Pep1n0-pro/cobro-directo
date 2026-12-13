@@ -2,7 +2,7 @@
 
 - **Demo:** https://cobro.calzadoteran.com.mx
 - **Usuario:** `jurado@cobrodirecto.demo` (la contraseña viene en las instrucciones de la entrega).
-- **Video (2:41):** https://youtu.be/goMNHMuEPTs
+- **Video (2:36):** https://youtu.be/peHCri9ReOg
 - **Menús de «Pide y paga»** (se abren en el celular, sin iniciar sesión):
   - Cine Luna: https://cobro.calzadoteran.com.mx/pos-self/4?access_token=2fdbbdf6285b4b7a
   - Panadería La Vecina: https://cobro.calzadoteran.com.mx/pos-self/2?access_token=388792c0b2cd4cec
