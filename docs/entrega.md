@@ -74,7 +74,7 @@ Todo el código del repositorio se escribió durante el hackatón (desde el 8 de
 
 - **Odoo 19 Community** y sus módulos oficiales (contabilidad, ventas, punto de venta, pagos en línea, pedido desde el celular), PostgreSQL, Docker y cloudflared. `payment_stripe` y `pos_mercado_pago` se usaron como referencia de patrones; no se copió su código.
 - El skill `pey-codi-integration` (licencia MIT, de Dante Robles), documentación para el asistente de código.
-- La app Android «Puente de impresión» y la conversión de tickets a ESC/POS del ERP de Calzado Terán, de Fernando Terán. El módulo `pos_puente_impresion` reescribe esa conversión para Odoo; la app no está en el repositorio.
+- La app Android «Puente de impresión», que Fernando Terán hizo antes para el sistema de su negocio (manda los tickets de la tableta a la impresora térmica), y su forma de convertir tickets en comandos de impresora (ESC/POS). El módulo `pos_puente_impresion` sí es del hackatón: lleva el ticket de la caja de Odoo a esa app. La app no está en el repositorio.
 - El logo de Calzado Terán, propiedad del negocio.
 - Fotos de los productos de ejemplo: licencia libre (CC BY y CC BY-SA) de Wikimedia Commons y Flickr; autor y licencia de cada una en `addons/calzado_teran_demo/static/img/fotos/CREDITOS.md`.
 - «Panadería La Vecina», «Cine Luna» y «Barra Umi · Sushi» son negocios ficticios de la demo.
@@ -88,7 +88,7 @@ Todo el código del repositorio se escribió durante el hackatón (desde el 8 de
 2. Toca «Ordenar ahora» y agrega **«Palomitas de prueba ($0.01)»** o **«Boleto de prueba · Sala 1 · Función 19:30 ($0.01)»** (en la panadería, «Pan de prueba ($0.01)»; en el sushi, «Pieza de prueba ($0.01)»). Toca «Pagar» dos veces.
 3. En la pantalla de pago elige **CoDi** y toca «Pagar». Se abre la página de Cobro Directo con el QR y tu número para recoger.
 4. Si estás en el mismo celular, escribe tu número en «¿Estás pagando desde este mismo celular?»: te llega la solicitud de cobro a la app de tu banco. Si tienes otro dispositivo, escanea el QR con tu banco.
-5. Al pagar, la página se pone verde sola y te lleva a «Estamos preparando su orden» con tu número. En Odoo, la caja muestra el pedido pagado; si la caja está abierta con impresora, el ticket (o el boleto) sale solo.
+5. Al pagar, la página se pone verde sola y te lleva a «Estamos preparando su orden» con tu número. En Odoo, el pedido aparece pagado en la caja; si la caja está abierta en un aparato con impresora, manda a imprimir el ticket (o el boleto).
 6. Si marcaste «Recordar mi número», el siguiente pedido te manda el cobro solo.
 7. Si pides algo de más de $0.01, la página avisa que el negocio está en pruebas y no cobra nada.
 
@@ -105,7 +105,7 @@ Todo el código del repositorio se escribió durante el hackatón (desde el 8 de
 3. «Imprimir» muestra el PDF con el recuadro «Paga con CoDi».
 4. Al pagar, la factura queda pagada y conciliada sola, sin capturar nada.
 
-**4. Tablero.** Facturación → Clientes → Cobros CoDi (o Ventas → Pedidos → Cobros CoDi): cobros pagados, pendientes y vencidos, con totales.
+**4. Tablero.** Facturación → Clientes → Cobros CoDi (o Ventas → Órdenes → Cobros CoDi): cobros pagados, pendientes y vencidos, con totales.
 
 **Seguridad que se puede comprobar.**
 - Un aviso sin firma a `https://cobro.calzadoteran.com.mx/cobro-directo/webhook` responde 401.

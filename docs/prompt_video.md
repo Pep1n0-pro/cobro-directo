@@ -18,7 +18,7 @@ LA IDEA CENTRAL
 Los negocios cobran con su punto de venta: con terminal pagan comisión y con transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo mete CoDi (vía la API de pey) en el punto de venta: el cliente paga desde la app de su banco, el dinero llega directo al negocio y el sistema confirma el pago solo (webhook firmado de pey). Lo hice sobre Odoo porque es de código abierto, pero el motor que habla con pey está separado y se puede llevar a cualquier punto de venta.
 
 LO NUEVO QUE TIENE QUE SALIR
-1. Pide y paga desde el celular (lo más original): un QR pegado en el mostrador abre el menú en el celular del cliente; pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. La caja abierta imprime sola el ticket del pedido.
+1. Pide y paga desde el celular (lo más original): un QR pegado en el mostrador abre el menú en el celular del cliente; pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. La caja abierta manda a imprimir el ticket del pedido.
 2. Tres giros de ejemplo, cada uno con fotos y portada:
    - Panadería La Vecina: "se acaba la fila; el cliente pide mientras escoge y solo pasa a recoger".
    - Barra Umi · Sushi: "los pedidos entran solos y pagados; una sola persona puede cocinar y entregar sin manejar dinero".
@@ -56,7 +56,7 @@ QUÉ TENGO PARA GRABAR
 - Demo: https://cobro.calzadoteran.com.mx (las cuatro cajas abiertas: Mostrador Terán, Panadería La Vecina, Cine Luna y Barra Umi · Sushi).
 - QR de mostrador listos para imprimir: respaldos/qr_mostrador_panaderia.png, qr_mostrador_cine.png y qr_mostrador_sushi.png (carpeta del proyecto, fuera de git).
 - Impresora de tickets en la compu: se llama "Tickets" (USB). En la sucursal: la tableta con la app Puente y la impresora de red.
-- Para que el boleto salga solo: la caja del Cine Luna tiene que estar abierta en el aparato que tiene la impresora.
+- Para que el boleto se imprima: la caja del Cine Luna tiene que estar abierta y en pantalla en la compu que tiene la impresora. En un navegador normal sale la ventana de imprimir (le doy «Imprimir»). Para que salga sin ventana: abrir la caja en Edge con --kiosk-printing en un perfil aparte ("Tickets" ya es la impresora predeterminada) y probar antes reimprimiendo un ticket viejo.
 - Celular con Banco Azteca (CoDi) y grabación de pantalla.
 - Guion completo en el repo: docs/guion_video.md. Textos de la entrega: docs/entrega.md.
 

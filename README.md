@@ -72,7 +72,7 @@ addons/
 ├── cobro_directo_pedidos/    Pide y paga: pedido desde el celular (QR en el mostrador) pagado con CoDi
 ├── cobro_directo_descuento/  Descuento automático en la caja al pagar con CoDi (opcional)
 ├── pos_puente_impresion/     Imprimir los tickets del POS en una tableta Android (app «Puente de impresión»)
-└── calzado_teran_demo/       Datos de demostración de una reparadora de calzado (y una panadería)
+└── calzado_teran_demo/       Datos de demostración: la reparadora Calzado Terán y tres negocios ficticios (panadería, cine y sushi)
 pruebas_motor/                Pruebas del motor (pytest, sin Odoo)
 ```
 
@@ -122,7 +122,7 @@ Los clientes de ejemplo **no tienen teléfono**. Así nunca se manda por error u
 
 ## Configuración del proveedor CoDi
 
-En Odoo: **Contabilidad → Configuración → Proveedores de pago → CoDi**.
+En Odoo: **Facturación → Configuración → Pagos en línea → Proveedores de pago → CoDi** (con la contabilidad de Enterprise, el menú se llama Contabilidad).
 
 | Campo | Qué poner |
 |---|---|
@@ -198,8 +198,10 @@ En la caja el QR dura menos (8 minutos por defecto, mínimo 6; se cambia en el p
 El módulo `pos_puente_impresion` (opcional) imprime los tickets del punto de venta, el recibo y el ticket del QR, directo en una impresora térmica de red o Bluetooth. Usa la app Android «Puente de impresión», que escucha en la misma tableta en `http://127.0.0.1:8765`.
 
 1. En la configuración de la caja, activa «Imprimir con la app Puente de impresión». Pon el nombre de la impresora como está en la app (`tickets`) y el ancho: 576 puntos para papel de 80 mm, 384 para 58 mm.
-2. Al abrir la caja, Odoo pregunta a la app si está y si tiene esa impresora. Si responde, el ticket se dibuja como imagen, se pasa a ESC/POS (imagen GS v 0 y corte) y se manda a la app. Si no responde (por ejemplo, en la compu), se imprime como siempre con el navegador.
+2. Al abrir la caja, Odoo pregunta a la app si está y si tiene esa impresora. Si responde, el ticket se dibuja como imagen, se convierte en comandos de impresora térmica (ESC/POS, con corte de papel) y se manda a la app. Si no responde (por ejemplo, en la compu), se imprime como siempre con el navegador.
 3. Si la app tiene una lista de «Páginas permitidas», agrega la dirección de tu Odoo.
+
+**En una compu** no hay app: la caja abre la ventana de imprimir del navegador. Para que imprima sin esa ventana, abre la caja en Edge o Chrome con la opción `--kiosk-printing` (en un perfil aparte) y deja la impresora de tickets como predeterminada de Windows.
 
 La caja de Odoo 19 necesita un navegador reciente: Chrome 122 o más nuevo. Con Chrome 101, la caja y la pantalla del cliente se quedan en blanco. En una tableta vieja (Android 8) funciona Firefox.
 
@@ -211,10 +213,10 @@ En el punto de venta **no se crea una transacción de pago aparte**: la venta re
 
 Módulo `cobro_directo_pedidos`. Une el pedido desde el celular de Odoo (`pos_self_order`) con CoDi:
 
-1. El negocio pega en el mostrador o en la mesa el QR de su caja (Punto de venta → Configuración → Pedido en línea).
+1. El negocio pega en el mostrador o en la mesa el QR de su caja (Punto de venta → Configuración → Ajustes, sección del menú QR → «Imprimir códigos QR»).
 2. El cliente lo escanea, elige del menú y toca **Pagar**: Odoo lo manda a la página de CoDi con el QR (o el cobro directo a su celular, si paga desde el mismo teléfono).
 3. Al llegar el webhook firmado de pey, la transacción se confirma por el flujo estándar de Odoo: el pedido queda **pagado**, la caja lo recibe y el cliente ve «Estamos preparando su orden» con su número.
-4. Si el negocio no tiene a nadie en la caja, el cliente puede avisarle por WhatsApp (campo «WhatsApp del negocio para pedidos» del proveedor CoDi). El mensaje lleva una liga a `/cobro-directo/comprobante/...` que confirma en Odoo que el pago es real.
+4. Opcional: si el negocio no tiene a nadie en la caja, el cliente puede avisarle por WhatsApp. El botón solo aparece si se llena el campo «WhatsApp del negocio para pedidos» del proveedor CoDi; en la demo pública está vacío, para no publicar un número. El mensaje lleva una liga a `/cobro-directo/comprobante/...` que confirma en Odoo que el pago es real.
 
 **Qué cambia en cada negocio.** El pedido ya llega pagado y confirmado por el banco, así que nadie tiene que estar cobrando:
 
@@ -222,7 +224,7 @@ Módulo `cobro_directo_pedidos`. Une el pedido desde el celular de Odoo (`pos_se
 - **Barra de sushi (o cualquier restaurante pequeño):** los pedidos entran solos y pagados; la caja queda como comanda. Una sola persona puede atender su negocio: cocinar y entregar, sin manejar dinero.
 - **Cine:** en lugar de kioscos de autoservicio o pantallas, el cliente pide y paga desde su celular, como en una página web pero directo a su banco, y recoge en dulcería. Lo único físico que hace falta es la impresora del ticket. La demo trae un **«Boleto de prueba · Sala 1 · Función 19:30 ($0.01)»** para imprimirlo como boleto.
 
-**El ticket de entrega.** Cuando un pedido del celular se paga, Odoo le avisa a la caja abierta y la caja imprime sola el ticket del pedido, con su número. Si en el mostrador hay una impresora de tickets (en la tableta, con la app «Puente de impresión»), el ticket sale sin que nadie toque nada: el negocio prepara el pedido y se lo entrega a quien muestre ese número, sin confusiones. Esto es del pedido desde el celular de Odoo; Cobro Directo lo dispara al confirmar el pago CoDi. Falta probarlo con la impresora de la sucursal.
+**El ticket de entrega.** Cuando un pedido del celular se paga, Odoo le avisa a la caja abierta y la caja manda a imprimir el ticket del pedido, con su número (si la caja no está en pantalla, lo imprime en cuanto se vuelve a ver). Con una impresora de tickets en el mostrador, el negocio prepara el pedido y se lo entrega a quien muestre ese número, sin confusiones. En la tableta, con la app «Puente de impresión», sale directo; en una compu sale con la ventana de imprimir del navegador, o directo con `--kiosk-printing` (ver arriba). Esto es del pedido desde el celular de Odoo; Cobro Directo lo dispara al confirmar el pago CoDi. Todavía no lo probamos en papel con un pedido pagado.
 
 Para activarlo en una caja: `env["pos.config"].browse(<id>).cd_activar_pide_y_paga()` (publica el proveedor CoDi, crea el método «CoDi en línea» y pone el pedido desde el celular para recoger en el mostrador). La página de CoDi entra por el pago en línea estándar de Odoo, así que también debería servir para «Pagar ahora» del portal (eso no está probado todavía).
 
@@ -244,7 +246,7 @@ Al **publicar** una factura (y otra vez al **enviarla**), se prepara un QR de Co
 
 ## Vista de cobros
 
-Todos los cobros están en **Contabilidad → Clientes → Cobros CoDi** (también en Ventas). Es un tablero por estado (Pendiente, Pagado, Vencido, Monto distinto…) con el total de cada columna. También hay lista, tabla dinámica y gráfica por día. Los avisos recibidos están en Configuración → Avisos de pey.
+Todos los cobros están en **Facturación → Clientes → Cobros CoDi** (también en Ventas → Órdenes). Es un tablero por estado (Pendiente, Pagado, Vencido, Monto distinto…) con el total de cada columna. También hay lista, tabla dinámica y gráfica por día. Los avisos recibidos están en Configuración → Avisos de pey.
 
 ## Publicar con HTTPS (túnel de Cloudflare)
 
@@ -294,10 +296,10 @@ docker compose up -d odoo
 
 ## Siguientes pasos (fuera del alcance del hackatón)
 
-- **Complemento de pago (CFDI de recepción de pagos) del SAT**: al conciliar un pago CoDi de una factura PPD, timbrar el complemento con `l10n_mx_edi` (Enterprise) o con un PAC. El pago ya trae fecha, monto y clave de rastreo.
-- **Multiempresa completa**: hoy hay un proveedor y un webhook por base de datos. Faltan un proveedor y una llave por empresa, y enrutar el webhook por `apiKeyId` (modelo B del skill de pey) o usar una cuenta CLABE por empresa (`bankAccountId`, modelo A).
-- **Verificación con el CEP de Banxico**: con la clave de rastreo que ya se guarda en cada pago, descargar el Comprobante Electrónico de Pago y adjuntarlo como evidencia.
-- **Reembolsos**: la API de pey todavía no ofrece devoluciones. Hoy los pagos duplicados o de más quedan como saldo a favor, con una actividad para devolverlos a mano.
+- **Complemento de pago del SAT**: cuando una factura se paga después de emitida (método PPD), el SAT pide timbrar un «complemento de pago». El pago CoDi ya trae fecha, monto y clave de rastreo; falta timbrarlo, con la facturación electrónica de Odoo Enterprise (`l10n_mx_edi`) o con un PAC.
+- **Varias empresas en el mismo Odoo**: hoy cada base de datos usa una sola cuenta de pey (una llave y un webhook), así que todo se cobra a la misma cuenta bancaria; las cuatro cajas de la demo son de la misma empresa. Para que cada empresa cobre a su propia cuenta habría que guardar una llave de pey por empresa y, al llegar el aviso, saber de cuál es (pey manda el `apiKeyId`), o usar una sola llave con una cuenta CLABE por empresa (`bankAccountId`). Las dos formas necesitan varias llaves o cuentas de pey para probarse.
+- **Comprobante de Banxico (CEP)**: con la clave de rastreo que ya se guarda en cada pago, bajar de Banxico el comprobante oficial de la transferencia y adjuntarlo al pago como prueba.
+- **Devoluciones**: la API de pey todavía no permite devolver un pago. Hoy, si alguien paga de más o dos veces, queda como saldo a favor con una actividad para devolverlo a mano.
 
 ## Pruebas automáticas
 
@@ -321,7 +323,7 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 - El skill [`pey-codi-integration`](https://github.com/danterobles/pey-skill-codi) (licencia MIT, de Dante Robles), guardado en `.claude/skills/`. Es documentación para el asistente de código, no código del módulo.
 - El **logo de Calzado Terán**, propiedad del negocio, usado en los datos de demostración.
 - **Fotos de los productos de ejemplo** (panadería, cine y sushi): de licencia libre (CC BY, CC BY-SA), de Wikimedia Commons y Flickr, encontradas con Openverse. Se recortaron y redujeron; las portadas combinan una foto con texto. Autor, licencia y liga de cada una en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md).
-- La app Android **«Puente de impresión»** y la conversión de tickets a ESC/POS (imagen GS v 0 y corte) del ERP de Calzado Terán, ambos de Fernando Terán. `pos_puente_impresion` reescribe esa conversión para el punto de venta de Odoo y habla con la app; la app no está en este repositorio.
+- La app Android **«Puente de impresión»**, que Fernando Terán hizo antes para el sistema de su negocio: recibe tickets en la misma tableta y los manda a la impresora térmica. También la forma de convertir un ticket en comandos de impresora (ESC/POS) de ese sistema. El módulo `pos_puente_impresion` sí se escribió en el hackatón: toma el ticket de la caja de Odoo, lo convierte de la misma forma y se lo pasa a la app. La app no está en este repositorio.
 
 ## Equipo
 
