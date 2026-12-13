@@ -1,8 +1,8 @@
 ---
-// Inicio. Fase 0: portada, video, qué hace y pruebas reales.
-// La escena animada del mostrador (con selector de giros) y la calculadora llegan en las siguientes fases.
+// Inicio: portada, la escena del mostrador (con selector de giros), video, qué hace y pruebas reales.
 import Base from '../layouts/Base.astro';
 import Video from '../components/Video.astro';
+import Escena from '../components/Escena.astro';
 
 const QUE_HACE = [
   { titulo: 'En la caja', texto: 'Método de pago CoDi en el punto de venta: el QR en la pantalla del cliente, impreso en el ticket o como cobro directo a su celular. Al pagarse, aviso verde, campanita y la venta se valida sola.' },
@@ -18,13 +18,16 @@ const QUE_HACE = [
       <h1>Cobra con CoDi en tu punto de venta.</h1>
       <p class="sub">El cliente paga desde la app de su banco, el dinero llega directo a tu cuenta <strong>sin comisión</strong> y la venta se confirma sola. Nadie revisa el banco.</p>
       <div class="acciones">
-        <a class="boton boton-verde" href="#video">Ver el video (2:36)</a>
+        <a class="boton boton-verde" href="#como-funciona">Ver cómo funciona</a>
+        <a class="boton boton-borde" href="#video">Video (2:36)</a>
         <a class="boton boton-borde" href="https://cobro.calzadoteran.com.mx">Probar la demo</a>
         <a class="boton boton-borde" href="https://github.com/Pep1n0-pro/cobro-directo-odoo">Código abierto (MIT)</a>
       </div>
       <p class="nota">La demo está en producción con dinero real y un tope de $0.01 por cobro. <a href="https://github.com/Pep1n0-pro/cobro-directo-odoo/blob/main/docs/como_probarlo.md">Cómo probarlo</a>.</p>
     </div>
   </section>
+
+  <Escena />
 
   <section id="video" class="seccion seccion-video">
     <div class="ancho">

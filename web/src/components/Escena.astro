@@ -1,0 +1,405 @@
+---
+// La escena del mostrador: el recorrido de un pedido pagado con CoDi, del QR a la caja en verde.
+// Una sola escena para los tres giros; el selector cambia decorado, menú, montos y el último paso.
+//
+// Escritorio y celular: la escena se queda fija y cada paso avanza al bajar (o con «Verlo solo», que la reproduce).
+// Sin JS: la escena se ve completa (último paso) y los pasos en lista. Con «reducir movimiento»: sin animaciones.
+import { GIROS, PASOS } from '../lib/giros';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const img = (f: string) => `${base}/img/${f}`;
+---
+<section id="como-funciona" class="seccion escena-sec" data-escena data-giro="cine">
+  <div class="ancho cabeza">
+    <p class="ceja">Cómo funciona</p>
+    <h2 class="titulo-seccion">Del QR a la caja en verde, sin que nadie cobre.</h2>
+    <p class="entrada">El mismo recorrido sirve para cualquier giro. Elige uno y baja: el cliente pide y paga desde su celular, y el pedido llega pagado a la caja.</p>
+    <div class="giros" role="group" aria-label="Elige un giro">
+      {GIROS.map((g) => (
+        <button type="button" class="giro" data-elegir={g.id} aria-pressed={g.id === 'cine' ? 'true' : 'false'}>{g.etiqueta}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="ancho recorrido">
+    <div class="columna-escena">
+      <div class="escenario" data-paso="6" aria-hidden="true">
+        {/* Pared y letrero del negocio */}
+        <div class="pared"></div>
+        {GIROS.map((g) => <p class="letrero-neg" data-solo={g.id}>{g.negocio}</p>)}
+        {GIROS.map((g) => (
+          <ul class="vitrina" data-solo={g.id}>
+            {g.menu.slice(0, 3).map((p) => <li><img src={img(`${p.foto}.jpg`)} alt="" loading="lazy" /></li>)}
+          </ul>
+        ))}
+
+        {/* pey y las comprobaciones */}
+        <div class="pey">
+          <span class="pey-logo">pey</span>
+          <span class="pey-texto">aviso firmado</span>
+        </div>
+        <ul class="checks">
+          <li style="--d:.5s">✓ Firma verificada</li>
+          <li style="--d:1s">✓ Monto confirmado con la API</li>
+        </ul>
+        <svg class="red" viewBox="0 0 160 110" preserveAspectRatio="none">
+          <path class="ruta-base" d="M137 62 C 130 30, 100 14, 80 12 C 60 12, 34 22, 26 44" />
+          <path class="ruta" pathLength="1" d="M137 62 C 130 30, 100 14, 80 12 C 60 12, 34 22, 26 44" />
+          <circle class="pulso" r="1.6">
+            <animateMotion dur="1.4s" begin="indefinite" fill="freeze" path="M137 62 C 130 30, 100 14, 80 12 C 60 12, 34 22, 26 44" />
+          </circle>
+        </svg>
+
+        {/* Mostrador */}
+        <div class="mostrador"></div>
+
+        {/* Caja (punto de venta) */}
+        <div class="caja">
+          <div class="pantalla-caja">
+            <div class="barra-caja">
+              <span>Caja</span>
+              {GIROS.map((g) => <span class="neg" data-solo={g.id}>{g.negocio}</span>)}
+              <span class="campana">🔔</span>
+            </div>
+            <div class="cuerpo-caja">
+              <p class="titulo-lista">Pedidos del celular</p>
+              <p class="fila vieja"><b>S3</b><span>Pagado</span></p>
+              {GIROS.map((g) => (
+                <p class="fila nueva" data-solo={g.id}><b>S4</b><span class="que">{g.elegido}</span><span>{g.monto}</span><span class="ok">Pagado ✓</span></p>
+              ))}
+              <p class="espera">Esperando pedidos…</p>
+            </div>
+            <div class="aviso-verde"><span class="palomita">✓</span> ¡Pago recibido! · S4</div>
+          </div>
+          <div class="pie-caja"></div>
+        </div>
+
+        {/* Impresora y lo que sale */}
+        <div class="impresora">
+          <div class="salida">
+            {GIROS.map((g) => (
+              <div class={`ticket ticket-${g.id}`} data-solo={g.id}>
+                <p class="tipo">{g.ticket.tipo}</p>
+                {g.ticket.lineas.map((l) => <p>{l}</p>)}
+              </div>
+            ))}
+          </div>
+          <div class="cuerpo-impresora"><span class="ranura"></span></div>
+        </div>
+
+        {/* Letrero con el QR del mostrador */}
+        <div class="qr-letrero">
+          {GIROS.map((g) => (
+            <div class="qr-cara" data-solo={g.id}>
+              <p class="qr-lema">{g.lema}</p>
+              <img src={img(`qr_${g.id}.svg`)} alt="" width="120" height="120" loading="lazy" />
+              <p class="qr-pie">Paga con <b>CoDi</b></p>
+            </div>
+          ))}
+        </div>
+
+        {/* El celular del cliente */}
+        <div class="celular">
+          <div class="pantalla-cel">
+            <div class="vista v-camara">
+              {GIROS.map((g) => <img class="qr-visto" data-solo={g.id} src={img(`qr_${g.id}.svg`)} alt="" loading="lazy" />)}
+              <span class="marco-scan"></span><span class="laser"></span>
+              <p class="cap">Escaneando…</p>
+            </div>
+            {GIROS.map((g) => (
+              <div class="vista v-menu" data-solo={g.id}>
+                <p class="cel-titulo">{g.negocio}</p>
+                <ul class="productos">
+                  {g.menu.map((p, i) => (
+                    <li class={i === 0 ? 'elegido' : ''}><img src={img(`${p.foto}.jpg`)} alt="" loading="lazy" /><span>{p.nombre}</span><b>{p.precio}</b></li>
+                  ))}
+                </ul>
+                <p class="cel-boton">Pagar {g.monto}</p>
+              </div>
+            ))}
+            {GIROS.map((g) => (
+              <div class="vista v-banco" data-solo={g.id}>
+                <p class="banco-barra">Tu banco</p>
+                <p class="banco-codi">Cobro CoDi</p>
+                <p class="banco-a">{g.negocio}</p>
+                <p class="banco-monto">{g.monto}</p>
+                <p class="banco-concepto">Pedido S4</p>
+                <p class="cel-boton">Aceptar</p>
+              </div>
+            ))}
+            <div class="vista v-listo"><span class="palomita grande">✓</span><p>Pago enviado</p></div>
+            <div class="vista v-orden">
+              <span class="palomita grande">✓</span>
+              <p>Estamos preparando su orden</p>
+              <p class="num-orden">S4</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controles">
+        <button type="button" class="boton boton-borde reproducir" data-reproducir>▶ Verlo solo</button>
+        <div class="puntos" role="group" aria-label="Ir a un paso">
+          {[1, 2, 3, 4, 5, 6].map((n) => <button type="button" class="punto" data-ir={n} aria-label={`Paso ${n}`}></button>)}
+        </div>
+      </div>
+    </div>
+
+    <ol class="pasos">
+      {PASOS.map((p, i) => (
+        <li class="paso" data-n={i + 1}>
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{p.titulo}</h3>
+          <p>{p.texto}</p>
+        </li>
+      ))}
+      <li class="paso" data-n="6">
+        <span class="num">06</span>
+        {GIROS.map((g) => (
+          <div data-solo={g.id}><h3>{g.final.titulo}</h3><p>{g.final.texto}</p></div>
+        ))}
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  const sec = document.querySelector<HTMLElement>('[data-escena]');
+  if (sec) {
+    const esc = sec.querySelector<HTMLElement>('.escenario')!;
+    const pasos = [...sec.querySelectorAll<HTMLElement>('.paso')];
+    const puntos = [...sec.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+    const botonAuto = sec.querySelector<HTMLButtonElement>('[data-reproducir]')!;
+    const movimiento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let actual = 0;
+    let auto: number | undefined;
+
+    const ir = (n: number) => {
+      if (n === actual) return;
+      actual = n;
+      esc.dataset.paso = String(n);
+      pasos.forEach((p) => p.classList.toggle('activo', Number(p.dataset.n) === n));
+      puntos.forEach((b) => b.setAttribute('aria-current', Number(b.dataset.ir) === n ? 'step' : 'false'));
+      if (n === 4 && movimiento) (esc.querySelector('animateMotion') as SVGAnimationElement | null)?.beginElement();
+    };
+    esc.dataset.paso = '0';
+    actual = -1; ir(0);
+
+    const parar = () => { if (auto !== undefined) { clearInterval(auto); auto = undefined; botonAuto.textContent = '▶ Verlo solo'; } };
+    botonAuto.addEventListener('click', () => {
+      if (auto !== undefined) return parar();
+      let n = actual >= 6 || actual < 1 ? 1 : actual + 1;
+      ir(n);
+      botonAuto.textContent = '⏸ Pausar';
+      auto = window.setInterval(() => { n += 1; if (n > 6) return parar(); ir(n); }, 2600);
+    });
+    puntos.forEach((b) => b.addEventListener('click', () => { parar(); ir(Number(b.dataset.ir)); }));
+
+    // El giro: cambia decorado, menú, montos y el último paso.
+    sec.querySelectorAll<HTMLButtonElement>('[data-elegir]').forEach((b) => b.addEventListener('click', () => {
+      sec.dataset.giro = b.dataset.elegir!;
+      sec.querySelectorAll('[data-elegir]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    }));
+
+    // Al bajar: manda el último paso cuyo número ya pasó la línea de lectura
+    // (a media pantalla en escritorio; más abajo en celular, donde la escena ocupa la parte de arriba).
+    const celular = matchMedia('(max-width: 959px)');
+    const numeros = pasos.map((p) => p.querySelector<HTMLElement>('.num')!);
+    let pendiente = false;
+    const calcular = () => {
+      pendiente = false;
+      const linea = innerHeight * (celular.matches ? 0.7 : 0.5);
+      let n = 0;
+      numeros.forEach((num, i) => { if (num.getBoundingClientRect().top <= linea) n = Number(pasos[i].dataset.n); });
+      ir(n);
+    };
+    addEventListener('scroll', () => {
+      parar();
+      if (!pendiente) { pendiente = true; requestAnimationFrame(calcular); }
+    }, { passive: true });
+    calcular();
+  }
+</script>
+
+<style>
+  /* ---------- Colores por giro ---------- */
+  [data-escena] { --acento: #a78bfa; --pared: #15122a; }
+  [data-escena][data-giro='panaderia'] { --acento: #f5b94a; --pared: #2a1d12; }
+  [data-escena][data-giro='sushi'] { --acento: #f87171; --pared: #1f1416; }
+  [data-escena]:not([data-giro='panaderia']) [data-solo='panaderia'],
+  [data-escena]:not([data-giro='sushi']) [data-solo='sushi'],
+  [data-escena]:not([data-giro='cine']) [data-solo='cine'] { display: none !important; }
+
+  .cabeza { margin-bottom: 28px; }
+  .giros { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .giro {
+    font: inherit; font-weight: 650; color: var(--suave); background: rgb(255 255 255 / .03);
+    border: 1px solid var(--borde); border-radius: 999px; padding: 10px 18px; cursor: pointer; min-height: 44px;
+  }
+  .giro[aria-pressed='true'] { color: #0b1220; background: var(--acento); border-color: var(--acento); }
+
+  /* ---------- Distribución ---------- */
+  .recorrido { display: grid; gap: 24px; }
+  .columna-escena { position: sticky; top: 64px; z-index: 2; background: var(--fondo); padding-block: 8px; }
+  .pasos { list-style: none; margin: 0; padding: 0; }
+  .paso { min-height: 70svh; display: flex; flex-direction: column; justify-content: center; padding: 20px 4px; opacity: .45; transition: opacity .35s; }
+  .paso.activo { opacity: 1; }
+  .paso .num { font-weight: 700; color: var(--acento); font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+  .paso h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin-top: 8px; }
+  .paso p { color: var(--suave); margin-top: 10px; max-width: 42ch; font-size: 1.05rem; }
+  @media (min-width: 960px) {
+    .recorrido { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 48px; }
+    .columna-escena { top: 88px; align-self: start; height: calc(100svh - 110px); display: flex; flex-direction: column; justify-content: center; background: none; }
+    .pasos { padding-top: 25svh; }
+    .paso { min-height: 80svh; }
+    .paso:last-child { min-height: 90svh; }
+  }
+  @media (max-width: 959px) {
+    .paso { background: none; }
+    .paso:first-child { padding-top: 34svh; }
+  }
+
+  /* ---------- Escenario (todo en porcentajes y cqw: escala con su ancho) ---------- */
+  .escenario {
+    position: relative; container-type: inline-size; aspect-ratio: 16 / 11; width: 100%;
+    border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde); box-shadow: var(--sombra);
+    font-size: 1.6cqw; isolation: isolate;
+  }
+  .escenario * { transition: opacity .5s, translate .8s cubic-bezier(.2, .7, .2, 1), rotate .8s cubic-bezier(.2, .7, .2, 1), scale .5s, background-color .4s, color .4s; }
+  .pared { position: absolute; inset: 0; background:
+      radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--acento) 22%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--pared), #070b14 75%); }
+  .letrero-neg { position: absolute; top: 6%; left: 5%; font-size: 2.6cqw; font-weight: 800; letter-spacing: .02em;
+    color: var(--acento); text-shadow: 0 0 1.2cqw color-mix(in srgb, var(--acento) 70%, transparent); }
+
+  .vitrina { position: absolute; top: 14%; left: 5%; list-style: none; margin: 0; padding: 0; display: flex; gap: 1cqw; }
+  .vitrina li { width: 5.4cqw; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 .25cqw color-mix(in srgb, var(--acento) 60%, transparent), 0 .6cqw 1.4cqw rgb(0 0 0 / .5); }
+  .vitrina img { width: 100%; height: 100%; object-fit: cover; }
+  .mostrador { position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+    background: linear-gradient(180deg, #3b4a66 0 3%, #26324a 3% 12%, #1a2338 12%); box-shadow: 0 -1cqw 3cqw rgb(0 0 0 / .45); }
+
+  /* pey y la red */
+  .pey { position: absolute; top: 5%; left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center;
+    background: #0d1426; border: 1px solid var(--borde); border-radius: 1.2cqw; padding: .8cqw 1.6cqw; opacity: .55; }
+  .pey-logo { font-weight: 800; font-size: 2.2cqw; color: var(--texto); }
+  .pey-texto { font-size: 1.2cqw; color: var(--tenue); }
+  .checks { position: absolute; top: 5%; left: 61%; list-style: none; margin: 0; padding: 0; display: grid; gap: .6cqw; }
+  .checks li { font-size: 1.3cqw; font-weight: 650; color: var(--verde); background: rgb(73 220 129 / .1); border: 1px solid rgb(73 220 129 / .35);
+    padding: .4cqw 1cqw; border-radius: 99px; opacity: 0; translate: 0 .8cqw; }
+  .red { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .ruta-base { fill: none; stroke: rgb(255 255 255 / .08); stroke-width: .5; stroke-dasharray: 1.4 1.4; }
+  .ruta { fill: none; stroke: var(--verde); stroke-width: .6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease-in-out; filter: drop-shadow(0 0 .8px var(--verde)); }
+  .pulso { fill: #fff; opacity: 0; }
+
+  /* Caja */
+  .caja { position: absolute; left: 4%; bottom: 22%; width: 37%; }
+  .pantalla-caja { position: relative; aspect-ratio: 4 / 3; background: #f4f6fa; border: .7cqw solid #0d1220; border-radius: 1cqw; overflow: hidden; color: #1b2333; }
+  .pie-caja { width: 22%; height: 2.4cqw; margin: 0 auto; background: linear-gradient(#0d1220, #1b2338); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+  .barra-caja { display: flex; align-items: center; gap: 1cqw; background: #714b67; color: #fff; padding: .7cqw 1.2cqw; font-size: 1.2cqw; font-weight: 700; }
+  .barra-caja .neg { font-weight: 500; opacity: .85; }
+  .campana { margin-left: auto; }
+  .cuerpo-caja { padding: 1.1cqw 1.2cqw; font-size: 1.15cqw; }
+  .titulo-lista { font-weight: 700; color: #59647a; margin-bottom: .6cqw; }
+  .fila { display: flex; gap: .8cqw; align-items: center; padding: .6cqw .8cqw; border-radius: .6cqw; background: #e9edf4; margin-bottom: .5cqw; }
+  .fila b { min-width: 2.4cqw; }
+  .fila .que { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila.vieja span { margin-left: auto; color: #6b7690; }
+  .fila.nueva { background: #d9f7e5; opacity: 0; translate: 0 -1cqw; }
+  .fila .ok { color: #13803f; font-weight: 700; }
+  .espera { color: #8a94a8; font-style: italic; margin-top: .6cqw; }
+  .aviso-verde { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 1cqw;
+    background: #1f9d57; color: #fff; font-weight: 800; font-size: 1.7cqw; padding: 1.4cqw; translate: 0 101%; }
+  .palomita { display: inline-grid; place-items: center; width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: #fff; color: #1f9d57; font-weight: 900; }
+
+  /* Impresora y ticket */
+  .impresora { position: absolute; left: 43%; bottom: 22%; width: 15%; }
+  .cuerpo-impresora { position: relative; z-index: 1; height: 7.5cqw; background: linear-gradient(180deg, #2a3348, #161c2c); border-radius: 1cqw 1cqw .4cqw .4cqw; box-shadow: inset 0 .3cqw 0 rgb(255 255 255 / .08); }
+  .ranura { position: absolute; top: 1.1cqw; left: 12%; right: 12%; height: .5cqw; background: #05070c; border-radius: 1cqw; }
+  /* La salida recorta el ticket: escondido, queda dentro de la impresora; al imprimir sube por la ranura. */
+  .salida { position: absolute; left: 12%; right: 12%; bottom: calc(100% - 1.4cqw); height: 17cqw; overflow: hidden; z-index: 0; }
+  .ticket { position: absolute; left: 0; right: 0; bottom: 0; background: #fffdf6; color: #1b1b1b;
+    font-size: 1.15cqw; line-height: 1.4; padding: 1.2cqw .8cqw 1.6cqw; text-align: center; font-family: ui-monospace, Consolas, monospace;
+    translate: 0 105%; }
+  .ticket .tipo { font-weight: 900; letter-spacing: .12em; border-bottom: 1px dashed #999; padding-bottom: .4cqw; margin-bottom: .4cqw; }
+  .ticket-cine { background: linear-gradient(180deg, #fff 0 70%, #f1ecff 70%); }
+  .ticket-cine .tipo { color: #5b21b6; }
+
+  /* Letrero del QR */
+  .qr-letrero { position: absolute; left: 61%; bottom: 22%; width: 13.5%; }
+  .qr-cara { background: rgb(255 255 255 / .95); border-radius: 1cqw; padding: .9cqw .9cqw .7cqw; text-align: center; color: #111;
+    box-shadow: 0 0 0 .3cqw color-mix(in srgb, var(--acento) 70%, transparent), 0 1cqw 2cqw rgb(0 0 0 / .4); }
+  .qr-lema { font-size: 1cqw; font-weight: 800; margin-bottom: .5cqw; }
+  .qr-cara img { width: 100%; height: auto; image-rendering: pixelated; }
+  .qr-pie { font-size: .95cqw; margin-top: .4cqw; }
+
+  /* Celular */
+  .celular { position: absolute; left: 78%; bottom: 5%; width: 17%; aspect-ratio: 9 / 18.5; background: #05070c; border-radius: 2.6cqw;
+    padding: .7cqw; box-shadow: 0 0 0 .25cqw #2a3348, 0 2cqw 4cqw rgb(0 0 0 / .6); z-index: 5; opacity: 0; translate: 6cqw 40cqw; rotate: 8deg; }
+  .pantalla-cel { position: relative; width: 100%; height: 100%; border-radius: 2cqw; overflow: hidden; background: #f4f6fa; color: #111; }
+  .vista { position: absolute; inset: 0; opacity: 0; display: flex; flex-direction: column; padding: 1.2cqw .9cqw; font-size: 1cqw; }
+  .v-camara { background: radial-gradient(circle at 50% 45%, #3a4258, #0b0e16); align-items: center; justify-content: center; }
+  .qr-visto { width: 70%; background: #fff; padding: .4cqw; border-radius: .4cqw; }
+  .marco-scan { position: absolute; width: 80%; aspect-ratio: 1; top: 50%; left: 50%; translate: -50% -55%; border: .25cqw solid var(--verde); border-radius: .8cqw; }
+  .laser { position: absolute; left: 12%; right: 12%; height: .25cqw; top: 30%; background: var(--verde); box-shadow: 0 0 1cqw var(--verde); }
+  .v-camara .cap { position: absolute; bottom: 8%; color: #fff; font-weight: 600; font-size: 1.1cqw; }
+  .cel-titulo { font-weight: 800; font-size: 1.15cqw; margin-bottom: .8cqw; }
+  .productos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6cqw; }
+  .productos li { background: #fff; border-radius: .6cqw; padding: .4cqw; display: grid; gap: .2cqw; box-shadow: 0 .1cqw .4cqw rgb(0 0 0 / .1); font-size: .8cqw; line-height: 1.2; }
+  .productos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4cqw; }
+  .productos li span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .productos li.elegido { outline: .25cqw solid transparent; }
+  .cel-boton { margin-top: auto; background: #1f9d57; color: #fff; font-weight: 800; text-align: center; padding: .8cqw; border-radius: 99px; font-size: 1.05cqw; }
+  .v-banco { background: #fff; gap: .5cqw; }
+  .banco-barra { background: #24324f; color: #fff; margin: -1.2cqw -.9cqw .6cqw; padding: 1cqw; font-weight: 700; font-size: 1.05cqw; }
+  .banco-codi { font-size: .9cqw; color: #59647a; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .banco-a { font-weight: 700; font-size: 1.1cqw; }
+  .banco-monto { font-size: 2.4cqw; font-weight: 800; letter-spacing: -.02em; }
+  .banco-concepto { color: #59647a; }
+  .v-listo, .v-orden { align-items: center; justify-content: center; text-align: center; gap: .8cqw; font-weight: 700; font-size: 1.15cqw; }
+  .v-orden { background: #effaf3; }
+  .palomita.grande { width: 5cqw; height: 5cqw; font-size: 2.6cqw; background: #1f9d57; color: #fff; }
+  .num-orden { font-size: 3.2cqw; font-weight: 900; color: #1f9d57; }
+
+  /* ---------- Estados por paso ---------- */
+  /* 1: el celular escanea el QR */
+  .escenario:not([data-paso='0']) .celular { opacity: 1; translate: 0 0; rotate: 0deg; }
+  .escenario[data-paso='1'] .celular { translate: -8cqw -7cqw; rotate: -16deg; scale: .9; }
+  .escenario[data-paso='1'] .v-camara { opacity: 1; }
+  .escenario[data-paso='1'] .laser { animation: escanear 1.1s ease-in-out infinite alternate; }
+  .escenario[data-paso='1'] .qr-cara { scale: 1.04; }
+  @keyframes escanear { from { top: 28%; } to { top: 64%; } }
+  /* 2: menú */
+  .escenario[data-paso='2'] .v-menu { opacity: 1; }
+  .escenario[data-paso='2'] .productos li.elegido { outline-color: var(--verde); animation: tocar .9s .4s both; }
+  @keyframes tocar { 50% { scale: .94; } }
+  /* 3: banco */
+  .escenario[data-paso='3'] .v-banco { opacity: 1; }
+  .escenario[data-paso='3'] .v-banco .cel-boton { animation: tocar .9s 1s both; }
+  /* 4: pago enviado; pey avisa y se comprueba */
+  .escenario[data-paso='4'] .v-listo { opacity: 1; }
+  .escenario:is([data-paso='4'], [data-paso='5'], [data-paso='6']) .ruta { stroke-dashoffset: 0; }
+  .escenario[data-paso='4'] .pulso { opacity: 1; }
+  .escenario:is([data-paso='4'], [data-paso='5'], [data-paso='6']) .pey { opacity: 1; box-shadow: 0 0 0 .3cqw rgb(73 220 129 / .35); }
+  .escenario:is([data-paso='4'], [data-paso='5'], [data-paso='6']) .checks li { opacity: 1; translate: 0 0; transition-delay: var(--d); }
+  /* 5: caja en verde */
+  .escenario:is([data-paso='5'], [data-paso='6']) .v-orden { opacity: 1; }
+  .escenario:is([data-paso='5'], [data-paso='6']) .fila.nueva { opacity: 1; translate: 0 0; }
+  .escenario:is([data-paso='5'], [data-paso='6']) .espera { opacity: 0; }
+  .escenario[data-paso='5'] .aviso-verde { translate: 0 0; }
+  .escenario[data-paso='5'] .campana { animation: sonar .9s .2s 2; }
+  @keyframes sonar { 20%, 60% { rotate: 18deg; } 40%, 80% { rotate: -18deg; } }
+  /* 6: sale el ticket / boleto */
+  .escenario[data-paso='6'] .ticket { translate: 0 0; transition: translate 1.6s cubic-bezier(.3, .6, .3, 1) .2s; }
+  .escenario[data-paso='6'] .aviso-verde { translate: 0 0; }
+
+  /* Controles */
+  .controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .reproducir { min-height: 40px; padding: 8px 16px; font-size: .95rem; }
+  .puntos { display: flex; gap: 8px; }
+  .punto { width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; background: var(--borde); cursor: pointer; }
+  .punto[aria-current='step'] { background: var(--acento); }
+  .punto::after { content: ''; display: block; width: 32px; height: 32px; margin: -10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .escenario *, .paso { transition: none !important; animation: none !important; }
+  }
+</style>
