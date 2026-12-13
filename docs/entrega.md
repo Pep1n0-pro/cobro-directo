@@ -16,9 +16,9 @@ Hackatón México 2026 (pey, AI Builders México y SpaceXAI). Se entrega en el P
 - [x] Contraseña del usuario del jurado (la puso Fernando; está en Bitwarden, no en el repo).
 - [x] Usuario `demo` archivado (12-dic).
 - [x] Pide y paga probado con dinero real: pedido de $0.01 pagado desde el celular (12-dic).
-- [ ] **Fernando:** video de máximo 3:00, subido a YouTube como «no listado» ([guion](guion_video.md)).
+- [x] Video de 2:41 en YouTube: https://youtu.be/goMNHMuEPTs ([guion](guion_video.md)).
 - [x] Integrantes: Fernando Terán (participa solo).
-- [ ] Hacer público el repositorio el día de la entrega (licencia MIT).
+- [x] Repositorio público (12-dic), licencia MIT.
 - [ ] Pago de prueba de $0.01 el 14 o 15 de diciembre (ese día entran las nuevas reglas de CoDi en los bancos).
 - [ ] Compu prendida, sin suspensión ni actualizaciones de Windows, hasta el 19 de diciembre.
 - [ ] Sin llaves, CLABEs ni teléfonos de terceros en el video ni en el repo.
@@ -66,7 +66,7 @@ Cobro Directo lleva CoDi al punto de venta con el que el negocio ya cobra, a tra
 
 ### Video
 
-_(liga de YouTube, no listado)_
+https://youtu.be/goMNHMuEPTs
 
 ### Repositorio
 
