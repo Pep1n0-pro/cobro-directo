@@ -2,7 +2,7 @@
 
 Cobra con CoDi desde Odoo, sin comisión, y olvídate de conciliar.
 
-[Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:41)](https://youtu.be/goMNHMuEPTs) · [Entrega del hackatón](docs/entrega.md) · [Avance día a día](PROGRESO.md)
+[Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:41)](https://youtu.be/goMNHMuEPTs) · [Cómo probarlo](docs/como_probarlo.md)
 
 Los negocios cobran con su punto de venta: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al punto de venta a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
 
@@ -13,6 +13,8 @@ Proyecto para el **Hackatón México 2026**.
 ## Un cobro real
 
 El 9 de diciembre de 2026 se pagó $0.01 desde la app de Banco Azteca: pey mandó el webhook a los pocos segundos, Odoo verificó la firma, confirmó el monto con la API y la factura quedó **pagada y conciliada sola** (clave de rastreo 2612090116500301484H).
+
+El 12 de diciembre se probó «Pide y paga» con dinero real: un pedido de $0.01 del Cine Luna, hecho y pagado desde el celular, llegó pagado a la caja y la caja lo mandó a imprimir sola.
 
 ## Qué hace
 
@@ -224,7 +226,7 @@ Módulo `cobro_directo_pedidos`. Une el pedido desde el celular de Odoo (`pos_se
 - **Barra de sushi (o cualquier restaurante pequeño):** los pedidos entran solos y pagados; la caja queda como comanda. Una sola persona puede atender su negocio: cocinar y entregar, sin manejar dinero.
 - **Cine:** en lugar de kioscos de autoservicio o pantallas, el cliente pide y paga desde su celular, como en una página web pero directo a su banco, y recoge en dulcería. Lo único físico que hace falta es la impresora del ticket. La demo trae un **«Boleto de prueba · Sala 1 · Función 19:30 ($0.01)»** para imprimirlo como boleto.
 
-**El ticket de entrega.** Cuando un pedido del celular se paga, Odoo le avisa a la caja abierta y la caja manda a imprimir el ticket del pedido, con su número (si la caja no está en pantalla, lo imprime en cuanto se vuelve a ver). Con una impresora de tickets en el mostrador, el negocio prepara el pedido y se lo entrega a quien muestre ese número, sin confusiones. En la tableta, con la app «Puente de impresión», sale directo; en una compu sale con la ventana de imprimir del navegador, o directo con `--kiosk-printing` (ver arriba). Esto es del pedido desde el celular de Odoo; Cobro Directo lo dispara al confirmar el pago CoDi. Todavía no lo probamos en papel con un pedido pagado.
+**El ticket de entrega.** Cuando un pedido del celular se paga, Odoo le avisa a la caja abierta y la caja manda a imprimir el ticket del pedido, con su número (si la caja no está en pantalla, lo imprime en cuanto se vuelve a ver). Con una impresora de tickets en el mostrador, el negocio prepara el pedido y se lo entrega a quien muestre ese número, sin confusiones. En la tableta, con la app «Puente de impresión», sale directo; en una compu sale con la ventana de imprimir del navegador, o directo con `--kiosk-printing` (ver arriba). Esto es del pedido desde el celular de Odoo; Cobro Directo lo dispara al confirmar el pago CoDi. Probado el 12 de diciembre con un pedido real del Cine Luna y la caja abierta en la compu.
 
 Para activarlo en una caja: `env["pos.config"].browse(<id>).cd_activar_pide_y_paga()` (publica el proveedor CoDi, crea el método «CoDi en línea» y pone el pedido desde el celular para recoger en el mostrador). La página de CoDi entra por el pago en línea estándar de Odoo, así que también debería servir para «Pagar ahora» del portal (eso no está probado todavía).
 
