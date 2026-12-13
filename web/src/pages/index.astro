@@ -1,114 +1,207 @@
 ---
-// Inicio: portada, la escena del mostrador (con selector de giros), video, qué hace y pruebas reales.
+// Inicio. Una sección por pantalla: portada (texto a la izquierda, la caja a la derecha), el recorrido
+// del mostrador (la escena grande), el video, las funciones, las pruebas con dinero real y lo que sigue.
 import Base from '../layouts/Base.astro';
 import Video from '../components/Video.astro';
 import Escena from '../components/Escena.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const img = (f: string) => `${base}/img/${f}`;
 
-const QUE_HACE = [
-  { titulo: 'En la caja', texto: 'Método de pago CoDi en el punto de venta: el QR en la pantalla del cliente, impreso en el ticket o como cobro directo a su celular. Al pagarse, aviso verde, campanita y la venta se valida sola.' },
-  { titulo: 'Pide y paga', texto: 'Un QR en el mostrador abre el menú en el celular del cliente. Pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin fila y sin kioscos.' },
-  { titulo: 'Facturas y pedidos', texto: 'QR de CoDi en pantalla, en el PDF y en el correo, liga de pago por WhatsApp y cobro al celular. Al pagarse, la factura queda pagada y conciliada sola.' },
-  { titulo: 'Descuento y tablero', texto: 'Como no paga comisión, el negocio puede compartir el ahorro con un descuento por pagar con CoDi. Todos los cobros en un tablero: pagados, pendientes y vencidos.' },
+const FUNCIONES = [
+  { n: '01', titulo: 'En la caja', texto: 'Método de pago CoDi en el punto de venta: el QR en la pantalla del cliente, impreso en el ticket o como cobro a su celular. Al pagarse, la venta se valida sola.' },
+  { n: '02', titulo: 'Pide y paga', texto: 'Un QR en el mostrador abre el menú en el celular del cliente. Pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger.' },
+  { n: '03', titulo: 'Facturas y pedidos', texto: 'QR de CoDi en pantalla, en el PDF y en el correo, liga de pago por WhatsApp y cobro al celular. Al pagarse, la factura queda conciliada sola.' },
+  { n: '04', titulo: 'Descuento y tablero', texto: 'Sin comisión, el negocio puede compartir el ahorro con un descuento por pagar con CoDi. Todos los cobros en un tablero: pagados, pendientes y vencidos.' },
 ];
+const TITULO = ['Cobros', 'con', 'CoDi', 'en', 'tu', 'punto', 'de', 'venta'];
 ---
 <Base>
-  <section class="portada-inicio">
-    <div class="ancho">
-      <p class="ceja">Hackatón México 2026 · CoDi con la API de pey</p>
-      <h1>Cobra con CoDi en tu punto de venta.</h1>
-      <p class="sub">El cliente paga desde la app de su banco, el dinero llega directo a tu cuenta <strong>sin comisión</strong> y la venta se confirma sola. Nadie revisa el banco.</p>
-      <p class="principio"><span aria-hidden="true">✓</span> Sin cambiar de sistema: CoDi entra a la caja que ya usas y tus clientes no salen a otra plataforma. La tecnología se adapta a tu negocio, no al revés.</p>
-      <div class="acciones">
-        <a class="boton boton-verde" href="#como-funciona">Ver cómo funciona</a>
-        <a class="boton boton-borde" href="#video">Video (2:36)</a>
-        <a class="boton boton-borde" href="https://cobro.calzadoteran.com.mx">Probar la demo</a>
-        <a class="boton boton-borde" href="https://github.com/Pep1n0-pro/cobro-directo-odoo">Código abierto (MIT)</a>
+  {/* ---------- Portada ---------- */}
+  <section class="portada pantalla" data-enter>
+    <div class="ancho rejilla-portada">
+      <div class="texto-portada">
+        <p class="aviso sigue" style="--n:0">Probado con dinero real · 9 dic 2026</p>
+        <h1 aria-label={TITULO.join(' ')}>
+          {TITULO.map((p, i) => <span class="palabra" aria-hidden="true"><span style={`--i:${i}`}>{p}</span></span>)}
+        </h1>
+        <p class="lead sigue" style="--n:1">El cliente paga desde la app de su banco, el dinero llega directo a tu cuenta sin comisión de tarjeta y la venta se confirma sola. Sin cambiar de sistema: funciona dentro de la caja que ya usas.</p>
+        <div class="botones sigue" style="--n:2">
+          <a class="boton boton-verde" href="#como-funciona">Ver el recorrido</a>
+          <a class="boton boton-borde" href="#video">Ver el video</a>
+        </div>
       </div>
-      <p class="nota">La demo está en producción con dinero real y un tope de $0.01 por cobro. <a href="https://github.com/Pep1n0-pro/cobro-directo-odoo/blob/main/docs/como_probarlo.md">Cómo probarlo</a>.</p>
+
+      <div class="visual-portada" aria-hidden="true">
+        <div class="ventana">
+          <div class="ventana-barra"><span></span><span></span><span></span><p>Caja · Panadería La Vecina</p></div>
+          <div class="ventana-cuerpo">
+            <div class="cobro">
+              <p class="eti">Pago con CoDi</p>
+              <p class="monto">$10.00</p>
+              <p class="detalle">1 × Concha · Pedido S4</p>
+              <img class="qr" src={img('qr_panaderia.svg')} alt="" width="150" height="150" />
+            </div>
+            <div class="lista">
+              <p class="eti">Pedidos del celular</p>
+              <p class="fila"><b>S3</b><span>Bolillo × 6</span><span class="ok">Pagado</span></p>
+              <p class="fila nueva"><b>S4</b><span>Concha</span><span class="ok">Pagado ✓</span></p>
+              <p class="fila tenue"><b>S5</b><span>Café de olla</span><span>Esperando…</span></p>
+            </div>
+          </div>
+          <div class="ventana-verde"><span class="palomita">✓</span> ¡Pago recibido! La venta se validó sola.</div>
+        </div>
+        <div class="flotante">
+          <p class="eti-f">Aviso de pey</p>
+          <p>✓ Firma verificada</p>
+          <p>✓ Monto confirmado con la API</p>
+        </div>
+      </div>
     </div>
+    <ul class="ancho datos sigue" style="--n:3">
+      <li><span class="cifra-chica">0%</span> comisión de tarjeta</li>
+      <li><span class="cifra-chica">MIT</span> código abierto</li>
+      <li><span class="cifra-chica">159</span> pruebas automáticas</li>
+    </ul>
   </section>
 
   <Escena />
 
-  <section class="ancho teaser">
-    <a class="tarjeta-calc" href={`${base}/calculadora/`}>
-      <span class="ceja">Calculadora</span>
-      <span class="grande">¿Cuánto pierdes en comisiones?</span>
-      <span class="chico">Con $50,000 al mes en tarjeta, una comisión de 4% son $2,000 cada mes. Calcula lo tuyo y el tiempo de fila que les ahorras a tus clientes →</span>
-    </a>
-    <a class="tarjeta-calc tarjeta-proy" href={`${base}/proyeccion/`}>
-      <span class="ceja">Proyección</span>
-      <span class="grande">Hacia dónde va</span>
-      <span class="chico">Tocar y pagar con NFC, cada cobro como un dato limpio para el negocio y los siguientes pasos →</span>
-    </a>
-  </section>
-
-  <section id="video" class="seccion seccion-video">
+  {/* ---------- Video ---------- */}
+  <section id="video" class="seccion pantalla">
     <div class="ancho">
-      <p class="ceja">En 2 minutos y medio</p>
-      <h2 class="titulo-seccion">Míralo funcionar con dinero real.</h2>
+      <p class="ceja">Video · 2:36</p>
+      <h2 class="titulo-seccion">Míralo cobrar con dinero real.</h2>
       <div class="marco-video"><Video /></div>
     </div>
   </section>
 
-  <section id="que-hace" class="seccion">
+  {/* ---------- Funciones ---------- */}
+  <section id="que-hace" class="seccion pantalla fondo-2">
     <div class="ancho">
-      <p class="ceja">Qué hace</p>
+      <p class="ceja">Funciones</p>
       <h2 class="titulo-seccion">CoDi dentro del sistema con el que ya cobras.</h2>
       <p class="entrada">Hecho sobre Odoo 19 Community porque es de código abierto y lo usan miles de negocios. La parte que habla con pey es un motor en Python separado de Odoo: la misma idea se lleva a cualquier punto de venta.</p>
-      <ul class="tarjetas">
-        {QUE_HACE.map((t) => (
-          <li class="tarjeta"><h3>{t.titulo}</h3><p>{t.texto}</p></li>
-        ))}
+      <ul class="cuatro">
+        {FUNCIONES.map((f) => <li class="tarjeta"><p class="ceja">{f.n}</p><h3>{f.titulo}</h3><p class="t">{f.texto}</p></li>)}
       </ul>
     </div>
   </section>
 
-  <section class="seccion probado">
+  {/* ---------- Pruebas reales ---------- */}
+  <section id="probado" class="seccion pantalla">
     <div class="ancho">
-      <p class="ceja">Probado en serio</p>
-      <h2 class="titulo-seccion">No es un prototipo.</h2>
-      <ul class="cifras">
-        <li><strong>9 dic</strong><span>Factura pagada con $0.01 desde una app bancaria: pey avisó, Odoo verificó la firma y el monto, y la factura quedó conciliada sola.</span></li>
-        <li><strong>12 dic</strong><span>Pedido del cine hecho y pagado desde el celular: llegó pagado a la caja y se mandó a imprimir solo.</span></li>
-        <li><strong>159</strong><span>Pruebas automáticas que corren en cada cambio: firma de los avisos, avisos repetidos, montos distintos, cobros vencidos.</span></li>
+      <p class="ceja">Probado</p>
+      <h2 class="titulo-seccion">Cobros reales, no un prototipo.</h2>
+      <ul class="tres">
+        <li><p class="cifra">9 dic 2026</p><p class="t">Una factura pagada con $0.01 desde la app de un banco: pey avisó, se verificó la firma y el monto, y la factura quedó conciliada sola.</p><p class="mono">Clave de rastreo 2612090116500301484H</p></li>
+        <li><p class="cifra">12 dic 2026</p><p class="t">Un pedido del cine hecho y pagado desde el celular: llegó pagado a la caja y se mandó a imprimir solo.</p></li>
+        <li><p class="cifra">159 pruebas</p><p class="t">Corren en cada cambio: firma de los avisos, avisos repetidos, montos distintos, cobros vencidos y pagos tardíos.</p></li>
       </ul>
+      <p class="entrada">La <a class="link" href="https://cobro.calzadoteran.com.mx">demo</a> está en producción y cobra de verdad, con un tope de $0.01 por cobro. <a class="link" href="https://github.com/Pep1n0-pro/cobro-directo-odoo/blob/main/docs/como_probarlo.md">Cómo probarlo</a>.</p>
+    </div>
+  </section>
+
+  {/* ---------- Lo que sigue ---------- */}
+  <section id="mas" class="seccion pantalla fondo-2">
+    <div class="ancho">
+      <p class="ceja">Más</p>
+      <h2 class="titulo-seccion">Haz la cuenta y mira lo que sigue.</h2>
+      <div class="dos-tarjetas">
+        <a class="tarjeta tarjeta-grande" href={`${base}/calculadora/`}>
+          <p class="ceja rojo">Calculadora</p>
+          <p class="cifra rojo">$2,000 al mes</p>
+          <h3>¿Cuánto pierdes en comisiones?</h3>
+          <p class="t">Con $50,000 al mes en tarjeta y 4% de comisión. Calcula lo tuyo y el tiempo de fila que les ahorras a tus clientes.</p>
+          <span class="flecha" aria-hidden="true">→</span>
+        </a>
+        <a class="tarjeta tarjeta-grande" href={`${base}/proyeccion/`}>
+          <p class="ceja azul">Proyección</p>
+          <p class="cifra azul">NFC · datos</p>
+          <h3>Hacia dónde va</h3>
+          <p class="t">Tocar y pagar con NFC, cada cobro como un dato limpio para el negocio y los siguientes pasos.</p>
+          <span class="flecha" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .portada-inicio { padding-block: clamp(72px, 12vw, 150px) clamp(40px, 6vw, 72px); background:
-      radial-gradient(60% 60% at 80% 10%, rgb(73 220 129 / 0.14), transparent 70%),
-      radial-gradient(50% 50% at 10% 90%, rgb(96 165 250 / 0.10), transparent 70%); }
-  h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); margin-top: 18px; max-width: 14ch; }
-  .sub { font-size: clamp(1.1rem, 2vw, 1.35rem); color: var(--suave); margin-top: 22px; max-width: 56ch; }
-  .sub strong { color: var(--verde); }
-  .principio { display: flex; gap: 10px; align-items: baseline; margin-top: 18px; max-width: 60ch; color: var(--texto); font-weight: 550;
-    padding: 12px 16px; border-radius: 14px; background: rgb(73 220 129 / .08); border: 1px solid rgb(73 220 129 / .3); }
-  .principio span { color: var(--verde); font-weight: 800; }
-  .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-  .portada-inicio .nota { margin-top: 18px; }
-  .marco-video { margin-top: 32px; }
-  .teaser { margin-top: 24px; display: grid; gap: 16px; }
-  @media (min-width: 960px) { .teaser { grid-template-columns: 1.3fr 1fr; } }
-  .tarjeta-proy { border-color: rgb(167 139 250 / .4); background: linear-gradient(120deg, rgb(167 139 250 / .12), var(--panel) 60%); }
-  .tarjeta-proy:hover { border-color: #a78bfa; }
-  .tarjeta-proy .ceja { color: #c4b5fd; }
-  .tarjeta-calc { display: grid; gap: 8px; text-decoration: none; padding: 28px 30px; border-radius: var(--radio);
-    border: 1px solid rgb(248 113 113 / .35); background: linear-gradient(120deg, rgb(248 113 113 / .10), var(--panel) 60%); transition: border-color .2s, translate .2s; }
-  .tarjeta-calc:hover { border-color: var(--rojo); translate: 0 -2px; }
-  .tarjeta-calc .ceja { color: var(--rojo); }
-  .tarjeta-calc .grande { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; }
-  .tarjeta-calc .chico { color: var(--suave); }
-  .tarjetas { list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
-  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 24px; }
-  .tarjeta h3 { font-size: 1.15rem; }
-  .tarjeta p { color: var(--suave); margin-top: 10px; font-size: 0.98rem; }
-  .probado { background: var(--fondo-2); }
-  .cifras { list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-  .cifras li { border-left: 3px solid var(--verde); padding: 4px 0 4px 18px; }
-  .cifras strong { display: block; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.03em; }
-  .cifras span { color: var(--suave); display: block; margin-top: 6px; }
+  .fondo-2 { background: var(--fondo-2); }
+  .pantalla { justify-content: flex-start; }
+
+  /* ---------- Portada ---------- */
+  .portada { padding-block: 64px 32px; min-height: calc(100svh - var(--nav)); justify-content: space-between; gap: 32px;
+    background: radial-gradient(50% 60% at 85% 30%, rgb(73 220 129 / .10), transparent 70%); }
+  .rejilla-portada { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 1024px) { .rejilla-portada { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; } .texto-portada { grid-column: 1 / span 5; } .visual-portada { grid-column: 7 / span 6; } }
+  .aviso { font-family: var(--mono); font-size: 14px; color: var(--verde); }
+  h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1.02; letter-spacing: -.045em; margin-top: 16px; }
+  .palabra { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-right: .22em; }
+  .palabra > span { display: inline-block; }
+  .lead { font-size: clamp(18px, 1.4vw, 20px); line-height: 1.5; color: var(--suave); margin-top: 24px; max-width: 46ch; }
+  .texto-portada .botones { margin-top: 32px; }
+  .datos { list-style: none; padding: 20px 0 0; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 48px; border-top: 1px solid var(--borde); color: var(--suave); font-size: 15px; }
+  .cifra-chica { font-family: var(--mono); color: var(--texto); font-weight: 500; margin-right: 6px; }
+
+  /* Entrada de la portada: el título sube palabra por palabra; lo demás aparece 12 px; la imagen nunca se esconde. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter] .palabra > span { animation: subir 700ms var(--ease-enter) both; animation-delay: min(calc(var(--i) * 30ms), 240ms); }
+    [data-enter] .sigue { animation: aparecer 520ms var(--ease-enter) both; animation-delay: calc(380ms + var(--n) * 60ms); }
+  }
+  @keyframes subir { from { translate: 0 105%; } to { translate: 0 0; } }
+  @keyframes aparecer { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+
+  /* La caja (interfaz propia, en HTML) */
+  .visual-portada { position: relative; padding-bottom: 40px; }
+  .ventana { background: #f4f6fa; color: #1b2333; border-radius: var(--r-lg); border: 1px solid #2b3a5c; overflow: hidden; box-shadow: var(--sombra); }
+  .ventana-barra { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: #e6eaf2; border-bottom: 1px solid #d5dbe7; }
+  .ventana-barra span { width: 10px; height: 10px; border-radius: 50%; background: #c3cad8; }
+  .ventana-barra p { margin-left: 10px; font-size: 13px; font-weight: 500; color: #59647a; }
+  .ventana-cuerpo { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; padding: 22px; }
+  .cobro { background: #fff; border: 1px solid #e1e6ef; border-radius: var(--r-md); padding: 18px; display: grid; justify-items: start; gap: 4px; }
+  .eti { font-family: var(--mono); font-size: 12px; color: #6b7690; }
+  .monto { font-family: var(--display); font-size: 36px; line-height: 1.1; font-weight: 500; letter-spacing: -.03em; }
+  .detalle { font-size: 13px; color: #59647a; }
+  .qr { width: 120px; height: 120px; margin-top: 8px; image-rendering: pixelated; }
+  .lista { display: grid; gap: 8px; align-content: start; }
+  .fila { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; background: #fff; border: 1px solid #e1e6ef; border-radius: var(--r-sm); padding: 10px 12px; font-size: 14px; }
+  .fila .ok { color: #13803f; font-weight: 500; }
+  .fila.nueva { background: #e3f8ec; border-color: #a8e6c1; }
+  .fila.tenue { color: #8a94a8; }
+  .ventana-verde { display: flex; align-items: center; justify-content: flex-end; gap: 10px; background: #1f9d57; color: #fff; font-weight: 500; padding: 14px 22px; font-size: 16px; }
+  .palomita { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #1f9d57; font-weight: 700; font-size: 14px; }
+  .flotante { position: absolute; left: -32px; bottom: -8px; background: var(--panel-2); border: 1px solid var(--borde-2); border-radius: var(--r-md); padding: 14px 18px; display: grid; gap: 4px; font-size: 14px; color: var(--verde); box-shadow: var(--sombra); }
+  .eti-f { font-family: var(--mono); font-size: 12px; color: var(--suave); }
+  /* En pantallas medianas la tarjeta flotante taparía el aviso verde: se queda solo en escritorio ancho. */
+  @media (max-width: 1279px) { .flotante { display: none; } .visual-portada { padding-bottom: 0; } }
+  @media (max-width: 1023px) {
+    .portada { justify-content: flex-start; min-height: auto; padding-top: 48px; }
+    .visual-portada { max-width: 560px; }
+  }
+  @media (max-width: 639px) {
+    .ventana-cuerpo { grid-template-columns: 1fr; padding: 16px; gap: 12px; }
+    .qr, .lista, .flotante, .datos { display: none; }
+    .cobro { grid-template-columns: 1fr auto; align-items: end; }
+    .visual-portada { padding-bottom: 0; }
+  }
+
+  /* ---------- Secciones ---------- */
+  .marco-video { margin-top: 40px; max-width: 880px; }
+  .cuatro { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  @media (min-width: 1024px) { .cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .cuatro h3 { margin-top: 20px; }
+  .t { color: var(--suave); margin-top: 10px; }
+  .tres { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .tres li { border-top: 1px solid var(--borde-2); padding-top: 24px; }
+  .mono { font-family: var(--mono); font-size: 13px; color: var(--tenue); margin-top: 12px; word-break: break-all; }
+  #probado .entrada { margin-top: 48px; }
+  .dos-tarjetas { display: grid; gap: 24px; margin-top: 48px; }
+  @media (min-width: 1024px) { .dos-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tarjeta-grande { position: relative; padding: 36px; min-height: 300px; display: flex; flex-direction: column; }
+  .tarjeta-grande .cifra { margin-top: 16px; }
+  .tarjeta-grande h3 { margin-top: auto; padding-top: 32px; font-size: clamp(22px, 2vw, 28px); letter-spacing: -.02em; }
+  .flecha { position: absolute; right: 32px; top: 32px; font-size: 24px; color: var(--suave); transition: translate 150ms var(--ease); }
+  @media (hover: hover) and (pointer: fine) { a.tarjeta:hover .flecha { translate: 3px 0; color: var(--texto); } }
+  .rojo { color: var(--rojo); } .azul { color: var(--azul); }
 </style>

@@ -12,7 +12,7 @@ const img = (f: string) => `${base}/img/${f}`;
   <div class="ancho cabeza">
     <p class="ceja">Cómo funciona</p>
     <h2 class="titulo-seccion">Del QR a la caja en verde, sin que nadie cobre.</h2>
-    <p class="entrada">El mismo recorrido sirve para cualquier giro. Elige uno y baja: el cliente pide y paga desde su celular, y el pedido llega pagado a la caja.</p>
+    <p class="entrada">El mismo recorrido sirve para cualquier giro. Elige uno y baja: el cliente pide y paga desde su celular, y el pedido llega pagado a la caja. Los QR de la escena abren los menús reales de la demo, que cobra de verdad (productos de prueba de $0.01).</p>
     <div class="giros" role="group" aria-label="Elige un giro">
       {GIROS.map((g) => (
         <button type="button" class="giro" data-elegir={g.id} aria-pressed={g.id === 'cine' ? 'true' : 'false'}>{g.etiqueta}</button>
@@ -146,7 +146,6 @@ const img = (f: string) => `${base}/img/${f}`;
           {[1, 2, 3, 4, 5, 6].map((n) => <button type="button" class="punto" data-ir={n} aria-label={`Paso ${n}`}></button>)}
         </div>
       </div>
-      <p class="nota nota-qr">Los QR de la escena abren los menús reales de la demo, que cobra de verdad (productos de prueba de $0.01).</p>
     </div>
 
     <ol class="pasos">
@@ -241,7 +240,7 @@ const img = (f: string) => `${base}/img/${f}`;
 
 <style>
   /* ---------- Colores por giro ---------- */
-  [data-escena] { --acento: #a78bfa; --pared: #15122a; }
+  [data-escena] { --acento: #5ab9fc; --pared: #0f1a2e; }
   [data-escena][data-giro='panaderia'] { --acento: #f5b94a; --pared: #2a1d12; }
   [data-escena][data-giro='sushi'] { --acento: #f87171; --pared: #1f1416; }
   [data-escena]:not([data-giro='panaderia']) [data-solo='panaderia'],
@@ -251,24 +250,24 @@ const img = (f: string) => `${base}/img/${f}`;
   .cabeza { margin-bottom: 28px; }
   .giros { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
   .giro {
-    font: inherit; font-weight: 650; color: var(--suave); background: rgb(255 255 255 / .03);
+    font: inherit; font-weight: 500; color: var(--suave); background: rgb(255 255 255 / .03);
     border: 1px solid var(--borde); border-radius: 999px; padding: 10px 18px; cursor: pointer; min-height: 44px;
   }
   .giro[aria-pressed='true'] { color: #0b1220; background: var(--acento); border-color: var(--acento); }
 
   /* ---------- Distribución ---------- */
   .recorrido { display: grid; gap: 24px; }
-  .columna-escena { position: sticky; top: 64px; z-index: 2; background: var(--fondo); padding-block: 8px; }
+  .columna-escena { position: sticky; top: var(--nav); z-index: 2; background: var(--fondo); padding-block: 8px; }
   .pasos { list-style: none; margin: 0; padding: 0; }
   .paso { min-height: 70svh; display: flex; flex-direction: column; justify-content: center; padding: 20px 4px; transition: opacity .35s; }
   .con-js .paso { opacity: .45; }
   .con-js .paso.activo { opacity: 1; }
-  .paso .num { font-weight: 700; color: var(--acento); font-variant-numeric: tabular-nums; letter-spacing: .08em; }
-  .paso h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin-top: 8px; }
+  .paso .num { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--acento); }
+  .paso h3 { font-size: clamp(24px, 2.2vw, 28px); line-height: 1.2; letter-spacing: -.02em; margin-top: 8px; }
   .paso p { color: var(--suave); margin-top: 10px; max-width: 42ch; font-size: 1.05rem; }
   @media (min-width: 960px) {
     .recorrido { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 48px; }
-    .columna-escena { top: 88px; align-self: start; height: calc(100svh - 110px); display: flex; flex-direction: column; justify-content: center; background: none; }
+    .columna-escena { top: calc(var(--nav) + 16px); align-self: start; height: calc(100svh - var(--nav) - 32px); display: flex; flex-direction: column; justify-content: center; background: none; }
     .pasos { padding-top: 25svh; }
     .paso { min-height: 80svh; }
     .paso:last-child { min-height: 90svh; }
@@ -359,8 +358,8 @@ const img = (f: string) => `${base}/img/${f}`;
     font-size: 1.3cqw; line-height: 1.4; padding: 1.2cqw .8cqw 1.6cqw; text-align: center; font-family: ui-monospace, Consolas, monospace;
     translate: 0 105%; }
   .ticket .tipo { font-weight: 900; letter-spacing: .12em; border-bottom: 1px dashed #999; padding-bottom: .4cqw; margin-bottom: .4cqw; }
-  .ticket-cine { background: linear-gradient(180deg, #fff 0 70%, #f1ecff 70%); }
-  .ticket-cine .tipo { color: #5b21b6; }
+  .ticket-cine { background: linear-gradient(180deg, #fff 0 70%, #e6f4ff 70%); }
+  .ticket-cine .tipo { color: #0b5394; }
 
   /* Letrero del QR */
   .qr-letrero { position: absolute; left: 61%; bottom: 22%; width: 13.5%; }
@@ -431,8 +430,7 @@ const img = (f: string) => `${base}/img/${f}`;
   .escenario[data-paso='6'] .ticket { translate: 0 0; transition: translate 1.6s cubic-bezier(.3, .6, .3, 1) .2s; }
   .escenario[data-paso='6'] .aviso-verde { translate: 0 0; }
 
-  .leyenda { margin-top: 12px; min-height: 1.6em; font-weight: 650; color: var(--texto); }
-  .nota-qr { margin-top: 8px; }
+  .leyenda { margin-top: 12px; min-height: 1.6em; font-family: var(--mono); font-size: 13px; color: var(--suave); }
 
   /* Controles */
   .controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }

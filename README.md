@@ -328,7 +328,7 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 
 - **Odoo 19 Community** y sus módulos oficiales (`l10n_mx`, `sale_management`, `point_of_sale`, `payment`, `account_payment`), más las librerías de Python que trae la imagen oficial `odoo:19`. Se usaron `payment_stripe` y `pos_mercado_pago` como referencia de patrones; no se copió su código.
 - **PostgreSQL** y **Docker**.
-- Para la página del proyecto (`web/`): **Astro** y la letra **Inter** (licencia OFL), por npm. Las páginas que Fernando hizo antes para su negocio sirvieron solo como referencia visual; no se copió su código.
+- Para la página del proyecto (`web/`): **Astro** y las letras **Geist** y **Geist Mono** (licencia OFL), por npm. El diseño sigue las reglas de [taste-skill](https://github.com/Leonxlnx/taste-skill) (licencia MIT, de Leonxlnx) como guía: una sección por pantalla, mismas orillas, un solo sistema de botones y tarjetas; el código es propio y no se copió nada de su kit. Las páginas que Fernando hizo antes para su negocio sirvieron solo como referencia visual; no se copió su código.
 - El skill [`pey-codi-integration`](https://github.com/danterobles/pey-skill-codi) (licencia MIT, de Dante Robles), guardado en `.claude/skills/`. Es documentación para el asistente de código, no código del módulo.
 - El **logo de Calzado Terán**, propiedad del negocio, usado en los datos de demostración.
 - **Fotos de los productos de ejemplo** (panadería, cine y sushi): de licencia libre (CC BY, CC BY-SA), de Wikimedia Commons y Flickr, encontradas con Openverse. Se recortaron y redujeron; las portadas combinan una foto con texto. Autor, licencia y liga de cada una en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md).
