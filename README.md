@@ -1,14 +1,16 @@
-# Cobro Directo para cualquier punto de venta
+# Cobro Directo
 
-Cobra con CoDi en el punto de venta que ya usas (hoy, Odoo), sin comisión, y olvídate de conciliar.
+**CoDi para cualquier punto de venta o ERP.** El cliente paga desde la app de su banco, el negocio no paga comisión de tarjeta y el pago se registra y se concilia solo. La primera versión funciona sobre Odoo 19 Community.
 
 [Página del proyecto](https://pep1n0-pro.github.io/cobro-directo-odoo/) · [Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:36)](https://youtu.be/peHCri9ReOg) · [Cómo probarlo](docs/como_probarlo.md)
 
-Los negocios cobran con su punto de venta: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al punto de venta a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
+Los negocios cobran con su punto de venta o su ERP: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al sistema con el que el negocio ya cobra, a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
 
 **Sin cambiar de sistema.** Pedirle a un negocio que cambie de punto de venta casi nunca funciona: es un cambio muy brusco. Por eso Cobro Directo se adapta a lo que el negocio ya usa: el cobro con CoDi entra en su misma caja, el pago se registra en su misma contabilidad y el cliente no sale a otra plataforma. La tecnología se adapta al negocio, no al revés.
 
-**¿Por qué Odoo?** Lo construimos sobre **Odoo 19 Community** porque es de código abierto y lo usan miles de negocios; no encontramos otra integración de CoDi para Odoo que confirme el pago sola. La parte que habla con pey es un [motor en Python puro](addons/cobro_directo/cobro_motor/README.md), separado de Odoo, así que la misma implementación se puede llevar a cualquier punto de venta o sistema administrativo.
+**Para cualquier punto de venta o ERP.** El corazón es un [motor en Python puro](addons/cobro_directo/cobro_motor/README.md), separado de cualquier sistema: crea los cobros CoDi en pey, verifica la firma de cada aviso, evita aplicar dos veces el mismo pago y confirma el monto con la API. Lo único que cambia de un sistema a otro es el adaptador que conecta ese motor con sus ventas, facturas y caja.
+
+**¿Por qué empezar por Odoo?** La primera versión es un adaptador para **Odoo 19 Community** porque es de código abierto y lo usan miles de negocios, y no encontramos otra integración de CoDi para Odoo que confirme el pago sola. El siguiente paso es llevar el mismo motor a otros puntos de venta y ERP.
 
 Proyecto para el **Hackatón México 2026**.
 
