@@ -58,7 +58,10 @@ Cobro Directo lleva CoDi al punto de venta con el que el negocio ya cobra, a tra
 - Liga: https://cobro.calzadoteran.com.mx
 - Usuario: `jurado@cobrodirecto.demo`
 - Contraseña: _(la pone Fernando)_
-- Pide y paga, sin iniciar sesión: las ligas de los tres QR de mostrador (Panadería La Vecina, Cine Luna, Barra Umi · Sushi). Se sacan de los QR que están en `respaldos/` o en Odoo: Punto de venta → Configuración → la caja → Pedido en línea.
+- Pide y paga, sin iniciar sesión (son las ligas de los QR de mostrador):
+  - Cine Luna: https://cobro.calzadoteran.com.mx/pos-self/4?access_token=2fdbbdf6285b4b7a
+  - Panadería La Vecina: https://cobro.calzadoteran.com.mx/pos-self/2?access_token=388792c0b2cd4cec
+  - Barra Umi · Sushi: https://cobro.calzadoteran.com.mx/pos-self/5?access_token=f41bacb9d02b4254
 
 ### Video
 
@@ -84,7 +87,7 @@ Todo el código del repositorio se escribió durante el hackatón (desde el 8 de
 **Antes de empezar.** La demo está en producción y cobra dinero real, con un tope de **$0.01 por cobro**: usa siempre los productos de $0.01. Lo que se pague va a la cuenta de prueba de pey y no se devuelve. Para pagar hace falta la app de un banco con CoDi; sin ella se puede recorrer todo hasta el QR, y el video muestra el pago.
 
 **1. Pide y paga desde el celular (sin iniciar sesión).**
-1. Abre en tu celular la liga del QR de mostrador del Cine Luna (o de la Panadería, o de la Barra Umi).
+1. Abre en tu celular el menú del Cine Luna: https://cobro.calzadoteran.com.mx/pos-self/4?access_token=2fdbbdf6285b4b7a (las ligas de la Panadería y de la Barra Umi están en «Demo pública»).
 2. Toca «Ordenar ahora» y agrega **«Palomitas de prueba ($0.01)»** o **«Boleto de prueba · Sala 1 · Función 19:30 ($0.01)»** (en la panadería, «Pan de prueba ($0.01)»; en el sushi, «Pieza de prueba ($0.01)»). Toca «Pagar» dos veces.
 3. En la pantalla de pago elige **CoDi** y toca «Pagar». Se abre la página de Cobro Directo con el QR y tu número para recoger.
 4. Si estás en el mismo celular, escribe tu número en «¿Estás pagando desde este mismo celular?»: te llega la solicitud de cobro a la app de tu banco. Si tienes otro dispositivo, escanea el QR con tu banco.
