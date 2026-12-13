@@ -1,5 +1,5 @@
 # Página de producto (carpeta web/): se construye en cada PR que la toque y se publica en GitHub Pages
-# al llegar a main. Liga: https://pep1n0-pro.github.io/cobro-directo-odoo/
+# al llegar a main. Liga: https://pep1n0-pro.github.io/cobro-directo/
 name: Página web
 
 on:

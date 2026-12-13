@@ -1,5 +1,5 @@
 # El motor (cobro_motor) se puede instalar solo, sin Odoo:
-#   pip install "git+https://github.com/Pep1n0-pro/cobro-directo-odoo.git"
+#   pip install "git+https://github.com/Pep1n0-pro/cobro-directo.git"
 # y luego: from cobro_motor import ClientePey, ProcesadorWebhook
 [build-system]
 requires = ["setuptools>=68"]

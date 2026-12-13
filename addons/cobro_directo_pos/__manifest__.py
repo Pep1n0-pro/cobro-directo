@@ -12,7 +12,7 @@ Agrega al Punto de Venta un método de pago "CoDi":
     "version": "19.0.1.0.0",
     "category": "Sales/Point of Sale",
     "author": "Cobro Directo para Odoo",
-    "website": "https://github.com/Pep1n0-pro/cobro-directo-odoo",
+    "website": "https://github.com/Pep1n0-pro/cobro-directo",
     "license": "Other OSI approved licence",
     "depends": ["point_of_sale", "cobro_directo"],
     "data": [
