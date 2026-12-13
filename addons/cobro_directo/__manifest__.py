@@ -18,7 +18,7 @@ No es un producto oficial de pey ni de Banxico.
     "category": "Accounting/Payment Providers",
     "sequence": 350,
     "author": "Cobro Directo para Odoo",
-    "website": "https://github.com/Pep1n0-pro/cobro-directo-odoo",
+    "website": "https://github.com/Pep1n0-pro/cobro-directo",
     "license": "Other OSI approved licence",
     "depends": ["account_payment", "sale"],
     "external_dependencies": {"python": ["cryptography", "qrcode"]},
