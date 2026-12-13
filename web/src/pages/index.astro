@@ -18,6 +18,7 @@ const QUE_HACE = [
       <p class="ceja">Hackatón México 2026 · CoDi con la API de pey</p>
       <h1>Cobra con CoDi en tu punto de venta.</h1>
       <p class="sub">El cliente paga desde la app de su banco, el dinero llega directo a tu cuenta <strong>sin comisión</strong> y la venta se confirma sola. Nadie revisa el banco.</p>
+      <p class="principio"><span aria-hidden="true">✓</span> Sin cambiar de sistema: CoDi entra a la caja que ya usas y tus clientes no salen a otra plataforma. La tecnología se adapta a tu negocio, no al revés.</p>
       <div class="acciones">
         <a class="boton boton-verde" href="#como-funciona">Ver cómo funciona</a>
         <a class="boton boton-borde" href="#video">Video (2:36)</a>
@@ -79,6 +80,9 @@ const QUE_HACE = [
   h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); margin-top: 18px; max-width: 14ch; }
   .sub { font-size: clamp(1.1rem, 2vw, 1.35rem); color: var(--suave); margin-top: 22px; max-width: 56ch; }
   .sub strong { color: var(--verde); }
+  .principio { display: flex; gap: 10px; align-items: baseline; margin-top: 18px; max-width: 60ch; color: var(--texto); font-weight: 550;
+    padding: 12px 16px; border-radius: 14px; background: rgb(73 220 129 / .08); border: 1px solid rgb(73 220 129 / .3); }
+  .principio span { color: var(--verde); font-weight: 800; }
   .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   .portada-inicio .nota { margin-top: 18px; }
   .marco-video { margin-top: 32px; }
