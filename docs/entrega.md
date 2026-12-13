@@ -14,10 +14,11 @@ Hackatón México 2026 (pey, AI Builders México y SpaceXAI). Se entrega en el P
 - [x] Demo pública en línea: https://cobro.calzadoteran.com.mx (proveedor en producción, tope de $0.01 por cobro).
 - [x] Usuario para el jurado `jurado@cobrodirecto.demo`, sin permisos de administrador.
 - [x] Contraseña del usuario del jurado (la puso Fernando; está en Bitwarden, no en el repo).
-- [ ] **Fernando:** cambiar la contraseña del usuario `demo` o archivarlo.
+- [x] Usuario `demo` archivado (12-dic).
+- [x] Pide y paga probado con dinero real: pedido de $0.01 pagado desde el celular (12-dic).
 - [ ] **Fernando:** video de máximo 3:00, subido a YouTube como «no listado» ([guion](guion_video.md)).
 - [x] Integrantes: Fernando Terán (participa solo).
-- [ ] Decidir si se da acceso de lectura al repositorio (es opcional; hoy es privado).
+- [ ] Hacer público el repositorio el día de la entrega (licencia MIT).
 - [ ] Pago de prueba de $0.01 el 14 o 15 de diciembre (ese día entran las nuevas reglas de CoDi en los bancos).
 - [ ] Compu prendida, sin suspensión ni actualizaciones de Windows, hasta el 19 de diciembre.
 - [ ] Sin llaves, CLABEs ni teléfonos de terceros en el video ni en el repo.
@@ -69,7 +70,7 @@ _(liga de YouTube, no listado)_
 
 ### Repositorio
 
-Opcional. Hoy es privado (`Pep1n0-pro/cobro-directo-odoo`); si se comparte, se da acceso de lectura a la cuenta que indique el Portal.
+https://github.com/Pep1n0-pro/cobro-directo-odoo (público, licencia MIT).
 
 ### Componentes previos y de terceros
 

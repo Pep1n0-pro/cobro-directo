@@ -325,6 +325,10 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 - **Fotos de los productos de ejemplo** (panadería, cine y sushi): de licencia libre (CC BY, CC BY-SA), de Wikimedia Commons y Flickr, encontradas con Openverse. Se recortaron y redujeron; las portadas combinan una foto con texto. Autor, licencia y liga de cada una en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md).
 - La app Android **«Puente de impresión»**, que Fernando Terán hizo antes para el sistema de su negocio: recibe tickets en la misma tableta y los manda a la impresora térmica. También la forma de convertir un ticket en comandos de impresora (ESC/POS) de ese sistema. El módulo `pos_puente_impresion` sí se escribió en el hackatón: toma el ticket de la caja de Odoo, lo convierte de la misma forma y se lo pasa a la app. La app no está en este repositorio.
 
+## Licencia
+
+[MIT](LICENSE), © 2026 Fernando Terán: cualquiera puede usar, cambiar y distribuir este código, siempre que conserve el aviso de licencia con el crédito. No cubre lo que es de otros: el logo de Calzado Terán (propiedad del negocio), las fotos de ejemplo (cada una con su licencia en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md)) y el skill de pey (MIT, de Dante Robles).
+
 ## Equipo
 
 - Fernando Terán. Participa solo.

@@ -11,7 +11,7 @@ Instálalo en una base con la localización mexicana (l10n_mx) ya instalada.
     "version": "19.0.1.3.0",
     "category": "Hidden",
     "author": "Cobro Directo para Odoo",
-    "license": "LGPL-3",
+    "license": "Other OSI approved licence",
     "depends": ["l10n_mx", "sale_management", "point_of_sale"],
     "data": [
         "data/clientes.xml",

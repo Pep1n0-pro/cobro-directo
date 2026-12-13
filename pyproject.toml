@@ -11,7 +11,7 @@ version = "0.1.0"
 description = "Motor de cobros CoDi con la API de pey (Python puro, sin Odoo)"
 readme = "addons/cobro_directo/cobro_motor/README.md"
 requires-python = ">=3.10"
-license = { text = "LGPL-3.0-or-later" }
+license = { text = "MIT" }
 dependencies = []
 
 [project.optional-dependencies]
