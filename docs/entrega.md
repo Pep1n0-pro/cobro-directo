@@ -9,7 +9,7 @@ Hackatón México 2026 (pey, AI Builders México y SpaceXAI). Se entrega en el P
 
 ## Antes de mandar
 
-- [x] Proyecto creado en el Portal («Cobro Directo para Odoo»).
+- [x] Proyecto creado en el Portal; nombre: «Cobro Directo: cobra con CoDi en tu punto de venta».
 - [x] Pago real de $0.01 de punta a punta (9-dic, Banco Azteca → factura pagada y conciliada sola).
 - [x] Demo pública en línea: https://cobro.calzadoteran.com.mx (proveedor en producción, tope de $0.01 por cobro).
 - [x] Usuario para el jurado `jurado@cobrodirecto.demo`, sin permisos de administrador.
@@ -20,14 +20,14 @@ Hackatón México 2026 (pey, AI Builders México y SpaceXAI). Se entrega en el P
 - [x] Integrantes: Fernando Terán (participa solo).
 - [x] Repositorio público (12-dic), licencia MIT.
 - [ ] Pago de prueba de $0.01 el 14 o 15 de diciembre (ese día entran las nuevas reglas de CoDi en los bancos).
-- [ ] Compu prendida, sin suspensión ni actualizaciones de Windows, hasta el 19 de diciembre.
-- [ ] Sin llaves, CLABEs ni teléfonos de terceros en el video ni en el repo.
+- [x] Compu prendida, sin suspensión ni actualizaciones de Windows, hasta el 19 de diciembre (Fernando).
+- [x] Sin llaves, CLABEs ni teléfonos de terceros en el video (revisado por Fernando) ni en el repo (revisado el 12-dic).
 
 ## Textos para el Portal
 
 ### Nombre
 
-Cobro Directo para Odoo
+Cobro Directo: cobra con CoDi en tu punto de venta
 
 ### Descripción (máximo 500 palabras)
 
