@@ -1,0 +1,34 @@
+---
+// Barra de arriba: marca y ligas principales.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<header class="encabezado">
+  <div class="ancho fila">
+    <a class="marca" href={`${base}/`} aria-label="Cobro Directo, inicio">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="9" fill="#49dc81"/><path d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9z" fill="#04140b"/><path d="M18 20l2.5 2.5L25 17" stroke="#04140b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>Cobro Directo</span>
+    </a>
+    <nav aria-label="Principal">
+      <a href={`${base}/#video`}>Video</a>
+      <a href={`${base}/#que-hace`}>Qué hace</a>
+      <a class="destacada" href="https://github.com/Pep1n0-pro/cobro-directo-odoo">Código</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .encabezado {
+    position: sticky; top: 0; z-index: 20;
+    background: rgb(11 18 32 / 0.78); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgb(34 48 77 / 0.6);
+  }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+  .marca { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  nav a { text-decoration: none; color: var(--suave); padding: 8px 12px; border-radius: 999px; font-size: 0.95rem; }
+  nav a:hover { color: var(--texto); background: rgb(255 255 255 / 0.05); }
+  nav a.destacada { color: var(--texto); border: 1px solid var(--borde); }
+  @media (max-width: 520px) { nav a:not(.destacada) { display: none; } }
+</style>

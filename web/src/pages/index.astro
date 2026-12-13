@@ -1,0 +1,82 @@
+---
+// Inicio. Fase 0: portada, video, qué hace y pruebas reales.
+// La escena animada del mostrador (con selector de giros) y la calculadora llegan en las siguientes fases.
+import Base from '../layouts/Base.astro';
+import Video from '../components/Video.astro';
+
+const QUE_HACE = [
+  { titulo: 'En la caja', texto: 'Método de pago CoDi en el punto de venta: el QR en la pantalla del cliente, impreso en el ticket o como cobro directo a su celular. Al pagarse, aviso verde, campanita y la venta se valida sola.' },
+  { titulo: 'Pide y paga', texto: 'Un QR en el mostrador abre el menú en el celular del cliente. Pide, paga con CoDi y el pedido llega pagado a la caja con su número para recoger. Sin fila y sin kioscos.' },
+  { titulo: 'Facturas y pedidos', texto: 'QR de CoDi en pantalla, en el PDF y en el correo, liga de pago por WhatsApp y cobro al celular. Al pagarse, la factura queda pagada y conciliada sola.' },
+  { titulo: 'Descuento y tablero', texto: 'Como no paga comisión, el negocio puede compartir el ahorro con un descuento por pagar con CoDi. Todos los cobros en un tablero: pagados, pendientes y vencidos.' },
+];
+---
+<Base>
+  <section class="portada-inicio">
+    <div class="ancho">
+      <p class="ceja">Hackatón México 2026 · CoDi con la API de pey</p>
+      <h1>Cobra con CoDi en tu punto de venta.</h1>
+      <p class="sub">El cliente paga desde la app de su banco, el dinero llega directo a tu cuenta <strong>sin comisión</strong> y la venta se confirma sola. Nadie revisa el banco.</p>
+      <div class="acciones">
+        <a class="boton boton-verde" href="#video">Ver el video (2:36)</a>
+        <a class="boton boton-borde" href="https://cobro.calzadoteran.com.mx">Probar la demo</a>
+        <a class="boton boton-borde" href="https://github.com/Pep1n0-pro/cobro-directo-odoo">Código abierto (MIT)</a>
+      </div>
+      <p class="nota">La demo está en producción con dinero real y un tope de $0.01 por cobro. <a href="https://github.com/Pep1n0-pro/cobro-directo-odoo/blob/main/docs/como_probarlo.md">Cómo probarlo</a>.</p>
+    </div>
+  </section>
+
+  <section id="video" class="seccion seccion-video">
+    <div class="ancho">
+      <p class="ceja">En 2 minutos y medio</p>
+      <h2 class="titulo-seccion">Míralo funcionar con dinero real.</h2>
+      <div class="marco-video"><Video /></div>
+    </div>
+  </section>
+
+  <section id="que-hace" class="seccion">
+    <div class="ancho">
+      <p class="ceja">Qué hace</p>
+      <h2 class="titulo-seccion">CoDi dentro del sistema con el que ya cobras.</h2>
+      <p class="entrada">Hecho sobre Odoo 19 Community porque es de código abierto y lo usan miles de negocios. La parte que habla con pey es un motor en Python separado de Odoo: la misma idea se lleva a cualquier punto de venta.</p>
+      <ul class="tarjetas">
+        {QUE_HACE.map((t) => (
+          <li class="tarjeta"><h3>{t.titulo}</h3><p>{t.texto}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion probado">
+    <div class="ancho">
+      <p class="ceja">Probado en serio</p>
+      <h2 class="titulo-seccion">No es un prototipo.</h2>
+      <ul class="cifras">
+        <li><strong>9 dic</strong><span>Factura pagada con $0.01 desde una app bancaria: pey avisó, Odoo verificó la firma y el monto, y la factura quedó conciliada sola.</span></li>
+        <li><strong>12 dic</strong><span>Pedido del cine hecho y pagado desde el celular: llegó pagado a la caja y se mandó a imprimir solo.</span></li>
+        <li><strong>159</strong><span>Pruebas automáticas que corren en cada cambio: firma de los avisos, avisos repetidos, montos distintos, cobros vencidos.</span></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .portada-inicio { padding-block: clamp(72px, 12vw, 150px) clamp(40px, 6vw, 72px); background:
+      radial-gradient(60% 60% at 80% 10%, rgb(73 220 129 / 0.14), transparent 70%),
+      radial-gradient(50% 50% at 10% 90%, rgb(96 165 250 / 0.10), transparent 70%); }
+  h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); margin-top: 18px; max-width: 14ch; }
+  .sub { font-size: clamp(1.1rem, 2vw, 1.35rem); color: var(--suave); margin-top: 22px; max-width: 56ch; }
+  .sub strong { color: var(--verde); }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .portada-inicio .nota { margin-top: 18px; }
+  .marco-video { margin-top: 32px; }
+  .tarjetas { list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 24px; }
+  .tarjeta h3 { font-size: 1.15rem; }
+  .tarjeta p { color: var(--suave); margin-top: 10px; font-size: 0.98rem; }
+  .probado { background: var(--fondo-2); }
+  .cifras { list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .cifras li { border-left: 3px solid var(--verde); padding: 4px 0 4px 18px; }
+  .cifras strong { display: block; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.03em; }
+  .cifras span { color: var(--suave); display: block; margin-top: 6px; }
+</style>

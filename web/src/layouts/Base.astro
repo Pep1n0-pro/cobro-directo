@@ -1,0 +1,39 @@
+---
+// Plantilla de todas las páginas: cabecera, pie y datos para compartir.
+import '../styles/global.css';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+
+interface Props { titulo?: string; descripcion?: string }
+const {
+  titulo = 'Cobro Directo · Cobra con CoDi en tu punto de venta',
+  descripcion = 'El cliente paga con CoDi desde la app de su banco, sin comisión para el negocio, y la venta se confirma sola. Hecho sobre Odoo, de código abierto. Hackatón México 2026.',
+} = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const imagen = 'https://i.ytimg.com/vi/peHCri9ReOg/maxresdefault.jpg';
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={imagen} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <Encabezado />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>

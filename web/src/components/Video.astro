@@ -1,0 +1,43 @@
+---
+// Video de YouTube que solo se carga al tocar «reproducir» (más rápido y sin rastreo antes de tiempo).
+const ID = 'peHCri9ReOg';
+---
+<div class="video" data-video={ID}>
+  <button type="button" class="portada" aria-label="Reproducir el video de 2 minutos 36 segundos">
+    <img src={`https://i.ytimg.com/vi/${ID}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+    <span class="play" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="32" fill="#49dc81"/><path d="M26 20l20 12-20 12z" fill="#04140b"/></svg>
+    </span>
+    <span class="duracion">2:36</span>
+  </button>
+  <noscript><a href={`https://youtu.be/${ID}`}>Ver el video en YouTube</a></noscript>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((caja) => {
+    const boton = caja.querySelector('button');
+    boton?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${caja.dataset.video}?autoplay=1&rel=0&cc_load_policy=1&hl=es`;
+      iframe.title = 'Cobro Directo: cobra con CoDi en tu punto de venta';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      caja.replaceChildren(iframe);
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .video {
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--radio); overflow: hidden;
+    border: 1px solid var(--borde); box-shadow: var(--sombra); background: #000;
+  }
+  .video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .portada { all: unset; cursor: pointer; position: absolute; inset: 0; display: grid; place-items: center; }
+  .portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .4s; }
+  .portada:hover img { scale: 1.02; }
+  .portada:focus-visible { outline: 3px solid var(--verde); outline-offset: -3px; }
+  .play { position: relative; filter: drop-shadow(0 10px 24px rgb(0 0 0 / .5)); transition: scale .2s; }
+  .portada:hover .play { scale: 1.08; }
+  .duracion { position: absolute; right: 14px; bottom: 12px; background: rgb(0 0 0 / .75); padding: 2px 8px; border-radius: 6px; font-size: .85rem; font-weight: 600; }
+</style>

@@ -33,3 +33,8 @@ Thumbs.db
 
 # Respaldos de la base y archivos locales (no se suben)
 respaldos/
+
+# Página web (Astro)
+web/node_modules/
+web/dist/
+web/.astro/
