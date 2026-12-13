@@ -1,4 +1,4 @@
-# Cobro Directo para Odoo
+# Cobro Directo para cualquier punto de venta
 
 Cobra con CoDi en el punto de venta que ya usas (hoy, Odoo), sin comisión, y olvídate de conciliar.
 
