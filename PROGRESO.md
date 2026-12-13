@@ -99,7 +99,8 @@ Cierre del hackatón: **15 de diciembre de 2026, 23:59 (hora CDMX)**.
   - Impresora de tickets de la compu arreglada (apuntaba a un puerto USB viejo) y renombrada «Tickets»; es la predeterminada.
   - README revisado contra la demo: el botón de WhatsApp del pedido es opcional y está apagado en la demo (no hay número del negocio); en la compu la caja imprime con la ventana del navegador (sin ventana con `--kiosk-printing`); menús con sus nombres reales de Community; «Siguientes pasos» y «Qué existía antes» en palabras sencillas. El usuario del jurado ve facturación, ventas, punto de venta y Cobros CoDi, y no puede abrir el proveedor.
   - **Pide y paga con dinero real:** Fernando pagó un pedido de $0.01 desde su celular y quedó pagado; también dos cobros de $0.01 en la caja.
-  - Licencia **MIT** (© Fernando Terán). El repositorio se hace público el día de la entrega.
+  - Licencia **MIT** (© Fernando Terán). Repositorio público desde el 12-dic.
+  - **Video** de 2:41 en YouTube: https://youtu.be/goMNHMuEPTs.
   - Sin probar todavía: que el ticket del pedido del celular salga en papel, y «Pagar ahora» del portal.
 
 ## En qué voy
