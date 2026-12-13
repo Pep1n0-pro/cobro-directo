@@ -2,7 +2,7 @@
 
 Cobra con CoDi desde Odoo, sin comisión, y olvídate de conciliar.
 
-[Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:41)](https://youtu.be/goMNHMuEPTs) · [Cómo probarlo](docs/como_probarlo.md)
+[Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:36)](https://youtu.be/peHCri9ReOg) · [Cómo probarlo](docs/como_probarlo.md)
 
 Los negocios cobran con su punto de venta: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al punto de venta a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
 
