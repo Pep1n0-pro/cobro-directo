@@ -1,0 +1,156 @@
+---
+// ¿Cuánto pierdes en comisiones? Calculadora en su propia página: comisión de la terminal, ahorro con CoDi
+// (menos el descuento que el negocio quiera dar) y el tiempo que sus clientes ya no pasan en la fila.
+// Es una estimación: los valores por omisión son los del video ($50,000 al mes, 4%).
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base titulo="¿Cuánto pierdes en comisiones? · Cobro Directo" descripcion="Calcula cuánto pagas en comisiones de terminal, cuánto ahorras cobrando con CoDi y cuánto tiempo de fila les ahorras a tus clientes.">
+  <section class="seccion calc" data-calc>
+    <div class="ancho">
+      <p class="ceja">Calculadora</p>
+      <h1 class="titulo-seccion">¿Cuánto pierdes en comisiones?</h1>
+      <p class="entrada">Mueve los valores de tu negocio. Con CoDi el cliente te paga desde su banco y no hay comisión de tarjeta; si quieres, puedes compartir parte del ahorro con un descuento.</p>
+
+      <div class="rejilla">
+        <form class="entradas" onsubmit="return false">
+          <fieldset>
+            <legend>Tus ventas</legend>
+            <label>
+              <span class="rot">Ventas al mes con tarjeta <output data-ver="ventas"></output></span>
+              <input type="range" name="ventas" min="5000" max="500000" step="5000" value="50000" />
+            </label>
+            <label>
+              <span class="rot">Comisión de la terminal <output data-ver="comision"></output></span>
+              <input type="range" name="comision" min="1" max="6" step="0.1" value="4" />
+            </label>
+            <label>
+              <span class="rot">Descuento que darías por pagar con CoDi <output data-ver="descuento"></output></span>
+              <input type="range" name="descuento" min="0" max="5" step="0.5" value="0" />
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Tus clientes</legend>
+            <label>
+              <span class="rot">Clientes al día <output data-ver="clientes"></output></span>
+              <input type="range" name="clientes" min="10" max="600" step="10" value="80" />
+            </label>
+            <label>
+              <span class="rot">Minutos que pasa cada uno en la fila para pagar <output data-ver="minutos"></output></span>
+              <input type="range" name="minutos" min="0.5" max="10" step="0.5" value="2" />
+            </label>
+            <label>
+              <span class="rot">Días que abres al mes <output data-ver="dias"></output></span>
+              <input type="range" name="dias" min="10" max="31" step="1" value="26" />
+            </label>
+          </fieldset>
+        </form>
+
+        <div class="resultados" aria-live="polite">
+          <div class="cifra roja">
+            <p class="eti">Hoy pagas en comisiones</p>
+            <p class="valor"><span data-res="mes">$2,000</span><small> al mes</small></p>
+            <p class="anio"><span data-res="anio">$24,000</span> al año</p>
+          </div>
+          <div class="barras" aria-hidden="true">
+            <div class="barra"><span class="nombre">Con terminal</span><span class="llenado roja" data-barra="terminal"></span></div>
+            <div class="barra"><span class="nombre">Con CoDi</span><span class="llenado verde" data-barra="codi"></span></div>
+          </div>
+          <div class="cifra verde">
+            <p class="eti">Con CoDi te ahorras</p>
+            <p class="valor"><span data-res="ahorro">$2,000</span><small> al mes</small></p>
+            <p class="anio" data-res="detalle">y tu cliente no paga más.</p>
+          </div>
+          <div class="cifra azul">
+            <p class="eti">Tiempo que tus clientes ya no pasan en la fila</p>
+            <p class="valor"><span data-res="horas">69</span><small> horas al mes</small></p>
+            <p class="anio">Piden y pagan desde su celular; solo pasan a recoger.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="nota aviso">Es una estimación con los valores que pongas. Las terminales suelen cobrar entre 3% y 4% por venta; revisa las tarifas de tu terminal y de tu proveedor de CoDi. Cobro Directo no cobra comisión: es código abierto.</p>
+      <p class="volver"><a class="boton boton-borde" href={`${base}/#como-funciona`}>← Ver cómo funciona</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const caja = document.querySelector<HTMLElement>('[data-calc]');
+  if (caja) {
+    const form = caja.querySelector('form')!;
+    const v = (n: string) => Number((form.elements.namedItem(n) as HTMLInputElement).value);
+    const pesos = (x: number) => '$' + Math.round(x).toLocaleString('es-MX');
+    const ver = (n: string, t: string) => { const o = caja.querySelector(`[data-ver="${n}"]`); if (o) o.textContent = t; };
+    const res = (n: string) => caja.querySelector<HTMLElement>(`[data-res="${n}"]`)!;
+    const movimiento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const actuales = new Map<HTMLElement, number>();
+
+    // Los números «corren» hasta su valor nuevo.
+    const animar = (el: HTMLElement, destino: number, formato: (x: number) => string) => {
+      const desde = actuales.get(el) ?? destino;
+      actuales.set(el, destino);
+      if (!movimiento || desde === destino) { el.textContent = formato(destino); return; }
+      const t0 = performance.now();
+      const paso = (t: number) => {
+        const k = Math.min(1, (t - t0) / 450); const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = formato(desde + (destino - desde) * e);
+        if (k < 1 && actuales.get(el) === destino) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    };
+
+    const calcular = () => {
+      const ventas = v('ventas'), comision = v('comision'), descuento = v('descuento');
+      const clientes = v('clientes'), minutos = v('minutos'), dias = v('dias');
+      ver('ventas', pesos(ventas)); ver('comision', comision.toFixed(1) + '%'); ver('descuento', descuento.toFixed(1) + '%');
+      ver('clientes', String(clientes)); ver('minutos', String(minutos).replace('.', ',')); ver('dias', String(dias));
+
+      const mes = ventas * comision / 100;
+      const dado = ventas * descuento / 100;
+      const ahorro = mes - dado;
+      const horas = clientes * minutos * dias / 60;
+      animar(res('mes'), mes, pesos);
+      animar(res('anio'), mes * 12, pesos);
+      animar(res('ahorro'), ahorro, pesos);
+      animar(res('horas'), horas, (x) => Math.round(x).toLocaleString('es-MX'));
+      res('detalle').textContent = descuento > 0
+        ? `Ya contando ${pesos(dado)} al mes de descuento para tus clientes: ganan los dos.`
+        : 'Y tu cliente no paga más. Si quieres, comparte parte del ahorro con un descuento.';
+      const max = Math.max(mes, 1);
+      caja.querySelector<HTMLElement>('[data-barra="terminal"]')!.style.setProperty('--p', '100%');
+      caja.querySelector<HTMLElement>('[data-barra="codi"]')!.style.setProperty('--p', `${Math.max(2, (dado / max) * 100)}%`);
+    };
+    form.addEventListener('input', calcular);
+    calcular();
+  }
+</script>
+
+<style>
+  .calc h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .rejilla { display: grid; gap: 28px; margin-top: 36px; }
+  @media (min-width: 960px) { .rejilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; } .resultados { position: sticky; top: 96px; } }
+  fieldset { border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px 22px 8px; margin: 0 0 18px; background: var(--panel); }
+  legend { font-weight: 700; padding: 0 8px; color: var(--verde); }
+  label { display: block; margin-bottom: 18px; }
+  .rot { display: flex; justify-content: space-between; gap: 12px; color: var(--suave); font-size: .95rem; margin-bottom: 8px; }
+  output { color: var(--texto); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type='range'] { width: 100%; accent-color: var(--verde); height: 28px; }
+  .resultados { display: grid; gap: 16px; }
+  .cifra { border-radius: var(--radio); padding: 22px 24px; border: 1px solid var(--borde); background: var(--panel); }
+  .cifra.roja { border-color: rgb(248 113 113 / .35); }
+  .cifra.verde { border-color: rgb(73 220 129 / .4); background: linear-gradient(180deg, rgb(73 220 129 / .08), var(--panel)); }
+  .cifra.azul { border-color: rgb(96 165 250 / .35); }
+  .eti { color: var(--suave); font-weight: 600; }
+  .valor { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .roja .valor { color: var(--rojo); } .verde .valor { color: var(--verde); } .azul .valor { color: #7fb4ff; }
+  .valor small { font-size: 1rem; font-weight: 600; color: var(--suave); letter-spacing: 0; }
+  .anio { color: var(--suave); margin-top: 4px; }
+  .barras { display: grid; gap: 10px; padding: 4px 2px; }
+  .barra { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; font-size: .9rem; color: var(--suave); }
+  .llenado { display: block; height: 14px; border-radius: 99px; width: var(--p, 0%); transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+  .llenado.roja { background: var(--rojo); } .llenado.verde { background: var(--verde); }
+  .aviso { margin-top: 28px; max-width: 80ch; }
+  .volver { margin-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { .llenado { transition: none; } }
+</style>
