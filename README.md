@@ -2,7 +2,7 @@
 
 Cobra con CoDi desde Odoo, sin comisión, y olvídate de conciliar.
 
-[Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:36)](https://youtu.be/peHCri9ReOg) · [Cómo probarlo](docs/como_probarlo.md)
+[Página del proyecto](https://pep1n0-pro.github.io/cobro-directo-odoo/) · [Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:36)](https://youtu.be/peHCri9ReOg) · [Cómo probarlo](docs/como_probarlo.md)
 
 Los negocios cobran con su punto de venta: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al punto de venta a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
 
@@ -76,6 +76,7 @@ addons/
 ├── pos_puente_impresion/     Imprimir los tickets del POS en una tableta Android (app «Puente de impresión»)
 └── calzado_teran_demo/       Datos de demostración: la reparadora Calzado Terán y tres negocios ficticios (panadería, cine y sushi)
 pruebas_motor/                Pruebas del motor (pytest, sin Odoo)
+web/                          Página del proyecto (Astro), publicada en GitHub Pages
 ```
 
 El **motor** (`cobro_motor`) sabe hablar con pey: crea QR y cobros al celular, consulta transacciones, verifica la firma de los webhooks (Standard Webhooks) y evita procesar dos veces el mismo aviso. Detalle en [su README](addons/cobro_directo/cobro_motor/README.md). El **módulo de Odoo** solo traduce eso a facturas, pagos y punto de venta.
@@ -323,6 +324,7 @@ Todo el código de este repositorio se escribió durante el hackatón. Lo que ya
 
 - **Odoo 19 Community** y sus módulos oficiales (`l10n_mx`, `sale_management`, `point_of_sale`, `payment`, `account_payment`), más las librerías de Python que trae la imagen oficial `odoo:19`. Se usaron `payment_stripe` y `pos_mercado_pago` como referencia de patrones; no se copió su código.
 - **PostgreSQL** y **Docker**.
+- Para la página del proyecto (`web/`): **Astro** y la letra **Inter** (licencia OFL), por npm. Las páginas que Fernando hizo antes para su negocio sirvieron solo como referencia visual; no se copió su código.
 - El skill [`pey-codi-integration`](https://github.com/danterobles/pey-skill-codi) (licencia MIT, de Dante Robles), guardado en `.claude/skills/`. Es documentación para el asistente de código, no código del módulo.
 - El **logo de Calzado Terán**, propiedad del negocio, usado en los datos de demostración.
 - **Fotos de los productos de ejemplo** (panadería, cine y sushi): de licencia libre (CC BY, CC BY-SA), de Wikimedia Commons y Flickr, encontradas con Openverse. Se recortaron y redujeron; las portadas combinan una foto con texto. Autor, licencia y liga de cada una en [CREDITOS.md](addons/calzado_teran_demo/static/img/fotos/CREDITOS.md).

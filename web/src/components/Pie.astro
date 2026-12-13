@@ -1,0 +1,30 @@
+---
+// Pie: ligas, autor y aviso de marcas.
+---
+<footer class="pie">
+  <div class="ancho columnas">
+    <div>
+      <p class="marca">Cobro Directo</p>
+      <p class="nota">Fernando Terán · Hackatón México 2026 · Código abierto, licencia MIT.</p>
+    </div>
+    <ul class="ligas">
+      <li><a href="https://youtu.be/peHCri9ReOg">Video (2:36)</a></li>
+      <li><a href="https://cobro.calzadoteran.com.mx">Demo en línea</a></li>
+      <li><a href="https://github.com/Pep1n0-pro/cobro-directo-odoo">Código en GitHub</a></li>
+      <li><a href="https://github.com/Pep1n0-pro/cobro-directo-odoo/blob/main/docs/como_probarlo.md">Cómo probarlo</a></li>
+    </ul>
+  </div>
+  <div class="ancho aviso">
+    <p>Proyecto independiente: no es un producto oficial de pey ni de Banco de México, ni está afiliado a ellos. CoDi® es una marca registrada de Banco de México. Las fotos de los negocios de ejemplo son de licencia libre (<a href="https://github.com/Pep1n0-pro/cobro-directo-odoo/blob/main/addons/calzado_teran_demo/static/img/fotos/CREDITOS.md">créditos</a>).</p>
+  </div>
+</footer>
+
+<style>
+  .pie { border-top: 1px solid var(--borde); padding-block: 48px 40px; background: var(--fondo-2); }
+  .columnas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+  .marca { font-weight: 750; font-size: 1.1rem; }
+  .ligas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .ligas a { color: var(--suave); text-decoration: none; }
+  .ligas a:hover { color: var(--verde); }
+  .aviso { margin-top: 28px; font-size: 0.8rem; color: var(--tenue); }
+</style>

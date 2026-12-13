@@ -1,0 +1,51 @@
+# Página de producto (carpeta web/): se construye en cada PR que la toque y se publica en GitHub Pages
+# al llegar a main. Liga: https://pep1n0-pro.github.io/cobro-directo-odoo/
+name: Página web
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/pagina.yml']
+  pull_request:
+    paths: ['web/**', '.github/workflows/pagina.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pagina-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    name: Construir la página
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  publicar:
+    name: Publicar en GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

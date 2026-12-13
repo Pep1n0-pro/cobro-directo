@@ -1,0 +1,63 @@
+/* Cobro Directo · estilos generales. Misma identidad que el video: azul noche y verde CoDi. */
+@import '@fontsource-variable/inter';
+
+:root {
+  --fondo: #0b1220;
+  --fondo-2: #0f172a;
+  --panel: #131d33;
+  --borde: #22304d;
+  --texto: #e6ebf5;
+  --suave: #a9b4c8;
+  --tenue: #6f7c95;
+  --verde: #49dc81;
+  --verde-oscuro: #1f9d57;
+  --rojo: #f87171;
+  --ambar: #f5b94a;
+  --radio: 18px;
+  --ancho: 1160px;
+  --sombra: 0 20px 60px -20px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+img, svg, video, iframe { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+[hidden] { display: none !important; }
+
+.ancho { width: min(100% - 40px, var(--ancho)); margin-inline: auto; }
+.seccion { padding-block: clamp(64px, 10vw, 120px); }
+.ceja {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--verde);
+}
+.titulo-seccion { font-size: clamp(1.9rem, 4vw, 3rem); margin-top: 12px; }
+.entrada { color: var(--suave); font-size: clamp(1rem, 1.6vw, 1.15rem); margin-top: 16px; max-width: 62ch; }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 12px 22px; border-radius: 999px;
+  font-weight: 650; font-size: 1rem; text-decoration: none; border: 1px solid transparent;
+  transition: background-color .2s, border-color .2s, translate .2s;
+}
+.boton:hover { translate: 0 -1px; }
+.boton:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+.boton-verde { background: var(--verde); color: #04140b; }
+.boton-verde:hover { background: #6ae79a; }
+.boton-borde { border-color: var(--borde); background: rgb(255 255 255 / 0.03); color: var(--texto); }
+.boton-borde:hover { border-color: var(--verde); }
+
+.nota { font-size: 0.85rem; color: var(--tenue); }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
