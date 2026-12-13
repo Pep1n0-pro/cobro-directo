@@ -1,0 +1,212 @@
+---
+// Hacia dónde va: lo que sigue (no lo que ya funciona). Toca y paga con NFC (animado),
+// el ecosistema de datos limpios y los otros siguientes pasos del README.
+// Todo lo de esta página está marcado como «siguiente paso» o «visión»: todavía no está hecho.
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const PASOS = [
+  { titulo: 'Complemento de pago del SAT', texto: 'Cuando una factura se paga después de emitida, timbrar su complemento de pago con los datos que ya trae el cobro CoDi: fecha, monto y clave de rastreo.' },
+  { titulo: 'Varias empresas en un mismo sistema', texto: 'Que cada empresa cobre a su propia cuenta: una llave de pey por empresa, o una sola llave con una cuenta CLABE para cada una.' },
+  { titulo: 'Comprobante de Banxico', texto: 'Con la clave de rastreo de cada pago, bajar el comprobante oficial de la transferencia (CEP) y guardarlo junto al pago.' },
+  { titulo: 'Devoluciones', texto: 'En cuanto la API de pey las ofrezca, devolver un pago de más desde la misma caja. Hoy queda como saldo a favor con un aviso para devolverlo a mano.' },
+  { titulo: 'Más puntos de venta', texto: 'La parte que habla con pey ya es un motor separado de Odoo: la misma idea se lleva a otros sistemas, siempre sobre lo que el negocio ya usa.' },
+];
+const ORIGENES = ['Panadería', 'Sushi', 'Cine', 'Taller'];
+const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
+---
+<Base titulo="Hacia dónde va · Cobro Directo" descripcion="Lo que sigue para Cobro Directo: tocar y pagar con NFC, un ecosistema de datos limpios a partir de cada cobro y los siguientes pasos.">
+  <section class="seccion cabeza-p">
+    <div class="ancho">
+      <p class="ceja">Proyección</p>
+      <h1 class="titulo-seccion">Hacia dónde va Cobro Directo.</h1>
+      <p class="entrada">Lo que ya funciona está en la <a href={`${base}/`}>página principal</a> y en la demo, probado con dinero real. Aquí está lo que sigue: ideas y siguientes pasos que <strong>todavía no están hechos</strong>.</p>
+    </div>
+  </section>
+
+  {/* ---------- Toca y paga con NFC ---------- */}
+  <section class="seccion bloque">
+    <div class="ancho dos">
+      <div class="texto">
+        <p class="etiqueta">Siguiente paso</p>
+        <h2>Toca y paga con NFC.</h2>
+        <p class="entrada">Una calcomanía NFC en el mostrador, junto al QR. El cliente acerca su celular y se abre el cobro pendiente de esa caja; le llega a su banco, lo acepta y la caja se pone en verde.</p>
+        <ul class="puntos-lista">
+          <li>La calcomanía no cambia: siempre abre el cobro pendiente de esa caja.</li>
+          <li>El monto cambia en cada venta, sin volver a grabarla.</li>
+          <li>Tocar solo abre una liga en el navegador: sin instalar nada.</li>
+          <li>El pago sigue siendo con CoDi, sin comisión.</li>
+        </ul>
+      </div>
+      <div class="nfc" aria-hidden="true">
+        <div class="n-pared"></div>
+        <p class="n-letrero">Cine Luna</p>
+        <div class="n-mostrador"></div>
+        <div class="n-caja">
+          <div class="n-pantalla">
+            <p class="n-barra">Caja · Cine Luna</p>
+            <p class="n-total">Total <b>$45.00</b></p>
+            <p class="n-espera">Esperando pago…</p>
+            <p class="n-verde">✓ ¡Pago recibido!</p>
+          </div>
+          <div class="n-pie"></div>
+        </div>
+        <div class="n-calco">
+          <svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6.5a12 12 0 0 1 0 11M13 4.5a16 16 0 0 1 0 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Toca para pagar</span>
+        </div>
+        <span class="n-onda"></span><span class="n-onda o2"></span>
+        <div class="n-cel">
+          <div class="n-cel-pantalla">
+            <div class="nv nv-inicio"><span class="reloj">19:12</span></div>
+            <div class="nv nv-cobro"><p class="t">Cine Luna</p><p class="s">Cobro pendiente</p><p class="m">$45.00</p><p class="b">Pagar con CoDi</p></div>
+            <div class="nv nv-banco"><p class="bb">Tu banco</p><p class="s">Cobro CoDi · Cine Luna</p><p class="m">$45.00</p><p class="b">Aceptar</p></div>
+            <div class="nv nv-listo"><span class="ok">✓</span><p>Pago enviado</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- Ecosistema ---------- */}
+  <section class="seccion bloque oscuro">
+    <div class="ancho dos invertido">
+      <div class="eco" aria-hidden="true">
+        <svg viewBox="0 0 400 260" class="eco-svg">
+          {ORIGENES.map((_, i) => <path id={`eo${i}`} class="linea" d={`M78 ${40 + i * 60} C 140 ${40 + i * 60}, 150 130, 200 130`} />)}
+          {DESTINOS.map((_, i) => <path id={`ed${i}`} class="linea" d={`M200 130 C 250 130, 260 ${55 + i * 75}, 322 ${55 + i * 75}`} />)}
+          {ORIGENES.map((_, i) => (
+            <circle class="dato" r="4">
+              <animateMotion dur="2.6s" begin={`-${i * 0.65}s`} repeatCount="indefinite"><mpath href={`#eo${i}`} /></animateMotion>
+            </circle>
+          ))}
+          {DESTINOS.map((_, i) => (
+            <circle class="dato sale" r="4">
+              <animateMotion dur="2.2s" begin={`-${0.4 + i * 0.7}s`} repeatCount="indefinite"><mpath href={`#ed${i}`} /></animateMotion>
+            </circle>
+          ))}
+          <circle class="centro-halo" cx="200" cy="130" r="44" />
+          <circle class="centro" cx="200" cy="130" r="36" />
+          <text class="centro-t" x="200" y="126" text-anchor="middle">Datos</text>
+          <text class="centro-t chico" x="200" y="142" text-anchor="middle">limpios</text>
+          {ORIGENES.map((o, i) => (
+            <g><rect class="nodo" x="4" y={24 + i * 60} width="74" height="32" rx="9" /><text class="nodo-t" x="41" y={44 + i * 60} text-anchor="middle">{o}</text></g>
+          ))}
+          {DESTINOS.map((d, i) => (
+            <g><rect class="nodo destino" x="322" y={39 + i * 75} width="74" height="32" rx="9" /><text class="nodo-t" x="359" y={59 + i * 75} text-anchor="middle">{d}</text></g>
+          ))}
+        </svg>
+      </div>
+      <div class="texto">
+        <p class="etiqueta morada">Visión</p>
+        <h2>Cada cobro, un dato limpio.</h2>
+        <p class="entrada">Cuando el banco confirma un pago, el sistema ya sabe el monto, la hora, el negocio y lo que se vendió, sin que nadie lo capture.</p>
+        <p class="entrada">Cobro Directo puede ser la puerta de entrada a un ecosistema que junte esos datos para ordenar el inventario, las compras y los reportes del negocio. Siempre sobre lo que ya usa, paso a paso, y sin que tenga que cambiar nada si no quiere.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- Otros siguientes pasos ---------- */}
+  <section class="seccion">
+    <div class="ancho">
+      <p class="ceja">También en la lista</p>
+      <h2 class="titulo-seccion">Siguientes pasos.</h2>
+      <ul class="tarjetas">
+        {PASOS.map((p) => <li class="tarjeta"><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+      </ul>
+      <div class="acciones">
+        <a class="boton boton-verde" href={`${base}/#como-funciona`}>Ver lo que ya funciona</a>
+        <a class="boton boton-borde" href={`${base}/calculadora/`}>¿Cuánto pierdes en comisiones?</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cabeza-p { padding-bottom: 0; }
+  .cabeza-p h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .cabeza-p a { color: var(--verde); }
+  .bloque.oscuro { background: var(--fondo-2); }
+  .dos { display: grid; gap: 36px; align-items: center; }
+  @media (min-width: 960px) { .dos { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; } .dos.invertido { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
+  .texto h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-top: 12px; }
+  .etiqueta { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ambar); border: 1px solid rgb(245 185 74 / .45); border-radius: 99px; padding: 4px 12px; }
+  .etiqueta.morada { color: #c4b5fd; border-color: rgb(167 139 250 / .45); }
+  .puntos-lista { margin: 20px 0 0; padding-left: 1.2em; color: var(--suave); display: grid; gap: 8px; }
+  .puntos-lista li::marker { color: var(--verde); }
+  .tarjetas { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px; }
+  .tarjeta h3 { font-size: 1.1rem; }
+  .tarjeta p { color: var(--suave); margin-top: 8px; font-size: .97rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+  /* ---------- Escena NFC (un ciclo de 9 s que se repite) ---------- */
+  .nfc { position: relative; container-type: inline-size; aspect-ratio: 16 / 11; border-radius: var(--radio); overflow: hidden;
+    border: 1px solid var(--borde); box-shadow: var(--sombra); --ciclo: 9s; }
+  .n-pared { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgb(167 139 250 / .22), transparent 70%), linear-gradient(180deg, #15122a, #070b14 75%); }
+  .n-letrero { position: absolute; top: 7%; left: 6%; font-size: 3.4cqw; font-weight: 800; color: #a78bfa; text-shadow: 0 0 1.4cqw rgb(167 139 250 / .7); }
+  .n-mostrador { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(180deg, #3b4a66 0 3%, #26324a 3% 12%, #1a2338 12%); }
+  .n-caja { position: absolute; left: 6%; bottom: 24%; width: 40%; }
+  .n-pantalla { position: relative; aspect-ratio: 4 / 3; background: #f4f6fa; border: .8cqw solid #0d1220; border-radius: 1.2cqw; overflow: hidden; color: #1b2333; }
+  .n-pie { width: 22%; height: 2.6cqw; margin: 0 auto; background: linear-gradient(#0d1220, #1b2338); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+  .n-barra { background: #714b67; color: #fff; font-weight: 700; font-size: 2cqw; padding: 1cqw 1.4cqw; }
+  .n-total { font-size: 2.6cqw; padding: 2cqw 1.6cqw .6cqw; }
+  .n-total b { font-size: 3.6cqw; }
+  .n-espera { font-size: 1.9cqw; color: #8a94a8; font-style: italic; padding: 0 1.6cqw; }
+  .n-verde { position: absolute; left: 0; right: 0; bottom: 0; background: #1f9d57; color: #fff; font-weight: 800; font-size: 2.6cqw; text-align: center; padding: 2cqw;
+    animation: n-verde var(--ciclo) infinite; }
+  .n-calco { position: absolute; left: 55%; bottom: 13%; width: 14%; aspect-ratio: 1; border-radius: 1.6cqw; background: #f4f1ff; color: #5b21b6;
+    display: grid; place-items: center; padding: 1.4cqw 1cqw 1cqw; box-shadow: 0 0 0 .4cqw rgb(167 139 250 / .5), 0 1cqw 2cqw rgb(0 0 0 / .45); }
+  .n-calco svg { width: 60%; height: auto; }
+  .n-calco span { font-size: 1.4cqw; font-weight: 800; text-align: center; line-height: 1.1; }
+  .n-onda { position: absolute; left: 62%; bottom: 20%; width: 10cqw; aspect-ratio: 1; translate: -50% 50%; border-radius: 50%; border: .4cqw solid #a78bfa; opacity: 0; z-index: 7; animation: n-onda var(--ciclo) infinite; }
+  .n-onda.o2 { animation-delay: .25s; }
+  .n-cel { position: absolute; left: 72%; bottom: 8%; width: 19%; aspect-ratio: 9 / 18.5; background: #05070c; border-radius: 3cqw; padding: .8cqw;
+    box-shadow: 0 0 0 .3cqw #2a3348, 0 2cqw 4cqw rgb(0 0 0 / .6); z-index: 6; animation: n-cel var(--ciclo) infinite; }
+  .n-cel-pantalla { position: relative; width: 100%; height: 100%; border-radius: 2.2cqw; overflow: hidden; background: #f4f6fa; color: #111; }
+  .nv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1cqw; padding: 1.4cqw; opacity: 0; }
+  .nv-inicio { background: linear-gradient(160deg, #312e81, #0f172a); color: #fff; animation: v-inicio var(--ciclo) infinite; }
+  .nv-inicio .reloj { font-size: 4cqw; font-weight: 300; }
+  .nv .t { font-weight: 800; font-size: 2cqw; } .nv .s { font-size: 1.5cqw; color: #59647a; } .nv .m { font-size: 3.8cqw; font-weight: 800; }
+  .nv .b { background: #1f9d57; color: #fff; font-weight: 800; font-size: 1.7cqw; padding: 1cqw 1.6cqw; border-radius: 99px; }
+  .nv .bb { position: absolute; top: 0; left: 0; right: 0; background: #24324f; color: #fff; font-weight: 700; font-size: 1.7cqw; padding: 1.2cqw; }
+  .nv-cobro { animation: v-cobro var(--ciclo) infinite; }
+  .nv-banco { animation: v-banco var(--ciclo) infinite; }
+  .nv-listo { background: #effaf3; font-weight: 700; font-size: 1.9cqw; animation: v-listo var(--ciclo) infinite; }
+  .nv-listo .ok { display: grid; place-items: center; width: 6cqw; height: 6cqw; border-radius: 50%; background: #1f9d57; color: #fff; font-size: 3.2cqw; font-weight: 900; }
+
+  /* El celular llega, toca la calcomanía, se levanta y muestra el cobro; la caja se pone en verde. */
+  @keyframes n-cel {
+    0% { translate: 14cqw 6cqw; rotate: 10deg; opacity: 0; }
+    8% { translate: 4cqw 0; rotate: 4deg; opacity: 1; }
+    20%, 26% { translate: -11cqw 5cqw; rotate: -6deg; opacity: 1; }
+    36%, 92% { translate: 0 0; rotate: 0deg; opacity: 1; }
+    100% { translate: 0 0; rotate: 0deg; opacity: 0; }
+  }
+  @keyframes n-onda { 0%, 19% { opacity: 0; scale: .4; } 22% { opacity: 1; } 34%, 100% { opacity: 0; scale: 2.2; } }
+  @keyframes v-inicio { 0%, 27% { opacity: 1; } 31%, 100% { opacity: 0; } }
+  @keyframes v-cobro { 0%, 28% { opacity: 0; } 32%, 52% { opacity: 1; } 56%, 100% { opacity: 0; } }
+  @keyframes v-banco { 0%, 53% { opacity: 0; } 57%, 69% { opacity: 1; } 73%, 100% { opacity: 0; } }
+  @keyframes v-listo { 0%, 70% { opacity: 0; } 74%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes n-verde { 0%, 72% { translate: 0 101%; } 76%, 96% { translate: 0 0; } 100% { translate: 0 101%; } }
+
+  /* ---------- Ecosistema ---------- */
+  .eco { border: 1px solid var(--borde); border-radius: var(--radio); background: radial-gradient(60% 60% at 50% 50%, rgb(167 139 250 / .12), transparent 70%), var(--panel); padding: 18px; }
+  .eco-svg { width: 100%; height: auto; overflow: visible; }
+  .linea { fill: none; stroke: rgb(255 255 255 / .14); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  .dato { fill: var(--verde); filter: drop-shadow(0 0 3px var(--verde)); }
+  .dato.sale { fill: #c4b5fd; filter: drop-shadow(0 0 3px #a78bfa); }
+  .centro { fill: #1b1640; stroke: #a78bfa; stroke-width: 2; }
+  .centro-halo { fill: none; stroke: rgb(167 139 250 / .35); stroke-width: 6; animation: latido 2.4s ease-in-out infinite; transform-origin: 200px 130px; }
+  @keyframes latido { 50% { scale: 1.12; opacity: .4; } }
+  .centro-t { fill: #fff; font-size: 14px; font-weight: 800; } .centro-t.chico { font-size: 11px; font-weight: 500; fill: #c4b5fd; }
+  .nodo { fill: #131d33; stroke: var(--borde); } .nodo.destino { stroke: rgb(167 139 250 / .5); }
+  .nodo-t { fill: var(--texto); font-size: 10.5px; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .n-cel, .n-onda, .nv, .n-verde, .centro-halo { animation: none !important; }
+    .nv-listo { opacity: 1; } .n-verde { translate: 0 0; }
+    .dato { display: none; }
+  }
+</style>

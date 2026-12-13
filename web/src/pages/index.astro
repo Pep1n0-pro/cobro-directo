@@ -37,6 +37,11 @@ const QUE_HACE = [
       <span class="grande">¿Cuánto pierdes en comisiones?</span>
       <span class="chico">Con $50,000 al mes en tarjeta, una comisión de 4% son $2,000 cada mes. Calcula lo tuyo y el tiempo de fila que les ahorras a tus clientes →</span>
     </a>
+    <a class="tarjeta-calc tarjeta-proy" href={`${base}/proyeccion/`}>
+      <span class="ceja">Proyección</span>
+      <span class="grande">Hacia dónde va</span>
+      <span class="chico">Tocar y pagar con NFC, cada cobro como un dato limpio para el negocio y los siguientes pasos →</span>
+    </a>
   </section>
 
   <section id="video" class="seccion seccion-video">
@@ -86,7 +91,11 @@ const QUE_HACE = [
   .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   .portada-inicio .nota { margin-top: 18px; }
   .marco-video { margin-top: 32px; }
-  .teaser { margin-top: 24px; }
+  .teaser { margin-top: 24px; display: grid; gap: 16px; }
+  @media (min-width: 960px) { .teaser { grid-template-columns: 1.3fr 1fr; } }
+  .tarjeta-proy { border-color: rgb(167 139 250 / .4); background: linear-gradient(120deg, rgb(167 139 250 / .12), var(--panel) 60%); }
+  .tarjeta-proy:hover { border-color: #a78bfa; }
+  .tarjeta-proy .ceja { color: #c4b5fd; }
   .tarjeta-calc { display: grid; gap: 8px; text-decoration: none; padding: 28px 30px; border-radius: var(--radio);
     border: 1px solid rgb(248 113 113 / .35); background: linear-gradient(120deg, rgb(248 113 113 / .10), var(--panel) 60%); transition: border-color .2s, translate .2s; }
   .tarjeta-calc:hover { border-color: var(--rojo); translate: 0 -2px; }
