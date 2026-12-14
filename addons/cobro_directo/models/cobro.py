@@ -537,7 +537,8 @@ class CobroDirectoCobro(models.Model):
     def action_cd_revisar_en_pey(self):
         self.ensure_one()
         try:
-            aplicados = self._cd_conciliar_con_pey()
+            # sudo: consultar a pey usa la llave del proveedor, que quien cobra (facturación, caja) no ve
+            aplicados = self.sudo()._cd_conciliar_con_pey()
         except ErrorCobro as error:
             raise UserError(f"No se pudo consultar a pey: {error}") from error
         mensaje = f"Pagos nuevos encontrados: {aplicados}." if aplicados else "pey no reporta pagos nuevos."
