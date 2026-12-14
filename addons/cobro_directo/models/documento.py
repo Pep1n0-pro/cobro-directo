@@ -35,7 +35,9 @@ class CobroDirectoDocumento(models.AbstractModel):
         self.ensure_one()
         self._cd_validar_cobro()
         saldo = self._cd_saldo_por_cobrar()
-        cobro = self.cd_cobro_ids._cd_reusable(saldo, vigente_hasta=vigente_minimo)
+        # sudo: revisar si el QR pendiente sigue sirviendo lee el proveedor de pago, y quien cobra
+        # (facturación, ventas, caja) no tiene acceso al proveedor; el cobro nuevo también se crea con sudo.
+        cobro = self.cd_cobro_ids.sudo()._cd_reusable(saldo, vigente_hasta=vigente_minimo)
         if cobro:
             return cobro
         es_factura = self._name == "account.move"
