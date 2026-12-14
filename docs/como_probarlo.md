@@ -31,7 +31,7 @@ _Las capturas de esta guía son de una copia de prueba de la demo: por eso dicen
 ## 2. Caja del punto de venta
 
 1. Entra a la demo con el usuario del jurado. Ve a Punto de venta → «Panadería La Vecina» → abrir la caja (o «Seguir vendiendo», si alguien ya la abrió).
-2. Agrega una sola vez «Pan de prueba ($0.01)» → Pago → **CoDi**. Aparece el QR con monto y contador.
+2. Si la orden ya trae productos (de otra persona), toca ⊕ para empezar una nueva. Agrega una sola vez «Pan de prueba ($0.01)» → Pago → **CoDi**. Aparece el QR con monto y contador.
 
 ![Paso 1: abrir la caja de la Panadería](img/guia/2-caja-abrir.jpg)
 

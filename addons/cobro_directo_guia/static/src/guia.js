@@ -64,7 +64,7 @@ function primeroVisible(raiz, selector, contiene) {
 }
 
 function buscar(paso) {
-    if (!paso) {
+    if (!paso || (paso.soloSi && !document.querySelector(paso.soloSi))) {
         return null;
     }
     let raiz = document;

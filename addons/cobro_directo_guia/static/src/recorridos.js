@@ -6,6 +6,7 @@
 //   accion    "click": avanza cuando tocan el elemento · "leer": avanza con el botón «Siguiente»
 //   opcional  si no aparece pero ya aparece el paso siguiente, se salta (por ejemplo, la caja ya abierta)
 //   lado      "derecha": poner el globo a un lado en vez de abajo (para no tapar lo que sigue)
+//   soloSi    (opcional) selector que debe existir para que el paso cuente (por ejemplo, una orden con productos)
 //
 // Se señalan los elementos por su clase o su nombre, nunca por ids de registros, para que sirva
 // aunque otra persona haya dejado la caja abierta o con otro pedido.
@@ -30,6 +31,13 @@ export const RECORRIDOS = {
             {
                 sel: ".modal-content:has(.opening-notes) .modal-footer .btn-primary",
                 texto: "Abre la caja. No hace falta contar el efectivo.",
+                accion: "click",
+                opcional: true,
+            },
+            {
+                sel: ".list-plus-btn",
+                soloSi: ".orderline",
+                texto: "Esta orden ya trae productos (quizá de otra persona). Toca ⊕ para empezar una orden nueva.",
                 accion: "click",
                 opcional: true,
             },
