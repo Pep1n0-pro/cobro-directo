@@ -20,6 +20,7 @@ Agrega al Punto de Venta un método de pago "CoDi":
     ],
     "assets": {
         "point_of_sale._assets_pos": [
+            "cobro_directo/static/src/js/tiempo.js",
             "cobro_directo_pos/static/src/**/*",
         ],
         # Pantalla del cliente (otra tableta o monitor): que no se apague mientras muestra el QR

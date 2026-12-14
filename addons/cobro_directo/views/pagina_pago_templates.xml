@@ -105,10 +105,18 @@
                     var url = document.getElementById("datos_cobro").dataset.url;
                     var estado = document.getElementById("estado");
                     var vence = null, listo = false;
+                    // Igual que formatoRestante (static/src/js/tiempo.js): «7:59», «3 h 20 min» o «6 días y 23 h»
+                    function restante(s) {
+                        if (s &lt; 3600) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+                        var h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+                        if (s &lt; 86400) { return h + " h" + (m ? " " + m + " min" : ""); }
+                        var d = Math.floor(s / 86400);
+                        return (d === 1 ? "1 día" : d + " días") + (h ? " y " + h + " h" : "");
+                    }
                     function reloj() {
                         if (!vence || listo || !estado) { return; }
                         var s = Math.max(0, Math.floor((vence - Date.now()) / 1000));
-                        estado.textContent = "Esperando tu pago… vence en " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+                        estado.textContent = "Esperando tu pago… vence en " + restante(s);
                     }
                     function revisar() {
                         if (listo) { return; }
