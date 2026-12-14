@@ -19,18 +19,18 @@ const L = LUGARES[0];
 const PASOS = [
   { titulo: 'El negocio cobra como siempre.', texto: 'La caja muestra su QR de CoDi, igual que con un cliente mexicano. El turista no trae pesos y abre la app de pago de su país.' },
   { titulo: 'La app del turista leería el QR.', texto: 'Hoy una app de otro país no puede pagar un QR de CoDi. Banxico tendría que permitirlo, con reglas para saber quién paga.' },
-  { titulo: 'Vería cuánto paga en su moneda.', texto: 'pey cotizaría el cambio y el turista vería el monto en pesos y en su moneda antes de aceptar. Cambiar de moneda tiene un costo; aquí las cifras son de ejemplo.' },
-  { titulo: 'pey cambiaría la moneda.', texto: 'pey recibiría el pago en la moneda del turista, lo cambiaría a pesos y lo mandaría por SPEI a la cuenta del negocio. Sin casa de cambio ni otra app en medio.' },
+  { titulo: 'Vería cuánto paga en su moneda.', texto: 'pey mostraría el tipo de cambio y el turista vería el monto en pesos y en su moneda antes de aceptar. Cambiar de moneda tiene un costo; aquí las cifras son de ejemplo.' },
+  { titulo: 'Una fintech cambiaría la moneda.', texto: 'pey conectaría la app del turista con una fintech autorizada (o pey se volvería una). Esa fintech recibiría el pago en la moneda del turista, lo cambiaría a pesos y lo mandaría por SPEI a la cuenta del negocio. Sin casa de cambio de por medio.' },
   { titulo: 'El negocio recibiría pesos.', texto: 'Si pey avisa igual que hoy, Cobro Directo registra la venta en la caja sola. Para el negocio no cambia nada.' },
 ];
 ---
-<Base titulo="Mini demo: turistas que pagan con un QR · Cobro Directo" descripcion="Simulación de la propuesta: un turista sin pesos paga con un QR desde la app de su país, pey cambia la moneda y el negocio recibe pesos por SPEI. No cobra nada.">
+<Base titulo="Mini demo: turistas que pagan con un QR · Cobro Directo" descripcion="Simulación de la propuesta: un turista sin pesos paga con un QR desde la app de su país, pey y una fintech autorizada cambian la moneda y el negocio recibe pesos por SPEI. No cobra nada.">
   <section class="seccion cabeza-d">
     <div class="ancho">
       <a class="link volver" href={`${base}/proyeccion/#turistas`}>← Hacia dónde va</a>
       <p class="etiqueta">Propuesta · necesita a pey y a Banxico</p>
       <h1 class="titulo-seccion">Mini demo: un turista paga con un QR.</h1>
-      <p class="entrada">Toca los botones del celular para ver cómo funcionaría. <strong>Es una simulación</strong> con cifras de ejemplo, sin cobros reales: así se vería cuando pey y Banxico lo permitan.</p>
+      <p class="entrada">Toca los botones del celular para ver cómo funcionaría. <strong>Es una simulación</strong> con cifras de ejemplo, sin cobros reales: así se vería cuando pey, una fintech autorizada y Banxico lo hagan posible.</p>
       <div class="lugares" role="group" aria-label="¿Dónde está el turista?">
         <span class="lugares-t">¿Dónde está?</span>
         {LUGARES.map((l) => (
@@ -80,7 +80,7 @@ const PASOS = [
               <p class="negocio" data-t="negocio">{L.negocio}</p>
               <p class="grande"><span data-t="pesos">{pesos(L.monto)}</span> MXN</p>
               <p class="usd">You pay <b data-t="dolares">{dolares(L.monto)}</b></p>
-              <p class="mini">1 USD = {CAMBIO.toFixed(2)} MXN (example)<br />Exchange by pey</p>
+              <p class="mini">1 USD = {CAMBIO.toFixed(2)} MXN (example)<br />Exchange via pey</p>
               <button type="button" class="accion" data-ir="4">Pay</button>
               <button type="button" class="secundario" data-ir="1">Cancel</button>
             </div>
@@ -125,7 +125,7 @@ const PASOS = [
       {/* ---------- Por dónde pasaría el dinero ---------- */}
       <ol class="ruta">
         <li><b>App del turista</b><span>paga en su moneda</span></li>
-        <li><b>pey</b><span>cambia a pesos</span></li>
+        <li><b>pey + fintech</b><span>cambian a pesos</span></li>
         <li><b>SPEI · Banxico</b><span>mueve los pesos</span></li>
         <li><b>El negocio</b><span>recibe pesos</span></li>
       </ol>

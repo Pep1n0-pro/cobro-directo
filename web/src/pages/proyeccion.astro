@@ -114,7 +114,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
       </div>
       <ol class="ruta">
         <li class="r1"><b>La app del turista</b><span>paga en su moneda</span></li>
-        <li class="r2"><b>pey</b><span>cambia a pesos</span></li>
+        <li class="r2"><b>pey + fintech</b><span>cambian a pesos</span></li>
         <li class="r3"><b>SPEI · Banxico</b><span>mueve los pesos</span></li>
         <li class="r4"><b>El taxista</b><span>recibe pesos al momento</span></li>
       </ol>
@@ -125,11 +125,11 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
         <h2>Que un turista pague con un QR, sin pesos.</h2>
         <p class="entrada">La idea: en un taxi, un mercado o un museo, el turista escanea el QR del negocio con la app de pago de su país, paga en su moneda y el negocio recibe pesos al momento.</p>
         <ul class="puntos-lista">
-          <li>Sin casa de cambio ni otra app en medio: pey cambiaría la moneda y mandaría los pesos por SPEI.</li>
+          <li>Sin casa de cambio: pey conectaría la app del turista con una fintech autorizada (o se volvería una) que cambia la moneda y manda los pesos por SPEI.</li>
           <li>Banxico tendría que abrir la puerta: pagar el QR de CoDi desde fuera, con reglas para el cambio y para saber quién paga.</li>
           <li>Si pey avisa igual que hoy, Cobro Directo lo registra en la caja sin cambiar nada.</li>
         </ul>
-        <p class="nota aviso-p">Propuesta grande: hoy CoDi solo se paga desde la app de un banco en México, así que necesita la aprobación de pey y de Banxico. Las cifras de la animación son de ejemplo.</p>
+        <p class="nota aviso-p">Propuesta grande: hoy CoDi solo se paga desde la app de un banco en México, así que necesita a pey, a una fintech autorizada y la aprobación de Banxico. Las cifras de la animación son de ejemplo.</p>
         <a class="boton boton-verde boton-demo" href={`${base}/turistas/`}>Probar la mini demo</a>
       </div>
     </div>
@@ -304,7 +304,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
 
   /* ---------- Escena del taxi (un ciclo de 10 s que se repite) ----------
      De noche, en un taxi: el turista no trae pesos, escanea el QR del celular del taxista con la app de su país,
-     paga en su moneda, el dinero pasa por pey (cambia a pesos) y por SPEI, y al taxista le llegan pesos. */
+     paga en su moneda, el dinero pasa por pey y una fintech autorizada (cambian a pesos) y por SPEI, y al taxista le llegan pesos. */
   .turista { --ciclo: 10s; }
   .taxi { position: relative; container-type: inline-size; aspect-ratio: 16 / 10; border-radius: var(--radio); overflow: hidden;
     border: 1px solid var(--borde); box-shadow: var(--sombra); background: linear-gradient(180deg, #050a16, #0b1730 58%, #101f3d); }
