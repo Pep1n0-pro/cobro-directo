@@ -1,0 +1,257 @@
+---
+// Mini demo de la propuesta «turistas que pagan con un QR» (ver Hacia dónde va). Es una simulación:
+// solo botones que pasan de una pantalla a la siguiente. No cobra, no llama a pey, el QR es un dibujo
+// que no se puede leer y el tipo de cambio es de ejemplo. Nada de esto está hecho todavía.
+import Base from '../layouts/Base.astro';
+import { QR_FALSO } from '../lib/qr-falso';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const CAMBIO = 18.2; // pesos por dólar, de ejemplo
+const LUGARES = [
+  { id: 'taxi', boton: 'Taxi', negocio: 'Taxi', monto: 180 },
+  { id: 'mercado', boton: 'Mercado', negocio: 'Artesanías del mercado', monto: 350 },
+  { id: 'museo', boton: 'Museo', negocio: 'Taquilla del museo', monto: 95 },
+];
+const pesos = (n: number) => `$${n.toFixed(2)}`;
+const dolares = (n: number) => `US$${(n / CAMBIO).toFixed(2)}`;
+const L = LUGARES[0];
+
+const PASOS = [
+  { titulo: 'El negocio cobra como siempre.', texto: 'La caja muestra su QR de CoDi, igual que con un cliente mexicano. El turista no trae pesos y abre la app de pago de su país.' },
+  { titulo: 'La app del turista lee el QR.', texto: 'Hoy una app de otro país no puede pagar un QR de CoDi. Banxico tendría que permitirlo, con reglas para saber quién paga.' },
+  { titulo: 'Ve cuánto paga en su moneda.', texto: 'pey cotiza el cambio y el turista ve el monto en pesos y en su moneda antes de aceptar. Cambiar de moneda tiene un costo; aquí las cifras son de ejemplo.' },
+  { titulo: 'pey cambia la moneda.', texto: 'pey recibe el pago en la moneda del turista, lo cambia a pesos y los manda por SPEI a la cuenta del negocio. Sin casa de cambio ni otra app en medio.' },
+  { titulo: 'El negocio recibe pesos.', texto: 'Si pey avisa igual que hoy, Cobro Directo registra la venta en la caja sola. Para el negocio no cambia nada.' },
+];
+---
+<Base titulo="Mini demo: turistas que pagan con un QR · Cobro Directo" descripcion="Simulación de la propuesta: un turista sin pesos paga con un QR desde la app de su país, pey cambia la moneda y el negocio recibe pesos por SPEI. No cobra nada.">
+  <section class="seccion cabeza-d">
+    <div class="ancho">
+      <a class="link volver" href={`${base}/proyeccion/#turistas`}>← Hacia dónde va</a>
+      <p class="etiqueta">Propuesta · necesita a pey y a Banxico</p>
+      <h1 class="titulo-seccion">Mini demo: un turista paga con un QR.</h1>
+      <p class="entrada">Toca los botones del celular para ver cómo funcionaría. <strong>Es una simulación:</strong> no cobra nada, no se conecta con pey y las cifras son de ejemplo.</p>
+      <div class="lugares" role="group" aria-label="¿Dónde está el turista?">
+        <span class="lugares-t">¿Dónde está?</span>
+        {LUGARES.map((l) => (
+          <button type="button" class="lugar" data-lugar data-negocio={l.negocio} data-pesos={pesos(l.monto)} data-dolares={dolares(l.monto)} aria-pressed={l.id === L.id ? 'true' : 'false'}>{l.boton}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion demo-s">
+    <div class="ancho demo" data-demo data-paso="1">
+      {/* ---------- Lo que pasa por detrás ---------- */}
+      <div class="explica" aria-live="polite">
+        {PASOS.map((p, i) => (
+          <div class="paso-t" data-explica={i + 1}>
+            <p class="num">Paso {i + 1} de {PASOS.length}</p>
+            <h2>{p.titulo}</h2>
+            <p class="t">{p.texto}</p>
+          </div>
+        ))}
+        <ol class="puntos" aria-hidden="true">{PASOS.map((_, i) => <li data-punto={i + 1}></li>)}</ol>
+      </div>
+
+      {/* ---------- Celular del turista (la app de su país, en inglés) ---------- */}
+      <div class="col-cel">
+        <p class="ceja">Celular del turista</p>
+        <div class="cel">
+          <div class="cel-pantalla">
+            <div class="vista" data-vista="1">
+              <p class="app-barra">Your payment app</p>
+              <p class="mini">Balance</p>
+              <p class="grande">US$420.00</p>
+              <button type="button" class="accion" data-ir="2">Scan to pay</button>
+              <p class="mini">Works abroad · Pay any QR</p>
+            </div>
+            <div class="vista oscura" data-vista="2">
+              <div class="mira"><svg viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff" /><path d={QR_FALSO} fill="#111" fill-rule="evenodd" /></svg></div>
+              <p class="mini claro">QR code found</p>
+              <button type="button" class="accion" data-ir="3">Continue</button>
+            </div>
+            <div class="vista" data-vista="3">
+              <p class="app-barra">Confirm payment</p>
+              <p class="mini">Pay to</p>
+              <p class="negocio" data-t="negocio">{L.negocio}</p>
+              <p class="grande"><span data-t="pesos">{pesos(L.monto)}</span> MXN</p>
+              <p class="usd">You pay <b data-t="dolares">{dolares(L.monto)}</b></p>
+              <p class="mini">1 USD = {CAMBIO.toFixed(2)} MXN (example)<br />Exchange by pey</p>
+              <button type="button" class="accion" data-ir="4">Pay</button>
+              <button type="button" class="secundario" data-ir="1">Cancel</button>
+            </div>
+            <div class="vista" data-vista="4">
+              <span class="giro" aria-hidden="true"></span>
+              <p class="negocio">Paying…</p>
+              <p class="mini">Converting to pesos</p>
+            </div>
+            <div class="vista listo" data-vista="5">
+              <span class="ok" aria-hidden="true">✓</span>
+              <p class="negocio">Paid</p>
+              <p class="grande"><span data-t="pesos">{pesos(L.monto)}</span> MXN</p>
+              <p class="mini" data-t="dolares">{dolares(L.monto)}</p>
+              <button type="button" class="secundario" data-ir="1">Start again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- Caja del negocio (con Cobro Directo) ---------- */}
+      <div class="col-negocio">
+        <p class="ceja">Caja del negocio</p>
+        <div class="ventana">
+          <div class="ventana-barra"><span></span><span></span><span></span><p>Caja · <span data-t="negocio">{L.negocio}</span></p></div>
+          <div class="cobro">
+            <div class="espera">
+              <p class="eti">Pago con CoDi</p>
+              <p class="monto" data-t="pesos">{pesos(L.monto)}</p>
+              <svg class="qr" viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff" /><path d={QR_FALSO} fill="#111" fill-rule="evenodd" /></svg>
+              <p class="estado"><span class="e-espera">Esperando pago…</span><span class="e-camino">Llegando por SPEI…</span></p>
+            </div>
+            <div class="recibido">
+              <span class="palomita" aria-hidden="true">✓</span>
+              <p class="r-t">¡Pago recibido!</p>
+              <p class="r-m"><span data-t="pesos">{pesos(L.monto)}</span> en pesos</p>
+              <p class="r-s">La venta se registró sola.</p>
+            </div>
+          </div>
+        </div>
+        <ol class="ruta">
+          <li><b>App del turista</b><span>paga en su moneda</span></li>
+          <li><b>pey</b><span>cambia a pesos</span></li>
+          <li><b>SPEI · Banxico</b><span>mueve los pesos</span></li>
+          <li><b>El negocio</b><span>recibe pesos</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Solo cambia de pantalla: no hay cobro, ni llamadas, ni datos de nadie.
+  const demo = document.querySelector<HTMLElement>('[data-demo]')!;
+  let espera: number | undefined;
+
+  const ir = (paso: number, enfocar = true) => {
+    demo.dataset.paso = String(paso);
+    window.clearTimeout(espera);
+    // «Paying…» dura un momento y pasa solo al final, como pasaría con el pago de verdad.
+    if (paso === 4) espera = window.setTimeout(() => ir(5), 2200);
+    if (enfocar) demo.querySelector<HTMLElement>(`[data-vista="${paso}"] button`)?.focus({ preventScroll: true });
+  };
+
+  demo.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(Number(b.dataset.ir))));
+
+  document.querySelectorAll<HTMLButtonElement>('[data-lugar]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-lugar]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      for (const campo of ['negocio', 'pesos', 'dolares'] as const) {
+        demo.querySelectorAll(`[data-t="${campo}"]`).forEach((e) => (e.textContent = b.dataset[campo]!));
+      }
+      ir(1, false);
+    });
+  });
+</script>
+
+<style>
+  .cabeza-d { padding-top: 48px; padding-bottom: 0; }
+  .demo-s { padding-top: 48px; }
+  .volver { display: inline-block; margin-bottom: 20px; font-size: 15px; color: var(--suave); }
+  .etiqueta { display: table; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--azul);
+    border: 1px solid rgb(90 185 252 / .45); border-radius: 99px; padding: 4px 12px; }
+  .cabeza-d h1 { font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.08; margin-top: 16px; max-width: 24ch; }
+  .lugares { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+  .lugares-t { font-family: var(--mono); font-size: 13px; color: var(--tenue); margin-right: 4px; }
+  .lugar { font: inherit; font-weight: 500; color: var(--suave); background: rgb(255 255 255 / .03); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; }
+  .lugar[aria-pressed='true'] { color: #0b1220; background: var(--azul); border-color: var(--azul); }
+
+  /* ---------- Distribución: explicación arriba en el celular; en escritorio, tres columnas ---------- */
+  .demo { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 1024px) { .demo { grid-template-columns: minmax(0, .9fr) 300px minmax(0, 1.1fr); gap: 48px; } }
+  .col-cel, .col-negocio { display: grid; gap: 14px; justify-items: start; }
+  .col-cel { justify-items: center; }
+  @media (min-width: 1024px) { .col-cel { justify-items: start; } }
+
+  .explica { position: relative; }
+  .paso-t { display: none; }
+  .num { font-family: var(--mono); font-size: 13px; color: var(--verde); }
+  .paso-t h2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -.025em; margin-top: 12px; }
+  .paso-t .t { color: var(--suave); margin-top: 12px; max-width: 46ch; }
+  .puntos { list-style: none; padding: 0; margin: 24px 0 0; display: flex; gap: 8px; }
+  .puntos li { width: 28px; height: 4px; border-radius: 4px; background: var(--borde-2); }
+
+  /* ---------- Celular ---------- */
+  .cel { width: 280px; aspect-ratio: 9 / 18.5; background: #05070c; border-radius: 40px; padding: 10px;
+    box-shadow: 0 0 0 2px #2a3348, var(--sombra); }
+  .cel-pantalla { position: relative; height: 100%; border-radius: 31px; overflow: hidden; background: #f4f6fa; color: #111827; }
+  .vista { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 64px 22px 28px; text-align: center; }
+  .app-barra { position: absolute; top: 0; left: 0; right: 0; background: #24324f; color: #fff; font-weight: 600; font-size: 15px; padding: 18px 16px 14px; }
+  .mini { font-size: 13px; line-height: 18px; color: #59647a; }
+  .mini.claro { color: #cbd5e1; }
+  .grande { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+  .negocio { font-size: 19px; font-weight: 700; }
+  .usd { font-size: 16px; color: #1f2937; }
+  .usd b { font-size: 20px; }
+  .accion { margin-top: 8px; width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: #1f9d57; color: #fff;
+    font: 600 16px/1 var(--texto-f); cursor: pointer; }
+  .accion:active { scale: .97; }
+  .secundario { background: none; border: 0; color: #24324f; font: 500 15px/1 var(--texto-f); padding: 10px; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .oscura { background: #0a0c10; }
+  .mira { width: 76%; aspect-ratio: 1; padding: 10%;
+    background:
+      linear-gradient(#fff 0 0) top left / 24% 3px no-repeat, linear-gradient(#fff 0 0) top left / 3px 24% no-repeat,
+      linear-gradient(#fff 0 0) top right / 24% 3px no-repeat, linear-gradient(#fff 0 0) top right / 3px 24% no-repeat,
+      linear-gradient(#fff 0 0) bottom left / 24% 3px no-repeat, linear-gradient(#fff 0 0) bottom left / 3px 24% no-repeat,
+      linear-gradient(#fff 0 0) bottom right / 24% 3px no-repeat, linear-gradient(#fff 0 0) bottom right / 3px 24% no-repeat; }
+  .mira svg { display: block; width: 100%; height: auto; }
+  .giro { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #d5dbe7; border-top-color: #1f9d57; animation: girar .8s linear infinite; }
+  @keyframes girar { to { rotate: 1turn; } }
+  .listo { background: #effaf3; }
+  .ok { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #1f9d57; color: #fff; font-size: 30px; font-weight: 800; }
+
+  /* ---------- Caja del negocio ---------- */
+  .col-negocio { width: 100%; }
+  .ventana { width: 100%; max-width: 460px; background: #f4f6fa; color: #1b2333; border-radius: var(--r-lg); border: 1px solid #2b3a5c; overflow: hidden; box-shadow: var(--sombra); }
+  .ventana-barra { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: #e6eaf2; border-bottom: 1px solid #d5dbe7; }
+  .ventana-barra > span { width: 10px; height: 10px; border-radius: 50%; background: #c3cad8; }
+  .ventana-barra p { margin-left: 10px; font-size: 13px; font-weight: 500; color: #59647a; }
+  .cobro { padding: 22px; min-height: 300px; display: grid; }
+  .espera { display: grid; justify-items: start; gap: 4px; }
+  .eti { font-family: var(--mono); font-size: 12px; color: #6b7690; }
+  .monto { font-family: var(--display); font-size: 36px; line-height: 1.1; font-weight: 500; letter-spacing: -.03em; }
+  .qr { width: 132px; height: 132px; margin-top: 10px; }
+  .estado { margin-top: 10px; font-size: 14px; color: #8a94a8; font-style: italic; }
+  .e-camino { display: none; color: #13803f; }
+  .recibido { display: none; place-content: center; justify-items: center; text-align: center; gap: 6px; background: #1f9d57; color: #fff; border-radius: var(--r-md); padding: 24px; }
+  .palomita { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: #1f9d57; font-weight: 800; font-size: 26px; }
+  .r-t { font-size: 22px; font-weight: 600; margin-top: 6px; }
+  .r-m { font-size: 18px; font-weight: 500; }
+  .r-s { font-size: 14px; color: #d9f7e5; }
+
+  .ruta { list-style: none; padding: 0; margin: 6px 0 0; width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ruta li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--r-md); background-color: var(--panel); transition: border-color 300ms var(--ease), background-color 300ms var(--ease); }
+  .ruta b { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .ruta span { font-size: 13px; line-height: 18px; color: var(--tenue); }
+
+  /* ---------- Qué se ve en cada paso ---------- */
+  [data-paso='1'] [data-vista='1'], [data-paso='2'] [data-vista='2'], [data-paso='3'] [data-vista='3'],
+  [data-paso='4'] [data-vista='4'], [data-paso='5'] [data-vista='5'] { display: flex; }
+  [data-paso='1'] [data-explica='1'], [data-paso='2'] [data-explica='2'], [data-paso='3'] [data-explica='3'],
+  [data-paso='4'] [data-explica='4'], [data-paso='5'] [data-explica='5'] { display: block; }
+  [data-paso='1'] [data-punto]:nth-child(1),
+  [data-paso='2'] [data-punto]:nth-child(-n+2), [data-paso='3'] [data-punto]:nth-child(-n+3),
+  [data-paso='4'] [data-punto]:nth-child(-n+4), [data-paso='5'] [data-punto] { background: var(--verde); }
+  [data-paso='4'] .e-espera { display: none; } [data-paso='4'] .e-camino { display: inline; }
+  [data-paso='5'] .espera { display: none; } [data-paso='5'] .recibido { display: grid; }
+  /* La ruta se enciende mientras el pago va en camino y queda encendida al final. */
+  [data-paso='4'] .ruta li, [data-paso='5'] .ruta li { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); }
+  [data-paso='4'] .ruta li:nth-child(2) { transition-delay: 500ms; } [data-paso='4'] .ruta li:nth-child(3) { transition-delay: 1000ms; }
+  [data-paso='4'] .ruta li:nth-child(4) { transition-delay: 1500ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .giro { animation-duration: 2.4s; }
+    .ruta li { transition: none; }
+  }
+</style>

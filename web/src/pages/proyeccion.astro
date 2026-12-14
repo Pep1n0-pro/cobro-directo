@@ -3,17 +3,8 @@
 // de turistas que pagan con un QR (animada), el ecosistema de datos limpios y los otros siguientes pasos.
 // Todo lo de esta página está marcado como «siguiente paso», «propuesta» o «visión»: todavía no está hecho.
 import Base from '../layouts/Base.astro';
+import { QR_FALSO } from '../lib/qr-falso';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-// Un dibujo con forma de QR que no se puede leer: las QR de verdad de la página solo llevan a los menús de la demo.
-const N = 21;
-let semilla = 20261213;
-const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
-const esOjo = (x: number, y: number) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
-let modulos = '';
-for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!esOjo(x, y) && azar() < 0.45) modulos += `M${x} ${y}h1v1h-1z`;
-const ojo = (x: number, y: number) => `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
-const QR_FALSO = modulos + ojo(0, 0) + ojo(N - 7, 0) + ojo(0, N - 7);
 
 const PASOS = [
   { titulo: 'Complemento de pago del SAT', texto: 'Cuando una factura se paga después de emitida, timbrar su complemento de pago con los datos que ya trae el cobro CoDi: fecha, monto y clave de rastreo.' },
@@ -131,14 +122,15 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
       </div>
       <div class="texto">
         <p class="etiqueta azul">Propuesta · necesita a pey y a Banxico</p>
-        <h2>Que un turista pague el taxi con un QR.</h2>
-        <p class="entrada">La idea: un turista sube a un taxi sin efectivo y sin pesos. Escanea el QR del taxista con la app de pago de su país, paga en su moneda y el taxista recibe pesos al momento.</p>
+        <h2>Que un turista pague con un QR, aunque no traiga pesos.</h2>
+        <p class="entrada">La idea: en un taxi, un mercado o un museo, el turista escanea el QR del negocio con la app de pago de su país, paga en su moneda y el negocio recibe pesos al momento.</p>
         <ul class="puntos-lista">
           <li>Sin casa de cambio ni otra app en medio: pey cambiaría la moneda y mandaría los pesos por SPEI.</li>
           <li>Banxico tendría que abrir la puerta: pagar el QR de CoDi desde fuera, con reglas para el cambio y para saber quién paga.</li>
           <li>Si pey avisa igual que hoy, Cobro Directo lo registra en la caja sin cambiar nada.</li>
         </ul>
         <p class="nota aviso-p">Propuesta grande, no está hecha. Cambiar de moneda tiene un costo; las cifras de la animación son de ejemplo.</p>
+        <a class="boton boton-verde boton-demo" href={`${base}/turistas/`}>Probar la mini demo</a>
       </div>
     </div>
   </section>
@@ -230,6 +222,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   @media (hover: hover) and (pointer: fine) { .indice a:hover { border-color: var(--suave); background: rgb(255 255 255 / .04); } }
   .oscuro { background: var(--fondo-2); }
   .aviso-p { margin-top: 20px; max-width: 52ch; }
+  .boton-demo { margin-top: 24px; }
   .dos { display: grid; gap: 36px; align-items: center; }
   @media (min-width: 960px) { .dos { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; } .dos.invertido { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
   /* En una sola columna el texto va primero, aunque en escritorio la animación quede a la izquierda. */
