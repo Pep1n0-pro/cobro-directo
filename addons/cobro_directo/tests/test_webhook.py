@@ -5,7 +5,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.cobro_directo.cobro_motor import (
     ClientePey,
@@ -293,6 +293,15 @@ class TestWebhookProduccion(CobroDirectoCase):
         self.proveedor.cd_monto_maximo = 0.01
         with self.assertRaisesRegex(Exception, "tope"):
             self._cobrar(self._factura(430))
+
+    def test_revisar_en_pey_sin_acceso_al_proveedor(self):
+        """«Revisar en pey» lo puede tocar quien factura (como el jurado), aunque no vea el proveedor ni sus llaves."""
+        usuario = new_test_user(self.env, login="revisa_cd", groups="base.group_user,account.group_account_invoice")
+        cobro = self._cobro_real(self._factura())
+        self.env.invalidate_all()
+        with patch.object(ClientePey, "transacciones_de_qr", return_value=[]):
+            accion = cobro.with_user(usuario).action_cd_revisar_en_pey()
+        self.assertEqual(accion["tag"], "display_notification")
 
     def test_la_revision_rescata_pagos_sin_webhook(self):
         factura = self._factura()
