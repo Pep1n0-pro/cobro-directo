@@ -18,10 +18,10 @@ const L = LUGARES[0];
 
 const PASOS = [
   { titulo: 'El negocio cobra como siempre.', texto: 'La caja muestra su QR de CoDi, igual que con un cliente mexicano. El turista no trae pesos y abre la app de pago de su país.' },
-  { titulo: 'La app del turista lee el QR.', texto: 'Hoy una app de otro país no puede pagar un QR de CoDi. Banxico tendría que permitirlo, con reglas para saber quién paga.' },
-  { titulo: 'Ve cuánto paga en su moneda.', texto: 'pey cotiza el cambio y el turista ve el monto en pesos y en su moneda antes de aceptar. Cambiar de moneda tiene un costo; aquí las cifras son de ejemplo.' },
-  { titulo: 'pey cambia la moneda.', texto: 'pey recibe el pago en la moneda del turista, lo cambia a pesos y los manda por SPEI a la cuenta del negocio. Sin casa de cambio ni otra app en medio.' },
-  { titulo: 'El negocio recibe pesos.', texto: 'Si pey avisa igual que hoy, Cobro Directo registra la venta en la caja sola. Para el negocio no cambia nada.' },
+  { titulo: 'La app del turista leería el QR.', texto: 'Hoy una app de otro país no puede pagar un QR de CoDi. Banxico tendría que permitirlo, con reglas para saber quién paga.' },
+  { titulo: 'Vería cuánto paga en su moneda.', texto: 'pey cotizaría el cambio y el turista vería el monto en pesos y en su moneda antes de aceptar. Cambiar de moneda tiene un costo; aquí las cifras son de ejemplo.' },
+  { titulo: 'pey cambiaría la moneda.', texto: 'pey recibiría el pago en la moneda del turista, lo cambiaría a pesos y lo mandaría por SPEI a la cuenta del negocio. Sin casa de cambio ni otra app en medio.' },
+  { titulo: 'El negocio recibiría pesos.', texto: 'Si pey avisa igual que hoy, Cobro Directo registra la venta en la caja sola. Para el negocio no cambia nada.' },
 ];
 ---
 <Base titulo="Mini demo: turistas que pagan con un QR · Cobro Directo" descripcion="Simulación de la propuesta: un turista sin pesos paga con un QR desde la app de su país, pey cambia la moneda y el negocio recibe pesos por SPEI. No cobra nada.">
@@ -43,14 +43,17 @@ const PASOS = [
   <section class="seccion demo-s">
     <div class="ancho demo" data-demo data-paso="1">
       {/* ---------- Lo que pasa por detrás ---------- */}
-      <div class="explica" aria-live="polite">
-        {PASOS.map((p, i) => (
-          <div class="paso-t" data-explica={i + 1}>
-            <p class="num">Paso {i + 1} de {PASOS.length}</p>
-            <h2>{p.titulo}</h2>
-            <p class="t">{p.texto}</p>
-          </div>
-        ))}
+      <div class="explica">
+        {/* Todos los pasos ocupan la misma celda: la caja mide lo del más largo y el celular no brinca al avanzar. */}
+        <div class="pasos-t" aria-live="polite">
+          {PASOS.map((p, i) => (
+            <div class="paso-t" data-explica={i + 1}>
+              <p class="num">Simulación · paso {i + 1} de {PASOS.length}</p>
+              <h2>{p.titulo}</h2>
+              <p class="t">{p.texto}</p>
+            </div>
+          ))}
+        </div>
         <ol class="puntos" aria-hidden="true">{PASOS.map((_, i) => <li data-punto={i + 1}></li>)}</ol>
       </div>
 
@@ -117,13 +120,15 @@ const PASOS = [
             </div>
           </div>
         </div>
-        <ol class="ruta">
-          <li><b>App del turista</b><span>paga en su moneda</span></li>
-          <li><b>pey</b><span>cambia a pesos</span></li>
-          <li><b>SPEI · Banxico</b><span>mueve los pesos</span></li>
-          <li><b>El negocio</b><span>recibe pesos</span></li>
-        </ol>
       </div>
+
+      {/* ---------- Por dónde pasaría el dinero ---------- */}
+      <ol class="ruta">
+        <li><b>App del turista</b><span>paga en su moneda</span></li>
+        <li><b>pey</b><span>cambia a pesos</span></li>
+        <li><b>SPEI · Banxico</b><span>mueve los pesos</span></li>
+        <li><b>El negocio</b><span>recibe pesos</span></li>
+      </ol>
     </div>
   </section>
 </Base>
@@ -167,15 +172,20 @@ const PASOS = [
     border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; }
   .lugar[aria-pressed='true'] { color: #0b1220; background: var(--azul); border-color: var(--azul); }
 
-  /* ---------- Distribución: explicación arriba en el celular; en escritorio, tres columnas ---------- */
-  .demo { display: grid; gap: 40px; align-items: start; }
-  @media (min-width: 1024px) { .demo { grid-template-columns: minmax(0, .9fr) 300px minmax(0, 1.1fr); gap: 48px; } }
+  /* ---------- Distribución ----------
+     Escritorio: explicación | celular | caja, con la ruta debajo de la caja.
+     Celular: explicación, la caja en chico (sin QR) justo arriba del celular para ver cómo cambia, y la ruta al final. */
+  .demo { display: grid; gap: 28px; align-items: start; grid-template-areas: 'explica' 'negocio' 'cel' 'ruta'; }
+  .explica { grid-area: explica; } .col-cel { grid-area: cel; } .col-negocio { grid-area: negocio; } .ruta { grid-area: ruta; }
+  @media (min-width: 1024px) {
+    .demo { grid-template-columns: minmax(0, .9fr) 300px minmax(0, 1.1fr); grid-template-areas: 'explica cel negocio' 'explica cel ruta'; grid-template-rows: auto 1fr; column-gap: 48px; row-gap: 14px; }
+  }
   .col-cel, .col-negocio { display: grid; gap: 14px; justify-items: start; }
   .col-cel { justify-items: center; }
   @media (min-width: 1024px) { .col-cel { justify-items: start; } }
 
-  .explica { position: relative; }
-  .paso-t { display: none; }
+  .pasos-t { display: grid; }
+  .paso-t { grid-area: 1 / 1; visibility: hidden; }
   .num { font-family: var(--mono); font-size: 13px; color: var(--verde); }
   .paso-t h2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -.025em; margin-top: 12px; }
   .paso-t .t { color: var(--suave); margin-top: 12px; max-width: 46ch; }
@@ -225,27 +235,46 @@ const PASOS = [
   .qr { width: 132px; height: 132px; margin-top: 10px; }
   .estado { margin-top: 10px; font-size: 14px; color: #8a94a8; font-style: italic; }
   .e-camino { display: none; color: #13803f; }
-  .recibido { display: none; place-content: center; justify-items: center; text-align: center; gap: 6px; background: #1f9d57; color: #fff; border-radius: var(--r-md); padding: 24px; }
+  /* La espera y el aviso verde ocupan la misma celda: la caja mide siempre lo mismo y el celular no se mueve. */
+  .espera, .recibido { grid-area: 1 / 1; }
+  .recibido { display: grid; visibility: hidden; place-content: center; justify-items: center; text-align: center; gap: 6px; background: #1f9d57; color: #fff; border-radius: var(--r-md); padding: 24px; }
   .palomita { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: #1f9d57; font-weight: 800; font-size: 26px; }
   .r-t { font-size: 22px; font-weight: 600; margin-top: 6px; }
   .r-m { font-size: 18px; font-weight: 500; }
   .r-s { font-size: 14px; color: #d9f7e5; }
 
-  .ruta { list-style: none; padding: 0; margin: 6px 0 0; width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ruta { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ruta li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--r-md); background-color: var(--panel); transition: border-color 300ms var(--ease), background-color 300ms var(--ease); }
   .ruta b { font-size: 14px; line-height: 20px; font-weight: 500; }
   .ruta span { font-size: 13px; line-height: 18px; color: var(--tenue); }
+
+  /* En una sola columna la caja va en chico, sin QR, para que quepa junto al celular en la pantalla. */
+  @media (max-width: 1023px) {
+    .ventana, .ruta { max-width: none; }
+    .cobro { min-height: 0; padding: 14px 18px; }
+    .qr { display: none; }
+    .espera { grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+    .espera .eti { grid-column: 1 / -1; }
+    .monto { font-size: 28px; }
+    .estado { margin-top: 0; text-align: right; }
+    .recibido { grid-template-columns: auto 1fr; justify-items: start; align-items: center; text-align: left; column-gap: 14px; row-gap: 0; padding: 14px 16px; }
+    .recibido .palomita { grid-row: span 3; width: 40px; height: 40px; font-size: 20px; }
+    .r-t { font-size: 18px; margin-top: 0; }
+    .r-m { font-size: 15px; } .r-s { font-size: 13px; }
+    .cel { width: 250px; }
+    .grande { font-size: 26px; }
+  }
 
   /* ---------- Qué se ve en cada paso ---------- */
   [data-paso='1'] [data-vista='1'], [data-paso='2'] [data-vista='2'], [data-paso='3'] [data-vista='3'],
   [data-paso='4'] [data-vista='4'], [data-paso='5'] [data-vista='5'] { display: flex; }
   [data-paso='1'] [data-explica='1'], [data-paso='2'] [data-explica='2'], [data-paso='3'] [data-explica='3'],
-  [data-paso='4'] [data-explica='4'], [data-paso='5'] [data-explica='5'] { display: block; }
+  [data-paso='4'] [data-explica='4'], [data-paso='5'] [data-explica='5'] { visibility: visible; }
   [data-paso='1'] [data-punto]:nth-child(1),
   [data-paso='2'] [data-punto]:nth-child(-n+2), [data-paso='3'] [data-punto]:nth-child(-n+3),
   [data-paso='4'] [data-punto]:nth-child(-n+4), [data-paso='5'] [data-punto] { background: var(--verde); }
   [data-paso='4'] .e-espera { display: none; } [data-paso='4'] .e-camino { display: inline; }
-  [data-paso='5'] .espera { display: none; } [data-paso='5'] .recibido { display: grid; }
+  [data-paso='5'] .espera { visibility: hidden; } [data-paso='5'] .recibido { visibility: visible; }
   /* La ruta se enciende mientras el pago va en camino y queda encendida al final. */
   [data-paso='4'] .ruta li, [data-paso='5'] .ruta li { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); }
   [data-paso='4'] .ruta li:nth-child(2) { transition-delay: 500ms; } [data-paso='4'] .ruta li:nth-child(3) { transition-delay: 1000ms; }
