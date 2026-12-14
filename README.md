@@ -303,7 +303,7 @@ docker compose up -d odoo
 
 ## Siguientes pasos (fuera del alcance del hackatón)
 
-También en la página del proyecto, con animación: [Hacia dónde va](https://pep1n0-pro.github.io/cobro-directo/proyeccion/).
+También en la página del proyecto, con animación y una mini demo: [Hacia dónde va](https://pep1n0-pro.github.io/cobro-directo/proyeccion/).
 
 - **Complemento de pago del SAT**: cuando una factura se paga después de emitida (método PPD), el SAT pide timbrar un «complemento de pago». El pago CoDi ya trae fecha, monto y clave de rastreo; falta timbrarlo, con la facturación electrónica de Odoo Enterprise (`l10n_mx_edi`) o con un PAC.
 - **Varias empresas en el mismo Odoo**: hoy cada base de datos usa una sola cuenta de pey (una llave y un webhook), así que todo se cobra a la misma cuenta bancaria; las cuatro cajas de la demo son de la misma empresa. Para que cada empresa cobre a su propia cuenta habría que guardar una llave de pey por empresa y, al llegar el aviso, saber de cuál es (pey manda el `apiKeyId`), o usar una sola llave con una cuenta CLABE por empresa (`bankAccountId`). Las dos formas necesitan varias llaves o cuentas de pey para probarse.
