@@ -1,7 +1,7 @@
 ---
 // Mini demo de la propuesta «turistas que pagan con un QR» (ver Hacia dónde va). Es una simulación:
 // solo botones que pasan de una pantalla a la siguiente. No cobra, no llama a pey, el QR es un dibujo
-// que no se puede leer y el tipo de cambio es de ejemplo. Nada de esto está hecho todavía.
+// que no se puede leer y el tipo de cambio es de ejemplo. Es una propuesta: depende de pey y de Banxico.
 import Base from '../layouts/Base.astro';
 import { QR_FALSO } from '../lib/qr-falso';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -30,7 +30,7 @@ const PASOS = [
       <a class="link volver" href={`${base}/proyeccion/#turistas`}>← Hacia dónde va</a>
       <p class="etiqueta">Propuesta · necesita a pey y a Banxico</p>
       <h1 class="titulo-seccion">Mini demo: un turista paga con un QR.</h1>
-      <p class="entrada">Toca los botones del celular para ver cómo funcionaría. <strong>Es una simulación:</strong> no cobra nada, no se conecta con pey y las cifras son de ejemplo.</p>
+      <p class="entrada">Toca los botones del celular para ver cómo funcionaría. <strong>Es una simulación</strong> con cifras de ejemplo, sin cobros reales: así se vería cuando pey y Banxico lo permitan.</p>
       <div class="lugares" role="group" aria-label="¿Dónde está el turista?">
         <span class="lugares-t">¿Dónde está?</span>
         {LUGARES.map((l) => (
