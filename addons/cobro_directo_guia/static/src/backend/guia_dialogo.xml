@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="cobro_directo_guia.GuiaBoton">
+        <div class="o_cd_guia_systray d-flex align-items-center">
+            <button type="button" class="btn btn-link o_nav_entry text-nowrap" title="Guía de la demo" t-on-click="abrir">
+                <i class="fa fa-map-signs me-1" aria-hidden="true"/>
+                <span>Guía</span>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="cobro_directo_guia.GuiaDialogo">
+        <Dialog title="'Guía de la demo'" size="'lg'" contentClass="'o_cd_guia_dialogo'">
+            <p class="o_cd_guia_intro">
+                Esta demo cobra de verdad con CoDi, con un tope de <b>$0.01 por cobro</b>: usa siempre los productos
+                de prueba de $0.01. Elige qué quieres probar y la guía te señala dónde tocar.
+            </p>
+
+            <div class="o_cd_guia_opciones">
+                <button type="button" class="o_cd_guia_opcion" t-on-click="() => this.iniciar('caja')">
+                    <span class="o_cd_guia_num">1</span>
+                    <span class="o_cd_guia_opcion_texto">
+                        <b>Cobrar en la caja</b>
+                        <span>Panadería La Vecina → Pan de prueba → Pago → CoDi: aparece el QR.</span>
+                    </span>
+                </button>
+
+                <button type="button" class="o_cd_guia_opcion" t-on-click="() => this.state.verMenus = !this.state.verMenus"
+                        t-att-aria-expanded="state.verMenus ? 'true' : 'false'">
+                    <span class="o_cd_guia_num">2</span>
+                    <span class="o_cd_guia_opcion_texto">
+                        <b>Pide y paga desde tu celular</b>
+                        <span>Escanea el menú con tu celular, pide el producto de $0.01 y paga con CoDi.</span>
+                    </span>
+                </button>
+                <div t-if="state.verMenus" class="o_cd_guia_menus">
+                    <p t-if="!state.menus.length" class="text-muted mb-0">No hay menús de «Pide y paga» activos.</p>
+                    <div t-foreach="state.menus" t-as="menu" t-key="menu.url" class="o_cd_guia_menu">
+                        <img t-att-src="qr(menu.url)" t-att-alt="'Código QR del menú de ' + menu.nombre" width="140" height="140"/>
+                        <b t-esc="menu.nombre"/>
+                        <a t-att-href="menu.url" target="_blank" rel="noopener">Abrir el menú</a>
+                    </div>
+                </div>
+
+                <button type="button" class="o_cd_guia_opcion" t-on-click="() => this.iniciar('factura')">
+                    <span class="o_cd_guia_num">3</span>
+                    <span class="o_cd_guia_opcion_texto">
+                        <b>Cobrar una factura</b>
+                        <span>Factura con «Prueba de cobro ($0.01)» → Cobrar con CoDi: QR, celular o WhatsApp.</span>
+                    </span>
+                </button>
+
+                <button type="button" class="o_cd_guia_opcion" t-on-click="() => this.iniciar('tablero')">
+                    <span class="o_cd_guia_num">4</span>
+                    <span class="o_cd_guia_opcion_texto">
+                        <b>Ver el tablero de cobros</b>
+                        <span>Todos los cobros CoDi: pagados, pendientes y vencidos.</span>
+                    </span>
+                </button>
+            </div>
+
+            <p class="o_cd_guia_nota text-muted">
+                Para pagar hace falta la app de un banco con CoDi; sin ella puedes recorrer todo hasta el QR.
+                Lo que se pague va a una cuenta de prueba y no se devuelve.
+            </p>
+
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-on-click="() => this.props.close()">Cerrar</button>
+                <button t-if="props.sola" type="button" class="btn btn-link" t-on-click="noVolverAMostrar">
+                    No volver a mostrar al entrar
+                </button>
+                <span class="o_cd_guia_pie text-muted ms-auto">
+                    La abres cuando quieras con el botón <i class="fa fa-map-signs" aria-hidden="true"/> Guía de arriba.
+                </span>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

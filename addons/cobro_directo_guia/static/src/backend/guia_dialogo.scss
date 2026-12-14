@@ -1,0 +1,80 @@
+// Diálogo «Guía de la demo» y botón de la barra de arriba.
+
+.o_cd_guia_dialogo {
+    .o_cd_guia_intro {
+        font-size: 1.05rem;
+    }
+
+    .o_cd_guia_opciones {
+        display: grid;
+        gap: 10px;
+        margin: 16px 0;
+    }
+
+    .o_cd_guia_opcion {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid var(--border-color, #d8dadd);
+        border-radius: 12px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            border-color: #1f9d57;
+            background: rgba(31, 157, 87, 0.06);
+        }
+    }
+
+    .o_cd_guia_num {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #1f9d57;
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .o_cd_guia_opcion_texto {
+        display: grid;
+        gap: 2px;
+
+        b {
+            font-size: 1.05rem;
+        }
+    }
+
+    .o_cd_guia_menus {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 6px 4px 10px 48px;
+    }
+
+    .o_cd_guia_menu {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        text-align: center;
+
+        img {
+            border-radius: 8px;
+            background: #fff;
+        }
+    }
+
+    .o_cd_guia_nota {
+        margin-bottom: 0;
+    }
+
+    .o_cd_guia_pie {
+        font-size: 0.9rem;
+    }
+}

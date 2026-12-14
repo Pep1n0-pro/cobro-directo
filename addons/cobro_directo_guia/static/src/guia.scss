@@ -1,0 +1,95 @@
+// Guía de la demo: marco verde alrededor de lo que hay que tocar y un globo con el texto.
+// Va encima de todo (también de los diálogos de Odoo) y no estorba: el marco no recibe toques.
+
+.o_cd_guia_marco {
+    position: fixed;
+    z-index: 3000;
+    pointer-events: none;
+    border: 3px solid #49dc81;
+    border-radius: 12px;
+    box-shadow: 0 0 0 4px rgba(73, 220, 129, 0.25);
+    animation: o_cd_guia_latido 1.6s ease-in-out infinite;
+}
+
+@keyframes o_cd_guia_latido {
+    50% {
+        box-shadow: 0 0 0 10px rgba(73, 220, 129, 0.08);
+    }
+}
+
+.o_cd_guia_globo {
+    position: fixed;
+    z-index: 3001;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    padding: 14px 16px 12px;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #e9edf5;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+
+    &.o_cd_guia_suelto {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .o_cd_guia_cabeza {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: #49dc81;
+    }
+
+    .o_cd_guia_texto {
+        margin: 6px 0 10px;
+        font-size: 15px;
+        color: #ffffff;
+    }
+
+    .o_cd_guia_espera {
+        display: none;
+        margin: -4px 0 10px;
+        font-size: 12px;
+        color: #a7b2c6;
+    }
+
+    &.o_cd_guia_suelto .o_cd_guia_espera {
+        display: block;
+    }
+
+    .o_cd_guia_botones {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+    }
+
+    button {
+        min-height: 36px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .o_cd_guia_si {
+        background: #49dc81;
+        color: #04140b;
+    }
+
+    .o_cd_guia_salir {
+        background: transparent;
+        color: #a7b2c6;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_cd_guia_marco {
+        animation: none;
+    }
+}
