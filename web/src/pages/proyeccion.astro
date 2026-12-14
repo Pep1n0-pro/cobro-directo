@@ -1,8 +1,9 @@
 ---
-// Hacia dónde va: lo que sigue (no lo que ya funciona). Toca y paga con NFC (animado),
-// el ecosistema de datos limpios y los otros siguientes pasos del README.
-// Todo lo de esta página está marcado como «siguiente paso» o «visión»: todavía no está hecho.
+// Hacia dónde va: lo que sigue (no lo que ya funciona). Toca y paga con NFC (animado), la propuesta
+// de turistas que pagan con un QR (animada), el ecosistema de datos limpios y los otros siguientes pasos.
+// Todo lo de esta página está marcado como «siguiente paso», «propuesta» o «visión»: todavía no está hecho.
 import Base from '../layouts/Base.astro';
+import { QR_FALSO } from '../lib/qr-falso';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const PASOS = [
@@ -15,17 +16,23 @@ const PASOS = [
 const ORIGENES = ['Panadería', 'Sushi', 'Cine', 'Taller'];
 const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
 ---
-<Base titulo="Hacia dónde va · Cobro Directo" descripcion="Lo que sigue para Cobro Directo: tocar y pagar con NFC, un ecosistema de datos limpios a partir de cada cobro y los siguientes pasos.">
+<Base titulo="Hacia dónde va · Cobro Directo" descripcion="Lo que sigue para Cobro Directo: tocar y pagar con NFC, turistas que pagan con un QR desde la app de su país, un ecosistema de datos limpios y los siguientes pasos.">
   <section class="seccion cabeza-p">
     <div class="ancho">
-      <p class="ceja">Proyección</p>
+      <p class="ceja">Hacia dónde va</p>
       <h1 class="titulo-seccion">Hacia dónde va Cobro Directo.</h1>
-      <p class="entrada">Lo que ya funciona está en la <a href={`${base}/`}>página principal</a> y en la demo, probado con dinero real. Aquí está lo que sigue: ideas y siguientes pasos que <strong>todavía no están hechos</strong>.</p>
+      <p class="entrada">Lo que ya funciona está en la <a href={`${base}/`}>página principal</a> y en la demo, probado con dinero real. Aquí está lo que sigue: ideas y siguientes pasos que <strong>todavía no están hechos</strong>. Son ideas abiertas, como el código: cualquiera puede tomarlas.</p>
+      <ul class="indice">
+        <li><a href="#nfc">Toca y paga con NFC</a></li>
+        <li><a href="#turistas">Turistas que pagan con un QR</a></li>
+        <li><a href="#datos">Cada cobro, un dato limpio</a></li>
+        <li><a href="#pasos">Siguientes pasos</a></li>
+      </ul>
     </div>
   </section>
 
   {/* ---------- Toca y paga con NFC ---------- */}
-  <section class="seccion bloque pantalla">
+  <section id="nfc" class="seccion bloque pantalla">
     <div class="ancho dos">
       <div class="texto">
         <p class="etiqueta">Siguiente paso</p>
@@ -71,9 +78,72 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
     </div>
   </section>
 
-  {/* ---------- Ecosistema ---------- */}
-  <section class="seccion bloque oscuro pantalla">
+  {/* ---------- Turistas que pagan con un QR (propuesta para pey y Banxico) ---------- */}
+  <section id="turistas" class="seccion bloque oscuro pantalla">
     <div class="ancho dos invertido">
+      <div class="animado turista">
+      <div class="taxi" aria-hidden="true">
+        <div class="t-luces"></div>
+        <div class="t-tablero"></div>
+        <div class="t-soporte"></div>
+        <div class="t-chofer">
+          <div class="t-chofer-pantalla">
+            <div class="tc tc-qr">
+              <p class="tc-barra">Cobro CoDi · Taxi</p>
+              <p class="tc-m">$180.00</p>
+              <svg class="tc-codigo" viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff" /><path d={QR_FALSO} fill="#111" fill-rule="evenodd" /></svg>
+            </div>
+            <div class="tc tc-listo"><span class="t-ok">✓</span><p>Recibiste</p><p class="tc-m">$180.00</p><p class="tc-s">en tu cuenta</p></div>
+          </div>
+        </div>
+        <div class="t-taximetro"><span>TARIFA</span><b>$180.00</b></div>
+        <p class="t-burbuja">No traigo pesos…</p>
+        <div class="t-cel">
+          <div class="t-cel-pantalla">
+            <div class="tv tv-inicio"><span class="reloj">23:40</span></div>
+            <div class="tv tv-camara">
+              <div class="tv-mira"><svg viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff" /><path d={QR_FALSO} fill="#111" fill-rule="evenodd" /></svg></div>
+              <span class="tv-linea"></span>
+              <span class="tv-flash"></span>
+            </div>
+            <div class="tv tv-pagar"><p class="tv-app">Your payment app</p><p class="tv-t">Pay · Taxi</p><p class="tv-m">$180.00 MXN</p><p class="tv-u">≈ US$9.90</p><p class="tv-b">Pay</p></div>
+            <div class="tv tv-envio"><span class="tv-giro"></span><p>Paying…</p></div>
+            <div class="tv tv-listo"><span class="t-ok">✓</span><p>Paid</p><p class="tv-u">$180.00 MXN</p></div>
+          </div>
+        </div>
+      </div>
+      <ol class="ruta">
+        <li class="r1"><b>La app del turista</b><span>paga en su moneda</span></li>
+        <li class="r2"><b>pey</b><span>cambia a pesos</span></li>
+        <li class="r3"><b>SPEI · Banxico</b><span>mueve los pesos</span></li>
+        <li class="r4"><b>El taxista</b><span>recibe pesos al momento</span></li>
+      </ol>
+      <button type="button" class="pausa" data-pausa>Pausar animación</button>
+      </div>
+      <div class="texto">
+        <p class="etiqueta azul">Propuesta · necesita a pey y a Banxico</p>
+        <h2>Que un turista pague con un QR, sin pesos.</h2>
+        <p class="entrada">La idea: en un taxi, un mercado o un museo, el turista escanea el QR del negocio con la app de pago de su país, paga en su moneda y el negocio recibe pesos al momento.</p>
+        <ul class="puntos-lista">
+          <li>Sin casa de cambio ni otra app en medio: pey cambiaría la moneda y mandaría los pesos por SPEI.</li>
+          <li>Banxico tendría que abrir la puerta: pagar el QR de CoDi desde fuera, con reglas para el cambio y para saber quién paga.</li>
+          <li>Si pey avisa igual que hoy, Cobro Directo lo registra en la caja sin cambiar nada.</li>
+        </ul>
+        <p class="nota aviso-p">Propuesta grande, no está hecha. Cambiar de moneda tiene un costo; las cifras de la animación son de ejemplo.</p>
+        <a class="boton boton-verde boton-demo" href={`${base}/turistas/`}>Probar la mini demo</a>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- Ecosistema ---------- */}
+  <section id="datos" class="seccion bloque pantalla">
+    <div class="ancho dos">
+      <div class="texto">
+        <p class="etiqueta azul">Visión</p>
+        <h2>Cada cobro, un dato limpio.</h2>
+        <p class="entrada">Cuando el banco confirma un pago, el sistema ya sabe el monto, la hora, el negocio y lo que se vendió, sin que nadie lo capture.</p>
+        <p class="entrada">Cobro Directo puede ser la puerta de entrada a un ecosistema que junte esos datos para ordenar el inventario, las compras y los reportes del negocio. Siempre sobre lo que ya usa, paso a paso, y sin que tenga que cambiar nada si no quiere.</p>
+      </div>
       <div class="animado">
       <div class="eco" aria-hidden="true">
         <svg viewBox="0 0 400 260" class="eco-svg">
@@ -103,17 +173,11 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
       </div>
       <button type="button" class="pausa" data-pausa>Pausar animación</button>
       </div>
-      <div class="texto">
-        <p class="etiqueta morada">Visión</p>
-        <h2>Cada cobro, un dato limpio.</h2>
-        <p class="entrada">Cuando el banco confirma un pago, el sistema ya sabe el monto, la hora, el negocio y lo que se vendió, sin que nadie lo capture.</p>
-        <p class="entrada">Cobro Directo puede ser la puerta de entrada a un ecosistema que junte esos datos para ordenar el inventario, las compras y los reportes del negocio. Siempre sobre lo que ya usa, paso a paso, y sin que tenga que cambiar nada si no quiere.</p>
-      </div>
     </div>
   </section>
 
   {/* ---------- Otros siguientes pasos ---------- */}
-  <section class="seccion">
+  <section id="pasos" class="seccion oscuro">
     <div class="ancho">
       <p class="ceja">También en la lista</p>
       <h2 class="titulo-seccion">Siguientes pasos.</h2>
@@ -151,14 +215,22 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   @media (prefers-reduced-motion: reduce) { .pausa { display: none; } }
   .cabeza-p { padding-bottom: 0; }
   .cabeza-p h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
-  .cabeza-p a { color: var(--verde); }
-  .bloque.oscuro { background: var(--fondo-2); }
+  .cabeza-p .entrada a { color: var(--verde); }
+  .indice { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .indice a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--borde-2); border-radius: 999px;
+    font-size: 15px; font-weight: 500; color: var(--texto); text-decoration: none; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .indice a:hover { border-color: var(--suave); background: rgb(255 255 255 / .04); } }
+  .oscuro { background: var(--fondo-2); }
+  .aviso-p { margin-top: 20px; max-width: 52ch; }
+  .boton-demo { margin-top: 24px; }
   .dos { display: grid; gap: 36px; align-items: center; }
   @media (min-width: 960px) { .dos { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; } .dos.invertido { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
-  .texto h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-top: 12px; }
+  /* En una sola columna el texto va primero, aunque en escritorio la animación quede a la izquierda. */
+  @media (max-width: 959px) { .dos.invertido > .texto { order: -1; } }
+  .texto h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.1; letter-spacing: -.03em; margin-top: 14px; }
   .etiqueta { display: inline-block; font-family: var(--mono); font-size: 13px; font-weight: 500;
     color: var(--ambar); border: 1px solid rgb(245 185 74 / .45); border-radius: 99px; padding: 4px 12px; }
-  .etiqueta.morada { color: var(--azul); border-color: rgb(90 185 252 / .45); }
+  .etiqueta.azul { color: var(--azul); border-color: rgb(90 185 252 / .45); }
   .puntos-lista { margin: 20px 0 0; padding-left: 1.2em; color: var(--suave); display: grid; gap: 8px; }
   .puntos-lista li::marker { color: var(--verde); }
   .tarjetas { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
@@ -230,9 +302,109 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
   .nodo { fill: #131d33; stroke: var(--borde); } .nodo.destino { stroke: rgb(90 185 252 / .5); }
   .nodo-t { fill: var(--texto); font-size: 10.5px; font-weight: 600; }
 
+  /* ---------- Escena del taxi (un ciclo de 10 s que se repite) ----------
+     De noche, en un taxi: el turista no trae pesos, escanea el QR del celular del taxista con la app de su país,
+     paga en su moneda, el dinero pasa por pey (cambia a pesos) y por SPEI, y al taxista le llegan pesos. */
+  .turista { --ciclo: 10s; }
+  .taxi { position: relative; container-type: inline-size; aspect-ratio: 16 / 10; border-radius: var(--radio); overflow: hidden;
+    border: 1px solid var(--borde); box-shadow: var(--sombra); background: linear-gradient(180deg, #050a16, #0b1730 58%, #101f3d); }
+  /* Luces de la ciudad que pasan por el parabrisas: el dibujo se repite cada 100 cqw y se corre a la izquierda. */
+  .t-luces { position: absolute; top: 0; left: 0; width: 200%; height: 66%; filter: blur(.35cqw);
+    background-image:
+      radial-gradient(circle 2.2cqw at 6% 64%, rgb(245 185 74 / .7), transparent),
+      radial-gradient(circle 3cqw at 15% 46%, rgb(90 185 252 / .5), transparent),
+      radial-gradient(circle 1.6cqw at 24% 72%, rgb(255 255 255 / .45), transparent),
+      radial-gradient(circle 3.6cqw at 33% 54%, rgb(245 185 74 / .45), transparent),
+      radial-gradient(circle 2cqw at 42% 68%, rgb(73 220 129 / .45), transparent),
+      radial-gradient(circle 2.6cqw at 47% 40%, rgb(255 255 255 / .3), transparent);
+    background-size: 50% 100%; background-repeat: repeat-x; animation: t-luces var(--ciclo) linear infinite; }
+  .t-tablero { position: absolute; left: -6%; right: -6%; bottom: 0; height: 36%; border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+    background: linear-gradient(180deg, #2f3b58 0 2%, #1a2236 2% 20%, #10172a); }
+  .t-soporte { position: absolute; left: 19.5%; top: 64%; width: 6%; height: 9%; background: #232c42; border-radius: .6cqw; z-index: 2; }
+  .t-chofer { position: absolute; left: 14%; top: 13%; width: 17%; aspect-ratio: 9 / 18; background: #05070c; border-radius: 2.6cqw; padding: .7cqw;
+    box-shadow: 0 0 0 .3cqw #2a3348, 0 2cqw 4cqw rgb(0 0 0 / .6); z-index: 3; }
+  .t-chofer-pantalla, .t-cel-pantalla { position: relative; width: 100%; height: 100%; border-radius: 2cqw; overflow: hidden; background: #f4f6fa; color: #111; }
+  .tc, .tv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .8cqw; padding: 1.3cqw; }
+  .tc-barra, .tv-app { position: absolute; top: 0; left: 0; right: 0; color: #fff; font-weight: 700; font-size: 1.45cqw; padding: 1.1cqw .8cqw; }
+  .tc-barra { background: #1f9d57; }
+  .tc-m { font-size: 2.9cqw; font-weight: 800; line-height: 1.1; }
+  .tc-s { font-size: 1.4cqw; }
+  .tc-codigo { width: 82%; height: auto; }
+  .tc-qr { padding-top: 4cqw; }
+  .tc-listo { background: #1f9d57; color: #fff; font-weight: 700; font-size: 1.8cqw; opacity: 0; animation: tc-listo var(--ciclo) infinite; }
+  .t-ok { display: grid; place-items: center; width: 6cqw; height: 6cqw; border-radius: 50%; background: #fff; color: #1f9d57; font-size: 3.2cqw; font-weight: 900; }
+  .t-taximetro { position: absolute; right: 7%; bottom: 9%; width: 22%; padding: 1.1cqw 1.6cqw; background: #090c13; border: .3cqw solid #2d3a57; border-radius: 1cqw; display: grid; gap: .2cqw; z-index: 2; }
+  .t-taximetro span { font-family: var(--mono); font-size: 1.4cqw; letter-spacing: .14em; color: #8a94a8; }
+  .t-taximetro b { font-family: var(--mono); font-size: 3.4cqw; font-weight: 500; color: var(--ambar); text-shadow: 0 0 1cqw rgb(245 185 74 / .6); }
+  .t-burbuja { position: absolute; left: 38%; top: 9%; background: #fff; color: #111; font-weight: 600; font-size: 1.9cqw; padding: 1cqw 1.6cqw;
+    border-radius: 1.6cqw 1.6cqw .3cqw 1.6cqw; z-index: 6; opacity: 0; animation: t-burbuja var(--ciclo) infinite; }
+  .t-cel { position: absolute; left: 60%; top: 6%; width: 18%; aspect-ratio: 9 / 18.5; background: #05070c; border-radius: 3cqw; padding: .8cqw;
+    box-shadow: 0 0 0 .3cqw #2a3348, 0 2cqw 4cqw rgb(0 0 0 / .6); z-index: 5; animation: t-cel var(--ciclo) infinite; }
+  .tv { opacity: 0; }
+  .tv-inicio { background: linear-gradient(160deg, #0f3a5f, #0a1424); color: #fff; animation: tv-inicio var(--ciclo) infinite; }
+  .tv-inicio .reloj { font-size: 4cqw; font-weight: 300; }
+  .tv-camara { background: #0a0c10; animation: tv-camara var(--ciclo) infinite; }
+  .tv-mira { width: 80%; aspect-ratio: 1; padding: 10%;
+    background:
+      linear-gradient(#fff 0 0) top left / 24% .35cqw no-repeat, linear-gradient(#fff 0 0) top left / .35cqw 24% no-repeat,
+      linear-gradient(#fff 0 0) top right / 24% .35cqw no-repeat, linear-gradient(#fff 0 0) top right / .35cqw 24% no-repeat,
+      linear-gradient(#fff 0 0) bottom left / 24% .35cqw no-repeat, linear-gradient(#fff 0 0) bottom left / .35cqw 24% no-repeat,
+      linear-gradient(#fff 0 0) bottom right / 24% .35cqw no-repeat, linear-gradient(#fff 0 0) bottom right / .35cqw 24% no-repeat; }
+  .tv-mira svg { display: block; width: 100%; height: auto; opacity: .85; }
+  .tv-linea { position: absolute; left: 14%; right: 14%; top: 34%; height: .35cqw; background: var(--verde); box-shadow: 0 0 1.2cqw var(--verde); animation: tv-linea var(--ciclo) infinite; }
+  .tv-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: tv-flash var(--ciclo) infinite; }
+  .tv-pagar { animation: tv-pagar var(--ciclo) infinite; }
+  .tv-app { background: #24324f; }
+  .tv-t { font-weight: 800; font-size: 1.8cqw; margin-top: 2cqw; }
+  .tv-m { font-size: 2.2cqw; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .tv-u { font-size: 1.5cqw; color: #59647a; }
+  .tv-b { margin-top: 1cqw; background: #1f9d57; color: #fff; font-weight: 800; font-size: 1.7cqw; padding: 1cqw 3.4cqw; border-radius: 99px; animation: tv-b var(--ciclo) infinite; }
+  .tv-envio { font-weight: 600; font-size: 1.7cqw; animation: tv-envio var(--ciclo) infinite; }
+  .tv-giro { width: 5cqw; height: 5cqw; border-radius: 50%; border: .5cqw solid #d5dbe7; border-top-color: #1f9d57; animation: girar .8s linear infinite; }
+  .tv-listo { background: #effaf3; font-weight: 700; font-size: 1.9cqw; animation: tv-listo var(--ciclo) infinite; }
+  .tv-listo .t-ok { background: #1f9d57; color: #fff; }
+
+  /* La ruta del dinero, en texto normal para que se lea también en el celular: se enciende paso a paso. */
+  .ruta { list-style: none; padding: 0; margin: 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .ruta li { position: relative; display: grid; align-content: start; gap: 2px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: var(--r-md); background-color: var(--panel); }
+  .ruta li + li::before { content: '→'; position: absolute; left: -11px; top: 50%; translate: -50% -50%; color: var(--tenue); font-size: 14px; }
+  .ruta b { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .ruta span { font-size: 13px; line-height: 18px; color: var(--tenue); }
+  .r1 { animation: r1 var(--ciclo) infinite; } .r2 { animation: r2 var(--ciclo) infinite; }
+  .r3 { animation: r3 var(--ciclo) infinite; } .r4 { animation: r4 var(--ciclo) infinite; }
+  @media (max-width: 640px) { .ruta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ruta li + li::before { display: none; } }
+
+  @keyframes t-luces { to { translate: -50% 0; } }
+  @keyframes t-burbuja { 0%, 2% { opacity: 0; translate: 0 1cqw; } 4%, 13% { opacity: 1; translate: 0 0; } 16%, 100% { opacity: 0; } }
+  @keyframes t-cel {
+    0% { translate: 12cqw 4cqw; rotate: 8deg; opacity: 0; }
+    5%, 14% { translate: 0 0; rotate: 0deg; opacity: 1; }
+    21%, 29% { translate: -27cqw 4cqw; rotate: -6deg; opacity: 1; }
+    35%, 95% { translate: 0 0; rotate: 0deg; opacity: 1; }
+    100% { translate: 0 0; rotate: 0deg; opacity: 0; }
+  }
+  @keyframes tv-inicio { 0%, 14% { opacity: 1; } 16%, 100% { opacity: 0; } }
+  @keyframes tv-camara { 0%, 14% { opacity: 0; } 16%, 30% { opacity: 1; } 32%, 100% { opacity: 0; } }
+  @keyframes tv-linea { 0%, 16% { top: 32%; } 22% { top: 67%; } 28%, 100% { top: 32%; } }
+  @keyframes tv-flash { 0%, 26% { opacity: 0; } 27% { opacity: .75; } 30%, 100% { opacity: 0; } }
+  @keyframes tv-pagar { 0%, 31% { opacity: 0; } 33%, 51% { opacity: 1; } 53%, 100% { opacity: 0; } }
+  @keyframes tv-b { 0%, 44% { scale: 1; } 46% { scale: .88; background-color: #157a43; } 48%, 100% { scale: 1; } }
+  @keyframes tv-envio { 0%, 52% { opacity: 0; } 54%, 69% { opacity: 1; } 71%, 100% { opacity: 0; } }
+  @keyframes tv-listo { 0%, 70% { opacity: 0; } 72%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+  @keyframes tc-listo { 0%, 69% { opacity: 0; } 71%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+  @keyframes girar { to { rotate: 1turn; } }
+  @keyframes r1 { 0%, 48% { border-color: var(--borde); background-color: var(--panel); } 50%, 96% { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); } 99%, 100% { border-color: var(--borde); background-color: var(--panel); } }
+  @keyframes r2 { 0%, 54% { border-color: var(--borde); background-color: var(--panel); } 56%, 96% { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); } 99%, 100% { border-color: var(--borde); background-color: var(--panel); } }
+  @keyframes r3 { 0%, 60% { border-color: var(--borde); background-color: var(--panel); } 62%, 96% { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); } 99%, 100% { border-color: var(--borde); background-color: var(--panel); } }
+  @keyframes r4 { 0%, 66% { border-color: var(--borde); background-color: var(--panel); } 68%, 96% { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); } 99%, 100% { border-color: var(--borde); background-color: var(--panel); } }
+
   @media (prefers-reduced-motion: reduce) {
     .n-cel, .n-onda, .nv, .n-verde, .centro-halo { animation: none !important; }
     .nv-listo { opacity: 1; } .n-verde { translate: 0 0; }
     .dato { display: none; }
+    /* El taxi se queda en el final: pagado de los dos lados y la ruta completa. */
+    .t-luces, .t-cel, .t-burbuja, .tc, .tv, .tv-linea, .tv-flash, .tv-b, .tv-giro, .ruta li { animation: none !important; }
+    .tv-listo, .tc-listo { opacity: 1; }
+    .ruta li { border-color: rgb(73 220 129 / .7); background-color: rgb(73 220 129 / .1); }
   }
 </style>

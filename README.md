@@ -2,7 +2,7 @@
 
 **CoDi para cualquier punto de venta o ERP.** El cliente paga desde la app de su banco, el negocio no paga comisión de tarjeta y el pago se registra y se concilia solo. La primera versión funciona sobre Odoo 19 Community.
 
-[Página del proyecto](https://pep1n0-pro.github.io/cobro-directo/) · [Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:36)](https://youtu.be/peHCri9ReOg) · [Cómo probarlo](docs/como_probarlo.md)
+[Página del proyecto](https://pep1n0-pro.github.io/cobro-directo/) · [Demo en línea](https://cobro.calzadoteran.com.mx) · [Video (2:36)](https://youtu.be/peHCri9ReOg) · [Cómo probarlo](docs/como_probarlo.md) · [Hacia dónde va](https://pep1n0-pro.github.io/cobro-directo/proyeccion/)
 
 Los negocios cobran con su punto de venta o su ERP: con terminal pagan comisión, y si aceptan transferencia alguien revisa el banco y captura el pago a mano. Cobro Directo lleva **CoDi®** (Banxico) al sistema con el que el negocio ya cobra, a través del API de [pey](https://pey.mx/api-codi): el cliente paga desde la app de su banco, el dinero llega directo a la cuenta del negocio y, cuando pey avisa con un webhook firmado, la venta se valida sola o la factura queda pagada y conciliada. Nadie revisa el banco.
 
@@ -309,6 +309,7 @@ También en la página del proyecto, con animación: [Hacia dónde va](https://p
 - **Varias empresas en el mismo Odoo**: hoy cada base de datos usa una sola cuenta de pey (una llave y un webhook), así que todo se cobra a la misma cuenta bancaria; las cuatro cajas de la demo son de la misma empresa. Para que cada empresa cobre a su propia cuenta habría que guardar una llave de pey por empresa y, al llegar el aviso, saber de cuál es (pey manda el `apiKeyId`), o usar una sola llave con una cuenta CLABE por empresa (`bankAccountId`). Las dos formas necesitan varias llaves o cuentas de pey para probarse.
 - **Comprobante de Banxico (CEP)**: con la clave de rastreo que ya se guarda en cada pago, bajar de Banxico el comprobante oficial de la transferencia y adjuntarlo al pago como prueba.
 - **Toca y paga con NFC**: una calcomanía NFC fija en el mostrador abre en el celular el cobro pendiente de la caja; el monto cambia en cada venta sin regrabarla y el pago sigue siendo con CoDi, sin comisión.
+- **Propuesta: turistas que pagan con un QR** (necesita a pey y a Banco de México; [mini demo](https://pep1n0-pro.github.io/cobro-directo/turistas/), solo una simulación): un turista sin pesos, en un taxi, un mercado o un museo, escanea el QR con la app de pago de su país y paga en su moneda; pey cambiaría la moneda y mandaría los pesos por SPEI a la cuenta del negocio, sin casa de cambio ni otra app en medio. Banco de México tendría que permitir que el QR de CoDi se pague desde fuera, con reglas para el cambio de moneda y para saber quién paga. Si pey avisa igual que hoy, Cobro Directo lo registra sin cambios. No está hecho.
 - **Devoluciones**: la API de pey todavía no permite devolver un pago. Hoy, si alguien paga de más o dos veces, queda como saldo a favor con una actividad para devolverlo a mano.
 
 ## Pruebas automáticas
