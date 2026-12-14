@@ -1,7 +1,7 @@
 ---
 // Hacia dónde va: lo que sigue (no lo que ya funciona). Toca y paga con NFC (animado), la propuesta
 // de turistas que pagan con un QR (animada), el ecosistema de datos limpios y los otros siguientes pasos.
-// Todo lo de esta página está marcado como «siguiente paso», «propuesta» o «visión»: todavía no está hecho.
+// Cada sección está marcada como «siguiente paso», «propuesta» o «visión», aparte de lo que ya funciona.
 import Base from '../layouts/Base.astro';
 import { QR_FALSO } from '../lib/qr-falso';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -21,7 +21,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
     <div class="ancho">
       <p class="ceja">Hacia dónde va</p>
       <h1 class="titulo-seccion">Hacia dónde va Cobro Directo.</h1>
-      <p class="entrada">Lo que ya funciona está en la <a href={`${base}/`}>página principal</a> y en la demo, probado con dinero real. Aquí está lo que sigue: ideas y siguientes pasos que <strong>todavía no están hechos</strong>. Son ideas abiertas, como el código: cualquiera puede tomarlas.</p>
+      <p class="entrada">Lo que ya funciona está en la <a href={`${base}/`}>página principal</a> y en la demo, probado con dinero real. Aquí está lo que sigue: <strong>siguientes pasos y propuestas para crecer</strong>. Son ideas abiertas, como el código: cualquiera puede tomarlas.</p>
       <ul class="indice">
         <li><a href="#nfc">Toca y paga con NFC</a></li>
         <li><a href="#turistas">Turistas que pagan con un QR</a></li>
@@ -129,7 +129,7 @@ const DESTINOS = ['Inventario', 'Compras', 'Reportes'];
           <li>Banxico tendría que abrir la puerta: pagar el QR de CoDi desde fuera, con reglas para el cambio y para saber quién paga.</li>
           <li>Si pey avisa igual que hoy, Cobro Directo lo registra en la caja sin cambiar nada.</li>
         </ul>
-        <p class="nota aviso-p">Propuesta grande, no está hecha. Cambiar de moneda tiene un costo; las cifras de la animación son de ejemplo.</p>
+        <p class="nota aviso-p">Propuesta grande: hoy CoDi solo se paga desde la app de un banco en México, así que necesita la aprobación de pey y de Banxico. Las cifras de la animación son de ejemplo.</p>
         <a class="boton boton-verde boton-demo" href={`${base}/turistas/`}>Probar la mini demo</a>
       </div>
     </div>
