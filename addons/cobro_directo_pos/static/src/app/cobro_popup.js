@@ -1,5 +1,6 @@
 import { Component, onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
+import { formatoRestante } from "@cobro_directo/js/tiempo";
 
 /** Ventana del QR de CoDi en la caja. La terminal le avisa los cambios de estado. */
 export class CobroDirectoPopup extends Component {
@@ -43,8 +44,7 @@ export class CobroDirectoPopup extends Component {
             this.state.restante = "";
             return;
         }
-        const segundos = Math.max(0, Math.floor((vence - Date.now()) / 1000));
-        this.state.restante = `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`;
+        this.state.restante = formatoRestante((vence - Date.now()) / 1000);
     }
 
     alTeclear(ev) {

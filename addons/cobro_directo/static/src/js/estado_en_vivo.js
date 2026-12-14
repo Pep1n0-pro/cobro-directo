@@ -6,6 +6,7 @@ import { Component, onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import { formatoRestante } from "@cobro_directo/js/tiempo";
 
 const INTERVALO_MS = 3000;
 export const URL_SONIDO = "/cobro_directo/static/src/audio/pago.wav";
@@ -52,9 +53,7 @@ export class EstadoEnVivo extends Component {
             this.state.restante = "";
             return;
         }
-        const segundos = Math.max(0, Math.floor((vence.toMillis() - Date.now()) / 1000));
-        const minutos = Math.floor(segundos / 60);
-        this.state.restante = `${minutos}:${String(segundos % 60).padStart(2, "0")}`;
+        this.state.restante = formatoRestante((vence.toMillis() - Date.now()) / 1000);
     }
 
     async revisar() {

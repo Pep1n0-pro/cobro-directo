@@ -95,6 +95,9 @@ class TestEnviarCobro(CobroDirectoCase):
         cobro = factura.cd_cobro_ids
         self.assertEqual(len(cobro), 1, "la liga reusa el QR que se preparó al publicar la factura")
         self.assertIn(f"/cobro-directo/qr/{cobro.id}.png", pagina.text)
+        # El QR impreso dura 7 días: el contador se lee en días y horas, no en miles de minutos
+        self.assertIn("function restante(s)", pagina.text)
+        self.assertIn('"1 día" : d + " días"', pagina.text)
 
         # Aviso de privacidad: la página lo liga (pide el celular) y se abre sin sesión
         self.assertIn(f"/cobro-directo/privacidad?empresa={factura.company_id.id}", pagina.text)
